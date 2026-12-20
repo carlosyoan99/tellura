@@ -10,6 +10,7 @@ import {
   tileIndex,
 } from "../textures/TextureList.js";
 import { biomes } from "../world/biomes.js";
+import { liquidInfo, liquidSurfaceHeight } from "../gameplay/fluids.js";
 
 const CS = CHUNK_SIZE;
 
@@ -445,19 +446,27 @@ function emitLiquid(
   lightAt,
   opaqueAt,
 ) {
-  const isWater = def.name === "water";
+  const info = liquidInfo(id);
+  const isWater = info ? info.kind === "water" : def.name === "water";
   const target = isWater ? water : solid;
   const texName = isWater ? "water" : "lava";
   const [u0, v0, u1, v1] = tileUV(texName);
   const lv = lightAt(x, y, z);
   const sky = (lv >> 4) / 15;
   const blk = (lv & 15) / 15;
-  const topH = isWater ? 0.875 : 0.9;
+  const topH = info
+    ? Math.max(0.06, liquidSurfaceHeight(info))
+    : isWater
+      ? 0.875
+      : 0.9;
+  const kind = info?.kind ?? (isWater ? "water" : "lava");
 
   const above = blockAt(x, y + 1, z);
   const aboveDef = above > 0 ? getBlock(above) : null;
+  const aboveInfo = above > 0 ? liquidInfo(above) : null;
+  const aboveSame = !!aboveInfo && aboveInfo.kind === kind;
   const aboveBlocks =
-    aboveDef && (aboveDef.name === def.name || aboveDef.opaque);
+    aboveDef && (aboveSame || (aboveDef.opaque && !aboveInfo));
   const hasTop = !aboveBlocks && y + 1 < H;
 
   const addV = (px, py, pz, u, v, shade) =>
@@ -473,7 +482,8 @@ function emitLiquid(
     target.quad(q[0], q[1], q[2], q[3], false);
   }
 
-  // Caras laterales
+  // Caras laterales: se ajustan a la altura del líquido vecino.
+  const sideTop = aboveSame ? 1.0 : topH;
   const sides = [
     {
       dx: 1,
@@ -481,8 +491,8 @@ function emitLiquid(
       c: [
         [1, 0, 1],
         [1, 0, 0],
-        [1, topH, 0],
-        [1, topH, 1],
+        [1, 1, 0],
+        [1, 1, 1],
       ],
       shade: 0.85,
     },
@@ -492,8 +502,8 @@ function emitLiquid(
       c: [
         [0, 0, 0],
         [0, 0, 1],
-        [0, topH, 1],
-        [0, topH, 0],
+        [0, 1, 1],
+        [0, 1, 0],
       ],
       shade: 0.85,
     },
@@ -503,8 +513,8 @@ function emitLiquid(
       c: [
         [0, 0, 1],
         [1, 0, 1],
-        [1, topH, 1],
-        [0, topH, 1],
+        [1, 1, 1],
+        [0, 1, 1],
       ],
       shade: 0.78,
     },
@@ -514,8 +524,8 @@ function emitLiquid(
       c: [
         [1, 0, 0],
         [0, 0, 0],
-        [0, topH, 0],
-        [1, topH, 0],
+        [0, 1, 0],
+        [1, 1, 0],
       ],
       shade: 0.78,
     },
@@ -523,16 +533,28 @@ function emitLiquid(
   for (const s of sides) {
     const nid = blockAt(x + s.dx, y, z + s.dz);
     if (nid < 0) continue;
+    let bottom = 0;
+    let top = sideTop;
     if (nid > 0) {
       const ndef = getBlock(nid);
-      if (ndef.opaque) continue;
-      if (ndef.name === def.name) continue;
+      const ninfo = liquidInfo(nid);
+      if (ninfo && ninfo.kind === kind) {
+        const nTop = liquidSurfaceHeight(ninfo);
+        if (nTop >= topH - 0.001) continue; // cubierta por el vecino
+        bottom = nTop;
+        top = topH;
+      } else if (ndef.opaque) continue;
+      else if (ninfo && ninfo.kind !== kind) {
+        // contacto con el otro líquido (se convertirá en sólido)
+        top = sideTop;
+      }
     }
+    if (top - bottom < 0.002) continue;
     const q = [
-      addV(x + s.c[0][0], y + s.c[0][1], z + s.c[0][2], u0, v0, s.shade),
-      addV(x + s.c[1][0], y + s.c[1][1], z + s.c[1][2], u1, v0, s.shade),
-      addV(x + s.c[2][0], y + s.c[2][1], z + s.c[2][2], u1, v1, s.shade),
-      addV(x + s.c[3][0], y + s.c[3][1], z + s.c[3][2], u0, v1, s.shade),
+      addV(x + s.c[0][0], y + bottom, z + s.c[0][2], u0, v0, s.shade),
+      addV(x + s.c[1][0], y + bottom, z + s.c[1][2], u1, v0, s.shade),
+      addV(x + s.c[2][0], y + top, z + s.c[2][2], u1, v1, s.shade),
+      addV(x + s.c[3][0], y + top, z + s.c[3][2], u0, v1, s.shade),
     ];
     target.quad(q[0], q[1], q[2], q[3], false);
   }
@@ -543,7 +565,8 @@ function emitLiquid(
     let showBelow = true;
     if (below > 0) {
       const bdef = getBlock(below);
-      if (bdef.opaque || bdef.name === def.name) showBelow = false;
+      const binfo = liquidInfo(below);
+      if (bdef.opaque || (binfo && binfo.kind === kind)) showBelow = false;
     } else if (below < 0) showBelow = false;
     if (showBelow) {
       const q = [

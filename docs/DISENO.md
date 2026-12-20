@@ -85,7 +85,7 @@ Primera persona, caminar, correr, agacharse, nadar y caer (con daño). Herramien
 
 ### 4.2 Minería y construcción
 
-Romper y colocar bloques con herramientas que cuentan: cada herramienta tiene nivel, velocidad y durabilidad. Los bloques tienen dureza, herramienta adecuada, sonido, luz y comportamiento (arena y grava caen; el flujo de agua y lava está pendiente).
+Romper y colocar bloques con herramientas que cuentan: cada herramienta tiene nivel, velocidad y durabilidad. Los bloques tienen dureza, herramienta adecuada, sonido, luz y comportamiento (arena y grava caen; el agua y la lava caen y se extienden con niveles).
 
 ### 4.3 Inventario y fabricación
 

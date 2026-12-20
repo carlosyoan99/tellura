@@ -2,6 +2,7 @@
 import { GRAVITY, WORLD_HEIGHT, TERMINAL_VELOCITY } from "../config.js";
 import { getBlock } from "../blocks/BlockRegistry.js";
 import { clamp } from "../core/MathUtils.js";
+import { liquidInfo, liquidSurfaceHeight } from "../gameplay/fluids.js";
 
 /** Colisión de una AABB (min/max) contra bloques sólidos del mundo. */
 export function collidesAt(world, minX, minY, minZ, maxX, maxY, maxZ) {
@@ -49,12 +50,12 @@ export function liquidAt(
       for (let x = x0; x <= x1; x++) {
         const id = world.getBlock(x, y, z);
         if (id === 0) continue;
-        const def = getBlock(id);
-        if (!def.liquid) continue;
-        if (kind && def.name !== kind) continue;
-        // Altura de la superficie del líquido
-        const surfaceY = y + (kind === "water" ? 0.875 : 0.9);
-        if (minY < surfaceY && maxY > y) return def.name;
+        const info = liquidInfo(id);
+        if (!info) continue;
+        if (kind && info.kind !== kind) continue;
+        // Altura real de la superficie (los niveles fluyen más bajos)
+        const surfaceY = y + liquidSurfaceHeight(info);
+        if (minY < surfaceY && maxY > y) return info.kind;
       }
     }
   }

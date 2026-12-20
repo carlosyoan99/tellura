@@ -14,6 +14,7 @@ import {
   isVeinBlock,
 } from "../gameplay/veins.js";
 import { getBlock } from "../blocks/BlockRegistry.js";
+import { FluidSimulator } from "../gameplay/fluids.js";
 
 export class ChunkManager {
   constructor(world, renderer, pool) {
@@ -37,6 +38,7 @@ export class ChunkManager {
     this._remeshScheduled = false;
     this.stats = { chunks: 0, meshed: 0, pendingGen: 0, pendingMesh: 0 };
     this.paused = false;
+    this.fluids = new FluidSimulator();
   }
 
   /** Prepara un mundo nuevo (semilla/dimensión y datos modificados guardados). */
@@ -64,6 +66,7 @@ export class ChunkManager {
     this.center = { cx: 1e9, cz: 1e9, rd: -1 };
     this.stats = { chunks: 0, meshed: 0, pendingGen: 0, pendingMesh: 0 };
     this.meshInflight = 0;
+    this.fluids.reset();
     await this.pool.reset(seed, dimension, height);
     if (gen !== this.generation) return false;
     this.pause(false);
@@ -198,6 +201,15 @@ export class ChunkManager {
     chunk.state = "lit";
     chunk.dirtyMesh = true;
     chunk.meshVersion++;
+    // Semillas de líquidos del chunk nuevo y de los bordes ya cargados
+    this.fluids.seedChunk(this.world, chunk);
+    for (let dz = -1; dz <= 1; dz++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dz === 0) continue;
+        const n = this.world.getChunkAt(msg.cx + dx, msg.cz + dz);
+        if (n) this.fluids.seedChunkBorder(this.world, n);
+      }
+    }
     // Intentar mallar el chunk y sus vecinos ya listos
     for (let dz = -1; dz <= 1; dz++) {
       for (let dx = -1; dx <= 1; dx++) {
@@ -323,9 +335,49 @@ export class ChunkManager {
         if (n) this.world.markChunkDirty(n);
       }
     }
+    this.fluids.scheduleAround(wx, wy, wz);
     this.remeshDirty();
     this.scheduleRemesh();
     return true;
+  }
+
+  /** Avanza la simulación de agua y lava (ticks fijos deterministas). */
+  updateFluids(dt) {
+    if (this.paused) return 0;
+    const changes = this.fluids.update(dt, this.world);
+    if (!changes.length) return 0;
+    this._applyFluidChanges(changes);
+    return changes.length;
+  }
+
+  /** Aplica luz, guardado y remallado de los cambios de líquidos en lote. */
+  _applyFluidChanges(changes) {
+    const relights = new Map();
+    const cx0 = (x) => Math.floor(x / CHUNK_SIZE);
+    for (const ch of changes) {
+      const { x, y, z } = ch;
+      const cx = cx0(x),
+        cz = cx0(z);
+      this.world.dirtySave.add(`${cx},${cz}`);
+      const lx = x & 15,
+        lz = z & 15;
+      const sx = lx === 0 ? -1 : lx === 15 ? 1 : 0;
+      const sz = lz === 0 ? -1 : lz === 15 ? 1 : 0;
+      for (let dz = Math.min(0, sz); dz <= Math.max(0, sz); dz++) {
+        for (let dx = Math.min(0, sx); dx <= Math.max(0, sx); dx++) {
+          if (dx === 0 && dz === 0) continue;
+          const n = this.world.getChunkAt(cx + dx, cz + dz);
+          if (n) this.world.markChunkDirty(n);
+        }
+      }
+      const band = Math.floor(y / 16);
+      relights.set(`${cx},${cz},${band}`, [cx, cz, band]);
+    }
+    for (const [cx, cz, band] of relights.values()) {
+      const wy = Math.min(this.world.height - 1, Math.max(0, band * 16 + 8));
+      relightAfterChange(this.world, cx * 16 + 8, wy, cz * 16 + 8);
+    }
+    this.scheduleRemesh();
   }
 
   scheduleRemesh() {

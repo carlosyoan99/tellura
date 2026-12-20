@@ -7,6 +7,7 @@ import {
 } from "./EntityTypes.js";
 import { layerAt } from "../config.js";
 import { getBlock } from "../blocks/BlockRegistry.js";
+import { liquidInfo } from "../gameplay/fluids.js";
 
 const GROUND_OK = new Set(["grass_block", "snow_block"]);
 
@@ -142,9 +143,9 @@ export function findNeutralSpawn(
     // Agua subterránea en Mares Huecos
     for (let yy = 2; yy < top - 1; yy++) {
       if (layerAt(yy).id !== "mares") continue;
-      if (getBlock(world.getBlock(x, yy, z))?.name !== "water") continue;
+      if (liquidInfo(world.getBlock(x, yy, z))?.kind !== "water") continue;
       const above = world.getBlock(x, yy + 1, z);
-      if (above !== 0 && getBlock(above)?.name !== "water") continue;
+      if (above !== 0 && liquidInfo(above)?.kind !== "water") continue;
       y = yy;
       aquatic = true;
       break;

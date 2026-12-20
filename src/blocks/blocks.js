@@ -420,3 +420,31 @@ block("veta_telurita", {
   drops: "telurita",
   sound: "stone",
 });
+
+// --- Tellura 0.4: líquidos en movimiento ---
+// `water` y `lava` son manantiales (nivel 8). Los niveles 1..7 y la caída
+// se guardan como bloques para persistir en el formato binario sin cambios.
+function flowingLiquid(name, kind, extra = {}) {
+  block(name, {
+    render: "liquid",
+    solid: false,
+    opaque: false,
+    liquid: true,
+    collision: false,
+    replaceable: true,
+    hardness: 0,
+    drops: null,
+    sound: "liquid",
+    textures: { all: kind },
+    ...(kind === "water"
+      ? { lightOpacity: 2 }
+      : { light: 15, lightOpacity: 15, hurt: 4 }),
+    ...extra,
+  });
+}
+for (const lvl of [1, 2, 3, 4, 5, 6, 7])
+  flowingLiquid(`water_${lvl}`, "water", { liquidLevel: lvl });
+flowingLiquid("water_falling", "water", { liquidLevel: 8, falling: true });
+for (const lvl of [1, 2, 3, 4, 5, 6, 7])
+  flowingLiquid(`lava_${lvl}`, "lava", { liquidLevel: lvl });
+flowingLiquid("lava_falling", "lava", { liquidLevel: 8, falling: true });

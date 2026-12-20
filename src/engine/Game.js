@@ -1308,6 +1308,7 @@ export class Game {
         }
         if (this.state === "playing") {
           this.interaction.update(dt);
+          this.chunks.updateFluids(dt);
           this._updateEntities(dt);
           this._updateCompass(dt, p);
           this.time += dt;
