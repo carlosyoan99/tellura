@@ -4,6 +4,8 @@
   --gold: #e8b04a;
   --ink: #f4ead7;
   --violet: #7a5cc0;
+  --violet2: #b79cff;
+  --danger: #d95f5f;
 }
 * {
   box-sizing: border-box;
@@ -13,7 +15,7 @@ body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #10131c;
+  background: radial-gradient(ellipse at 50% 20%, #1a1d2b 0%, #10131c 65%);
   color: var(--ink);
   font-family: "Press Start 2P", ui-monospace, Menlo, Consolas, monospace;
   image-rendering: pixelated;
@@ -38,12 +40,14 @@ body {
   height: 20px;
   transform: translate(-50%, -50%);
   mix-blend-mode: difference;
+  opacity: 0.92;
 }
 #crosshair::before,
 #crosshair::after {
   content: "";
   position: absolute;
   background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.35);
 }
 #crosshair::before {
   left: 9px;
@@ -71,15 +75,22 @@ body {
   position: absolute;
   left: 50%;
   top: 14%;
-  transform: translateX(-50%);
+  transform: translate(-50%) translateY(-6px);
   font-size: 12px;
-  background: rgba(0, 0, 0, 0.6);
-  padding: 8px 12px;
+  line-height: 1.7;
+  max-width: min(86vw, 760px);
+  text-align: center;
+  background: rgba(18, 14, 24, 0.78);
+  border: 2px solid rgba(232, 176, 74, 0.35);
+  padding: 10px 14px;
   opacity: 0;
-  transition: opacity 0.25s;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
 }
 #toast.on {
   opacity: 1;
+  transform: translate(-50%) translateY(0);
 }
 #hotbar {
   position: absolute;
@@ -95,15 +106,23 @@ body {
 .slot {
   width: 48px;
   height: 48px;
-  background: var(--wood);
+  background: linear-gradient(180deg, #65462b, var(--wood));
   border: 3px solid #2a1b10;
   position: relative;
   display: grid;
   place-items: center;
+  transition:
+    transform 0.08s ease,
+    border-color 0.12s ease,
+    background 0.12s ease;
 }
 .slot.sel {
   border-color: var(--gold);
-  background: #74502f;
+  background: linear-gradient(180deg, #84603a, #74502f);
+  box-shadow:
+    0 0 0 2px rgba(232, 176, 74, 0.18),
+    0 0 10px rgba(232, 176, 74, 0.15);
+  transform: translateY(-1px);
 }
 .slot canvas {
   width: 32px;
@@ -137,18 +156,32 @@ body {
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(8, 10, 18, 0.62);
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(62, 42, 96, 0.2), transparent 55%),
+    rgba(8, 10, 18, 0.66);
+  backdrop-filter: blur(2px);
 }
 #overlay.hide {
   display: none;
 }
 .panel {
-  background: var(--wood2);
+  background: linear-gradient(180deg, #442d1d, var(--wood2));
   border: 4px solid #1d130b;
-  box-shadow: inset 0 0 0 3px var(--wood);
+  box-shadow:
+    inset 0 0 0 3px var(--wood),
+    0 14px 40px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(232, 176, 74, 0.08);
   padding: 26px 30px;
   text-align: center;
-  max-width: min(92vw, 620px);
+  max-width: min(92vw, 640px);
+  animation: panel-in 220ms ease-out;
+}
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #c9b7e8;
+  text-transform: uppercase;
 }
 h1 {
   margin: 0 0 6px;
@@ -158,6 +191,16 @@ h1 {
   text-shadow:
     3px 3px 0 #1d130b,
     0 0 18px var(--violet);
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 .sub {
   font-size: 11px;
@@ -181,14 +224,27 @@ button {
   font: inherit;
   font-size: 14px;
   color: var(--ink);
-  background: var(--violet);
+  background: linear-gradient(180deg, #8a6dcf, var(--violet));
   border: 3px solid #1d130b;
   padding: 10px 28px;
   cursor: pointer;
   pointer-events: auto;
+  transition:
+    transform 0.08s ease,
+    filter 0.12s ease,
+    background 0.12s ease;
 }
 button:hover {
-  background: #8f72d6;
+  filter: brightness(1.08);
+}
+button:active {
+  transform: translateY(1px);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 .keys {
   list-style: none;
@@ -399,6 +455,7 @@ button.ghost:hover {
   inset: 0;
   pointer-events: none;
   opacity: 0;
+  transition: opacity 0.12s ease;
   background: radial-gradient(
     ellipse at center,
     transparent 45%,
@@ -407,6 +464,20 @@ button.ghost:hover {
 }
 #hurt.on {
   opacity: 1;
+}
+#stats.low .ic.heart:not(.empty) {
+  animation: heart-pulse 0.9s ease-in-out infinite;
+}
+@keyframes heart-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.08);
+    filter: brightness(1.2);
+  }
 }
 
 /* Mundos guardados */
@@ -625,6 +696,16 @@ label.check input {
 @media (prefers-reduced-motion: reduce) {
   #listen-vignette.on {
     animation: none;
+  }
+  #stats.low .ic.heart:not(.empty) {
+    animation: none;
+  }
+  .panel,
+  #toast,
+  .slot,
+  button {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

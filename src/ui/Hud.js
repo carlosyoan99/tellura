@@ -364,6 +364,7 @@ export class Hud {
     const visible = !creative && g.state !== "create" && g.state !== "loading";
     this.stats.hidden = !visible;
     this.air.hidden = !visible || sv.air >= MAX_AIR;
+    this.stats.classList.toggle("low", visible && sv.health <= 6);
     if (!visible) return;
     const icons = (value, full, empty) =>
       Array.from({ length: 10 }, (_, i) => {

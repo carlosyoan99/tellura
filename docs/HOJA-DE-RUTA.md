@@ -45,26 +45,42 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 
 ## Siguiente bloque de trabajo
 
-1. **Fase 7 de 0.3 — pulido visual e identidad** (revisión del autor antes de cerrar 0.3; sin saltar a 1.0).
-2. **Revisión y aprobación del autor** de las fases 0.2–0.3 antes de continuar.
-3. **0.4 Las capas**: Lumita en Mares Huecos, Telurita, Pulso y Latido mayor, vetas con raíz, ruinas/Códice y guardianes según `docs/HOJA-DE-RUTA.md` y `docs/CARACTERISTICAS.md` §5.
-4. **0.5 y 0.6** solo tras revisión: guardianes, final, sonido completo, accesibilidad y escritorio.
-5. **Publicación y CI** (incluida la compilación/empaquetado en CI y Android si es viable) cuando el autor lo apruebe.
+1. **0.7 La forma (en curso)**: pulido visual/juice e identidad (menú/HUD, feedback, animaciones, audio legible) sin romper guardados ni el contrato.
+2. **Revisión y aprobación del autor** de 0.2–0.3/0.7 antes de cerrar versión o saltar de bloque.
+3. **0.8 El oficio**: rendimiento, robustez y seguridad (validación defensiva, menos basura en hot paths, pruebas de regresión, revisión Tauri/CSP/permisos).
+4. **0.9 El camino**: cerrar huecos de juego (partículas/feedback, encuentros con mecánica real, accesibilidad, exportar/importar).
+5. **0.10 La puerta**: GitHub + CI por bump de versión (desktop y Android si Tauri/SDK lo permite), sin builds locales.
+6. **0.4–0.6 y 1.0** solo después de revisión/aprobación del autor; **no saltar a 1.0**.
+
+## Faltantes / implementado a medias (auditoría rápida)
+
+- **0.3 visual (Fase 7):** falta juice completo (partículas de rotura/golpe, sacudida opcional, mejor feedback de colocar/romper/comer) y más identidad visual en juego.
+- **Sonido:** base procedural hecha (0.3); falta mezcla fina por bioma/profundidad, más variantes, subtítulos/accesibilidad y ajustes avanzados (0.6/0.9).
+- **Encuentros del Director:** anunciados y registrados, pero sin mecánicas completas de seguimiento/comida/guía/recompensa (Trufo, Zorro guía, Fanal perdida).
+- **Mundo vivo:** sin partículas, sin cría/reproducción, sin clima/luna, sin fluidos dinámicos completos.
+- **Accesibilidad:** falta paletas daltonismo, subtítulos de audio, opciones de movimiento/fotosensibilidad y escala UI.
+- **Guardado/plataforma:** falta exportar/importar `.tellura`; faltan flujos CI de release por bump de versión; Android no configurado.
+- **Campaña 0.4–0.5:** ruinas/Códice, Pulso/Latido mayor, vetas con raíz, guardianes, Altar del Latido, epílogo completo.
+- **Calidad:** faltan pruebas de rendimiento/humos manuales guiados y verificación real en navegador/Tauri por el autor.
 
 ## Versiones del juego (propuesta)
 
 Cada nombre es un criterio de cierre: la versión se da por terminada cuando su frase funciona de principio a fin. Las decisiones que la condicionan están en `docs/DECISIONES.md`.
 
-| Versión | Nombre               | Contenido                                                                                                                                                            | Estado      |
-| ------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 0.1     | **La primera noche** | Prototipo jugable                                                                                                                                                    | ✅          |
-| 0.2     | **El Faro**          | Hecho: supervivencia, guardado, horno, objetos sueltos, Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos     | ✅          |
-| 0.3     | **Los que laten**    | Hecho: IA no obligatoria, Fanal y Cangrejo, encuentros, Diario/hitos/bestiario, cobre, tablones de jungla y base de sonido procedural. Falta: pulido visual (Fase 7) | 🟡          |
-| 0.4     | **Las capas**        | Lumita en Mares Huecos, Telurita y rocas profundas, Pulso por capa y Latido mayor, vetas con raíz, Faros como nodos, ruinas y Códice, Altar menor y Polvo de Veta    | ⬜          |
-| 0.5     | **El Corazón**       | Tres guardianes, Altar del Latido, final, modo abierto y Yunque de vetas                                                                                             | ⬜          |
-| 0.6     | **La escucha**       | Sonido completo, accesibilidad, dificultad, clima y luna, exportar mundos, modo foto, rendimiento con altura 256 y escritorio empaquetado                            | ⬜          |
-| 1.0     | **Tellura**          | Pulido y lanzamiento                                                                                                                                                 | ⬜          |
-| 1.1–1.4 | **Más Tellura**      | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                             | ⬜ diferido |
+| Versión | Nombre               | Contenido                                                                                                                                                              | Estado      |
+| ------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 0.1     | **La primera noche** | Prototipo jugable                                                                                                                                                      | ✅          |
+| 0.2     | **El Faro**          | Hecho: supervivencia, guardado, horno, objetos sueltos, Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos       | ✅          |
+| 0.3     | **Los que laten**    | Hecho: IA no obligatoria, Fanal y Cangrejo, encuentros, Diario/hitos/bestiario, cobre, tablones de jungla y base de sonido procedural. Falta: pulido visual (Fase 7)   | 🟡          |
+| 0.4     | **Las capas**        | Lumita en Mares Huecos, Telurita y rocas profundas, Pulso por capa y Latido mayor, vetas con raíz, Faros como nodos, ruinas y Códice, Altar menor y Polvo de Veta      | ⬜          |
+| 0.5     | **El Corazón**       | Tres guardianes, Altar del Latido, final, modo abierto y Yunque de vetas                                                                                               | ⬜          |
+| 0.6     | **La escucha**       | Sonido completo, accesibilidad, dificultad, clima y luna, exportar mundos, modo foto, rendimiento con altura 256 y escritorio empaquetado                              | ⬜          |
+| 0.7     | **La forma**         | Pulido visual/juice e identidad: menú/HUD, feedback de daño y vida baja, animaciones UI, sonido/ambiente más legible, ajustes saneados y limpieza menor de rendimiento | 🟡          |
+| 0.8     | **El oficio**        | Rendimiento y robustez: presupuestos FPS/chunks, menos asignaciones en bucles calientes, validación defensiva, pruebas de regresión y revisión de seguridad web/Tauri  | ⬜          |
+| 0.9     | **El camino**        | Huecos de juego: partículas/feedback de bloques, encuentros con mecánica real, opciones de accesibilidad, exportar/importar y verificación manual guiada               | ⬜          |
+| 0.10    | **La puerta**        | Publicación: repo GitHub, CI por bump de versión, empaquetado desktop (Linux/Windows/macOS) y evaluación/soporte Android en Tauri v2 sin builds locales                | ⬜          |
+| 1.0     | **Tellura**          | Pulido final y lanzamiento (solo tras revisión/aprobación del autor)                                                                                                   | ⬜          |
+| 1.1–1.4 | **Más Tellura**      | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                               | ⬜ diferido |
 
 ## Criterio de cierre de fase
 
