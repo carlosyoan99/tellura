@@ -198,7 +198,8 @@ export class EntityRenderer {
       Math.floor(m.pos.z),
       env.daylight,
     );
-    const b = model.glow ? 1 : 0.24 + 0.76 * (light / 15);
+    const biolum = Number(model.biolum) || 0;
+    const b = model.glow ? 1 : Math.max(biolum, 0.22 + 0.78 * (light / 15));
     const hurt = m.hurtTimer > 0 ? Math.min(1, m.hurtTimer / 0.25) : 0;
     const fusePulse =
       model.swell && m.fuse > 0 && Math.sin(m.fuse * 24) > 0 ? 0.35 : 0;

@@ -183,6 +183,28 @@ test("horno: se apaga al agotar el combustible", () => {
   assert.equal(f.burn, 0);
 });
 
+test("supervivencia: la penumbra daña tras permanecer en oscuridad", () => {
+  const s = new Survival();
+  // Luz suficiente: no hay daño.
+  for (let i = 0; i < 20; i++) s.update(1, { x: 0, z: 0, light: 8 });
+  assert.equal(s.health, 20);
+  assert.equal(s.dead, false);
+
+  // Oscuridad total: avisa por tiempo y termina dañando.
+  const d = new Survival();
+  let src = null;
+  d.onDeath = (reason) => {
+    src = reason;
+  };
+  for (let i = 0; i < 40; i++) d.update(1, { x: 0, z: 0, light: 0 });
+  assert.ok(d.health < 20);
+  // Sin luz puede llegar a la muerte por penumbra.
+  for (let i = 0; i < 400 && !d.dead; i++)
+    d.update(1, { x: 0, z: 0, light: 0 });
+  assert.equal(d.dead, true);
+  assert.equal(src, "darkness");
+});
+
 test("contenedores: reparto de pilas y gestor por posición", () => {
   const slots = [{ id: "dirt", count: 60 }, null];
   assert.equal(addToSlots(slots, { id: "dirt", count: 10 }), 0);

@@ -10,6 +10,7 @@ export const DEATH_MESSAGES = {
   starve: "Moriste de hambre.",
   mob: "Una criatura acabó contigo.",
   spore: "Una espora estalló a tu lado.",
+  darkness: "La penumbra te consumió.",
   generic: "Has muerto.",
 };
 
@@ -31,6 +32,7 @@ export class Survival {
     this.regenTimer = 0;
     this.starveTimer = 0;
     this.drownTimer = 0;
+    this.darkTimer = 0;
     this.invuln = 0;
     this.dead = false;
     this._lastX = undefined;
@@ -41,7 +43,10 @@ export class Survival {
   damage(amount, source = "generic") {
     if (this.dead || this.isCreative() || !(amount > 0)) return false;
     const periodic =
-      source === "fall" || source === "drown" || source === "starve";
+      source === "fall" ||
+      source === "drown" ||
+      source === "starve" ||
+      source === "darkness";
     if (this.invuln > 0 && !periodic) return false;
     this.health = Math.max(0, this.health - amount);
     this.invuln = 0.5;
@@ -113,8 +118,28 @@ export class Survival {
       this.air = Math.min(MAX_AIR, this.air + dt * 6);
     }
 
+    // Penumbra: la oscuridad prolongada daña si no hay luz.
+    const light = Number(c.light);
+    const dark = Number.isFinite(light) && light <= 1;
+    const dim = Number.isFinite(light) && light > 1 && light <= 3;
+    if (dark) {
+      this.darkTimer += dt;
+      if (this.darkTimer >= 4) {
+        this.darkTimer = 0;
+        this.damage(1, "darkness");
+      }
+    } else if (dim) {
+      this.darkTimer += dt * 0.45;
+      if (this.darkTimer >= 8) {
+        this.darkTimer = 0;
+        this.damage(1, "darkness");
+      }
+    } else {
+      this.darkTimer = Math.max(0, this.darkTimer - dt * 2);
+    }
+
     // Regeneración y hambre
-    if (this.food >= 18 && this.health < MAX_HEALTH) {
+    if (!dark && !dim && this.food >= 18 && this.health < MAX_HEALTH) {
       this.starveTimer = 0;
       this.regenTimer += dt;
       if (this.regenTimer >= 4) {

@@ -76,6 +76,7 @@ export const MODELS = {
     ],
   },
   espora: {
+    biolum: 0.32,
     swell: true,
     parts: [
       { s: [0.8, 0.8, 0.8], p: [0, 0.55, 0], c: "#6a8a3a" },
@@ -91,6 +92,7 @@ export const MODELS = {
     ],
   },
   tejedor: {
+    biolum: 0.28,
     parts: [
       { s: [0.7, 0.4, 0.9], p: [0, 0.4, 0.1], c: "#3a2a4a" },
       { s: [0.5, 0.4, 0.4], p: [0, 0.4, -0.55], c: "#4a3a5c" },
@@ -118,6 +120,7 @@ export const MODELS = {
   },
   espectro_raiz: {
     alpha: 0.78,
+    biolum: 0.34,
     parts: [
       { s: [0.45, 0.8, 0.25], p: [0, 1.1, 0], c: "#a9b8c8" },
       { s: [0.4, 0.4, 0.4], p: [0, 1.7, 0], c: "#c4d0dc" },
@@ -164,6 +167,7 @@ export const MODELS = {
     ],
   },
   cangrejo_lacustre: {
+    biolum: 0.3,
     parts: [
       { s: [0.7, 0.3, 0.5], p: [0, 0.32, 0], c: "#b55a3c" },
       { s: [0.48, 0.18, 0.32], p: [0, 0.47, 0], c: "#cf7450" },

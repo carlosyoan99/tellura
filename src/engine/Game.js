@@ -1245,6 +1245,16 @@ export class Game {
           this._updateRopeBefore(p, dt);
           p.update(dt, this.input, this.world);
           this._updateRopeAfter(p);
+          const bx = Math.floor(p.pos.x),
+            by = Math.floor(p.pos.y + p.eye * 0.5),
+            bz = Math.floor(p.pos.z);
+          const rawLight = this.world.isLoadedAt(bx, bz)
+            ? this.world.getLight(bx, by, bz)
+            : 15;
+          const light = Math.max(
+            rawLight & 15,
+            Math.round((rawLight >> 4) * (this.renderer.sky.daylight ?? 1)),
+          );
           this.survival.update(dt, {
             x: p.pos.x,
             z: p.pos.z,
@@ -1252,7 +1262,25 @@ export class Game {
             submerged: p.submerged,
             inWater: p.inWater,
             exhaustionMul: this.listen.hungerMultiplier,
+            light,
           });
+          if (light <= 1 && !this.interaction.creative) {
+            this._darkWarn = (this._darkWarn ?? 0) + dt;
+            if (this._darkWarn >= 4) {
+              this._darkWarn = 0;
+              this.hud.toast("La penumbra te consume. Busca luz.");
+            }
+          } else if (light <= 3 && !this.interaction.creative) {
+            this._darkWarn = (this._darkWarn ?? 0) + dt;
+            if (this._darkWarn >= 8) {
+              this._darkWarn = 0;
+              this.hud.toast(
+                "La oscuridad es peligrosa. Enciende una antorcha.",
+              );
+            }
+          } else {
+            this._darkWarn = 0;
+          }
         } else {
           this.input.consumeMouse(); // suelo aún sin cargar: no caer
         }
