@@ -4,6 +4,7 @@ import { raycastVoxel } from "../physics/Raycast.js";
 import { getBlock } from "../blocks/BlockRegistry.js";
 import { getItem } from "../items/ItemRegistry.js";
 import { harvestInfo, rollBonusDrops } from "../items/harvest.js";
+import { canAnchorAt, addRope } from "../gameplay/ropes.js";
 
 // Bloques que el modo creativo de pruebas reparte en la barra rápida.
 export const CREATIVE_KIT = [
@@ -121,6 +122,7 @@ export class Interaction {
     const ent = g.blockEntities.remove(hit.x, hit.y, hit.z);
     const lightHere = g.world.getLight(hit.x, hit.y, hit.z);
     g.chunks.applyBlockChange(hit.x, hit.y, hit.z, 0);
+    g.onBlockBroken(hit, def);
     g.events.emit("bloque_roto", {
       name: def.name,
       ore: !!def.vein,
@@ -191,7 +193,8 @@ export class Interaction {
       g.openContainer(
         g.blockEntities.getOrCreate(hit.x, hit.y, hit.z, def.interact),
       );
-    }
+    } else if (def.interact === "faro") g.useFaro(hit, def);
+    else if (def.interact === "cama") g.useBed(hit);
   }
 
   /** Clic derecho con comida en la mano. */
@@ -218,7 +221,9 @@ export class Interaction {
       p = g.player;
     const stack = this.selectedStack;
     const item = stack ? getItem(stack.id) : null;
-    if (!item || item.block == null) return false;
+    if (!item) return false;
+    if (item.rope) return this._placeRope(item, hit);
+    if (item.block == null) return false;
     const x = hit.x + hit.nx,
       y = hit.y + hit.ny,
       z = hit.z + hit.nz;
@@ -236,6 +241,7 @@ export class Interaction {
       if (overlaps) return false;
     }
     if (!g.chunks.applyBlockChange(x, y, z, item.block)) return false;
+    g.onBlockPlaced(x, y, z, def);
     g.events.emit("bloque_colocado", {
       name: def.name,
       x,
@@ -243,6 +249,26 @@ export class Interaction {
       z,
       underground: y < SEA_LEVEL,
     });
+    if (!this.creative) this.inv.take(this.slot, 1);
+    return true;
+  }
+
+  /** Coloca un anclaje de cuerda sobre un bloque firme. */
+  _placeRope(item, hit) {
+    const g = this.game;
+    const x = hit.x + hit.nx,
+      y = hit.y + hit.ny,
+      z = hit.z + hit.nz;
+    if (!canAnchorAt(g.world, x, y, z)) {
+      g.hud.toast("La cuerda necesita un bloque firme debajo");
+      return false;
+    }
+    const blockId = item.rope.block;
+    if (blockId == null || !g.chunks.applyBlockChange(x, y, z, blockId))
+      return false;
+    addRope(g.story, { x, y, z }, item.rope.uses);
+    g.events.emit("cuerda_anclada", { x, y, z });
+    g.hud.toast("Cuerda anclada · desciende con seguridad");
     if (!this.creative) this.inv.take(this.slot, 1);
     return true;
   }

@@ -20,12 +20,22 @@ const matches = (ing, id) =>
 shapeless(["log_oak"], "planks_oak", 4);
 shapeless(["log_birch"], "planks_birch", 4);
 shapeless(["log_spruce"], "planks_spruce", 4);
-shapeless(["log_jungle"], "planks_oak", 4);
+shapeless(["log_jungle"], "planks_jungle", 4);
 shaped(["P", "P"], { P: "#planks" }, "palo", 4);
 shaped(["PP", "PP"], { P: "#planks" }, "banco_de_trabajo");
 shaped(["C", "S"], { C: "carbon", S: "palo" }, "torch", 4);
 shaped(["CCC", "C C", "CCC"], { C: "cobblestone" }, "furnace");
 shaped(["PPP", "P P", "PPP"], { P: "#planks" }, "chest");
+shaped(["WWW", "PPP"], { W: "wool_white", P: "#planks" }, "cama");
+shaped(["PP", "PP", "PP"], { P: "#planks" }, "puerta", 3);
+shapeless(["hilo", "hilo"], "cuerda", 1);
+shapeless(["cuerda", "cuerda", "cobre"], "cuerda_reforzada", 1);
+shaped([" C ", "CGC", " C "], { C: "cobre", G: "glass" }, "farol_portatil");
+shaped(
+  [" C ", "CFC", " C "],
+  { C: "cobre", F: "fragmento_cuarzo" },
+  "brujula_de_veta",
+);
 
 // Herramientas por material
 for (const [mat, ing] of [

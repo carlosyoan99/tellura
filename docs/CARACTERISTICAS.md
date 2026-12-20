@@ -76,7 +76,7 @@ de `docs/CRONICA.md`.
 - **Riesgo:** vetas que cruzan chunks. Se resuelve con un id global por celda de generación. **Primer paso:** hacerlo solo con la lumita de Mares Huecos.
 - **Aceptación:** la forma se regenera idéntica desde la semilla; el rebrote respeta la raíz; una veta muerta nunca rebrota; el guardado conserva su estado.
 
-### P4 · La cuerda es conexión — 0.3
+### P4 · La cuerda es conexión — 0.3 _(implementado en 0.3: `src/gameplay/ropes.js`)_
 
 - Se coloca sobre un bloque firme y crea un **anclaje**. Descender es seguro; soltarse pide confirmación (Espacio + Mayús).
 - Si mueres atado, reapareces en el anclaje si está más cerca que tu Faro.
@@ -89,7 +89,7 @@ de `docs/CRONICA.md`.
 - Después son consultables y su respuesta alimenta el Códice. La frase cambia según cuántas veces se invocó.
 - **Aceptación:** un guardián en rendición no ataca ni puede ser dañado; la Semilla se entrega una sola vez por mundo; el estado se guarda.
 
-### P6 · Los Faros son nodos de Latido — 0.2 (básico) y 0.4
+### P6 · Los Faros son nodos de Latido — 0.2 (básico, implementado: `src/gameplay/faros.js`) y 0.4
 
 - **0.2:** un Faro es un bloque encendible con una lumita; fija la **reaparición**; comprueba sus **comodidades** (cama, horno, cofre, ≥ 4 fuentes de luz, puerta).
 - **0.4:** a 50 bloques el Pulso se oye más y las vetas rebrotan más deprisa; los Faros encendidos permiten **viaje rápido** entre ellos (Tab mantenido); acumulan «pulso» con el tiempo.
@@ -126,16 +126,16 @@ Siempre debe existir una salida no violenta. Hoy la IA hostil persigue a 16–20
 
 ## 3. Ajustes a lo ya implementado
 
-| Sistema                 | Hoy                               | Cambio propuesto                                                                             | Versión |
-| ----------------------- | --------------------------------- | -------------------------------------------------------------------------------------------- | ------- |
-| IA hostil               | Persecución amplia                | Ver P7                                                                                       | 0.3     |
-| Mochila                 | No caduca                         | Caduca a los 3 días solo en dificultad Duro **[D4]**                                         | 0.6     |
-| Lumita                  | y < 16                            | Mares Huecos (diseño original)                                                               | 0.4     |
-| Cobre                   | Solo en el diseño                 | Añadir mineral en Raíces con uso: brújula de veta, farol portátil, cuerda reforzada **[D9]** | 0.3     |
-| Jungla                  | Sus troncos dan tablones de roble | Tablones propios de jungla                                                                   | 0.3     |
-| Rocas profundas         | Registradas sin generar           | Generar `basalto_hueco`, `arena_umbria`, `piedra_palida` por capa                            | 0.4     |
-| Materiales de criaturas | Sin recetas                       | Ofrendas de guardián y mejoras (ver `docs/HISTORIA.md`)                                      | 0.5     |
-| Sonido                  | No hay                            | Web Audio espacial como sistema principal; empezar en 0.3                                    | 0.3–0.6 |
+| Sistema                 | Hoy                               | Cambio propuesto                                                                      | Versión |
+| ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------- | ------- |
+| IA hostil               | Persecución amplia                | Ver P7                                                                                | 0.3     |
+| Mochila                 | No caduca                         | Caduca a los 3 días solo en dificultad Duro **[D4]**                                  | 0.6     |
+| Lumita                  | y < 16                            | Mares Huecos (diseño original)                                                        | 0.4     |
+| Cobre                   | Implementado en 0.3               | Mineral en Raíces con uso: brújula de veta, farol portátil, cuerda reforzada **[D9]** | 0.3     |
+| Jungla                  | Sus troncos dan tablones de roble | Tablones propios de jungla                                                            | 0.3     |
+| Rocas profundas         | Registradas sin generar           | Generar `basalto_hueco`, `arena_umbria`, `piedra_palida` por capa                     | 0.4     |
+| Materiales de criaturas | Sin recetas                       | Ofrendas de guardián y mejoras (ver `docs/HISTORIA.md`)                               | 0.5     |
+| Sonido                  | No hay                            | Web Audio espacial como sistema principal; empezar en 0.3                             | 0.3–0.6 |
 
 ## 4. Resto de ideas (documento de mejoras generales)
 

@@ -525,3 +525,21 @@ button.ghost:hover {
   word-break: break-all;
   margin-top: 4px;
 }
+
+/* Brújula de veta */
+#compass {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #ffe8a0;
+  background: rgba(20, 24, 34, 0.7);
+  border: 2px solid rgba(232, 176, 74, 0.55);
+  padding: 5px 10px;
+  letter-spacing: 0.5px;
+  text-shadow: 1px 1px 0 #000;
+}
+#compass[hidden] {
+  display: none;
+}

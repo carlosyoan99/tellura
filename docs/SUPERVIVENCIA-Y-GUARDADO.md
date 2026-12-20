@@ -4,16 +4,16 @@ Estado: fases 7 y 11. Lo descrito funciona en el juego salvo lo marcado como pen
 
 ## Supervivencia
 
-| Sistema              | Regla                                                                                                                                                     |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vida**             | 20 puntos (10 corazones). Se regenera 1 punto cada 4 s con hambre ≥ 18, y cada regeneración cuesta cansancio.                                             |
-| **Hambre**           | 20 puntos. El **cansancio** (correr, saltar, picar, recibir daño) gasta primero la **saturación** y después el hambre. Con hambre ≤ 6 no se puede correr. |
-| **Hambre a cero**    | Baja 1 de vida cada 4 s, pero **nunca mata** (se detiene en 1).                                                                                           |
-| **Aire**             | 10 s bajo el agua; después, 2 de daño por segundo. Se recupera rápido al salir.                                                                           |
-| **Caída**            | Daño a partir de 3 bloques de caída.                                                                                                                      |
-| **Lava**             | 4 de daño cada 0,5 s.                                                                                                                                     |
-| **Invulnerabilidad** | 0,5 s tras recibir daño (no afecta a caída, ahogo ni hambre).                                                                                             |
-| **Muerte**           | Pantalla con la causa, las coordenadas de tu mochila y el botón **Reaparecer**. Reapareces en el punto de inicio del mundo con las manos vacías.          |
+| Sistema              | Regla                                                                                                                                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Vida**             | 20 puntos (10 corazones). Se regenera 1 punto cada 4 s con hambre ≥ 18, y cada regeneración cuesta cansancio.                                                                                                           |
+| **Hambre**           | 20 puntos. El **cansancio** (correr, saltar, picar, recibir daño) gasta primero la **saturación** y después el hambre. Con hambre ≤ 6 no se puede correr.                                                               |
+| **Hambre a cero**    | Baja 1 de vida cada 4 s, pero **nunca mata** (se detiene en 1).                                                                                                                                                         |
+| **Aire**             | 10 s bajo el agua; después, 2 de daño por segundo. Se recupera rápido al salir.                                                                                                                                         |
+| **Caída**            | Daño a partir de 3 bloques de caída.                                                                                                                                                                                    |
+| **Lava**             | 4 de daño cada 0,5 s.                                                                                                                                                                                                   |
+| **Invulnerabilidad** | 0,5 s tras recibir daño (no afecta a caída, ahogo ni hambre).                                                                                                                                                           |
+| **Muerte**           | Pantalla con la causa, las coordenadas de tu mochila y el botón **Reaparecer**. Reapareces con las manos vacías en el punto más cercano a tu muerte: Faro encendido, anclaje de cuerda o cama; si no hay, en el inicio. |
 
 - **Comer:** clic derecho con comida en la mano. La **manzana** (4 de hambre) cae de las hojas de roble (8 %), abedul y jungla (4 %). La **carne cruda** (3) viene de las criaturas y se asa en el horno: **carne asada** (8 de hambre).
 - **Inventario al morir:** todo queda en una **mochila** en el lugar de la muerte (hoy no caduca; en dificultad Duro caducará a los 3 días, 0.6/D4; ver `docs/CRIATURAS.md`).
@@ -41,6 +41,12 @@ Estado: fases 7 y 11. Lo descrito funciona en el juego salvo lo marcado como pen
 
 - **Cofre:** 27 casillas. Mayús+clic mueve pilas entre el inventario y el contenedor.
 - Al romper un horno o un cofre, su contenido pasa a tu inventario.
+
+## Faro, cama y cuerda
+
+- **Faro:** se coloca como bloque y se enciende con clic derecho llevando una **lumita**. Fija la reaparición y comprueba sus 5 comodidades en un radio de 8 bloques: **cama**, **horno**, **cofre**, **puerta** y **≥ 4 fuentes de luz** (antorchas u otros bloques con luz; el propio Faro no cuenta). Al encenderlo se guarda en `story.faros`; si se rompe, deja de guiar la reaparición.
+- **Cama:** clic derecho fija el punto de reaparición; de noche, además duerme hasta el amanecer (avanzando el día) y guarda `story.bedSpawn`.
+- **Cuerda:** clic derecho con cuerda sobre un bloque firme coloca un anclaje. Mientras desciendes sujeto a él no recibes daño de caída y el desgaste se cuenta por descenso (20 usos la cuerda, 40 la reforzada); al agotarse se retira el anclaje. Mantén **Espacio + Mayús** para soltarte. Los anclajes se guardan en `story.ropes`; si mueres atado, el anclaje compite con los Faros por ser el punto de reaparición más cercano.
 
 ## Guardado
 

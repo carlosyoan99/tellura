@@ -1,7 +1,7 @@
 // Registro de objetos: bloques colocables, materiales y herramientas.
 // Los objetos se identifican por una cadena estable (se guarda en los mundos).
 import "../blocks/blocks.js";
-import { allBlocks } from "../blocks/BlockRegistry.js";
+import { allBlocks, blockByName } from "../blocks/BlockRegistry.js";
 
 const items = new Map();
 
@@ -15,6 +15,9 @@ export function defineItem(id, props = {}) {
     tool: props.tool ?? null, // { type, tier, speed, material }
     durability: props.durability ?? null,
     food: props.food ?? null, // { hunger, sat } si se puede comer
+    rope: props.rope ?? null, // { uses, block } anclaje de cuerda
+    heldLight: props.heldLight ?? 0, // luz portátil mientras está en la mano
+    compass: props.compass ?? false, // brújula de veta
   };
   items.set(id, item);
   return item;
@@ -71,6 +74,13 @@ const BLOCK_NAMES_ES = {
   basalto_hueco: "Basalto hueco",
   arena_umbria: "Arena umbría",
   piedra_palida: "Piedra pálida",
+  veta_cobre: "Veta de cobre",
+  planks_jungle: "Tablones de jungla",
+  faro: "Faro (apagado)",
+  faro_encendido: "Faro encendido",
+  cama: "Cama",
+  puerta: "Puerta",
+  anclaje_cuerda: "Anclaje de cuerda",
 };
 
 // Todo bloque (salvo aire, líquidos y la base) es también un objeto colocable.
@@ -91,6 +101,28 @@ defineItem("lumita", { name: "Lumita" });
 defineItem("bola_arcilla", { name: "Bola de arcilla" });
 defineItem("lingote_hierro", { name: "Lingote de hierro" });
 defineItem("lingote_oro", { name: "Lingote de oro" });
+defineItem("cobre", { name: "Cobre" });
+defineItem("luz_fanal", { name: "Luz de fanal" });
+defineItem("brujula_de_veta", {
+  name: "Brújula de veta",
+  stack: 1,
+  compass: true,
+});
+defineItem("farol_portatil", {
+  name: "Farol portátil",
+  stack: 1,
+  heldLight: 14,
+});
+defineItem("cuerda", {
+  name: "Cuerda",
+  stack: 16,
+  rope: { uses: 20, block: blockByName("anclaje_cuerda").id },
+});
+defineItem("cuerda_reforzada", {
+  name: "Cuerda reforzada",
+  stack: 16,
+  rope: { uses: 40, block: blockByName("anclaje_cuerda").id },
+});
 
 // Comida
 defineItem("manzana", { name: "Manzana", food: { hunger: 4, sat: 2.4 } });

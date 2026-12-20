@@ -31,27 +31,40 @@ Cada material tiene pico, hacha, pala y espada. El daño en combate está en `do
 
 Las etiquetas `#planks` y `#logs` admiten cualquier madera. Las recetas con forma admiten el espejo horizontal y pueden ir en cualquier posición de la cuadrícula.
 
-| Resultado        | Receta                                                                      | Cuadrícula |
-| ---------------- | --------------------------------------------------------------------------- | ---------- |
-| 4 tablones       | 1 tronco (de su especie; la jungla da roble de forma provisional hasta 0.3) | 2×2        |
-| 4 palos          | 2 tablones, uno sobre otro                                                  | 2×2        |
-| Banco de trabajo | 4 tablones en cuadrado                                                      | 2×2        |
-| 4 antorchas      | carbón sobre palo                                                           | 2×2        |
-| Pico             | 3 material arriba + 2 palos en vertical                                     | 3×3        |
-| Hacha            | 2+1 de material y 2 palos                                                   | 3×3        |
-| Pala             | 1 material y 2 palos                                                        | 3×3        |
-| Espada           | 2 material y 1 palo                                                         | 3×3        |
-| Horno            | 8 adoquines en anillo                                                       | 3×3        |
-| Cofre            | 8 tablones en anillo                                                        | 3×3        |
+| Resultado        | Receta                                       | Cuadrícula |
+| ---------------- | -------------------------------------------- | ---------- |
+| 4 tablones       | 1 tronco (de su especie, incluida la jungla) | 2×2        |
+| 4 palos          | 2 tablones, uno sobre otro                   | 2×2        |
+| Banco de trabajo | 4 tablones en cuadrado                       | 2×2        |
+| 4 antorchas      | carbón sobre palo                            | 2×2        |
+| Pico             | 3 material arriba + 2 palos en vertical      | 3×3        |
+| Hacha            | 2+1 de material y 2 palos                    | 3×3        |
+| Pala             | 1 material y 2 palos                         | 3×3        |
+| Espada           | 2 material y 1 palo                          | 3×3        |
+| Horno            | 8 adoquines en anillo                        | 3×3        |
+| Cofre            | 8 tablones en anillo                         | 3×3        |
+| Cama             | 3 de lana sobre 3 tablones                   | 3×3        |
+| 3 puertas        | 6 tablones en 2 columnas                     | 3×3        |
+| Cuerda           | 2 hilos en horizontal                        | 2×2        |
+| Cuerda reforzada | 2 cuerdas + 1 cobre                          | 2×2        |
+| Farol portátil   | 4 cobre alrededor de 1 vidrio                | 3×3        |
+| Brújula de veta  | 4 cobre alrededor de 1 fragmento de cuarzo   | 3×3        |
 
 Material de herramientas: tablones (madera), adoquín (piedra), lingote de hierro (hierro, que se obtiene fundiendo mineral en el horno).
+
+## Cobre y objetos de Tellura (0.3)
+
+- La **veta de cobre** aparece solo en la capa de Raíces (se pica con pico de madera o mejor y suelta **cobre**).
+- La **brújula de veta** muestra en el HUD la dirección y la distancia a la veta más cercana a 24 bloques.
+- El **farol portátil** emite luz en la mano (`heldLight`), atrae a los espectros y sirve de guía en cuevas.
+- Las **cuerdas** se colocan sobre un bloque firme (clic derecho): crean un anclaje por el que se desciende con seguridad. Se desgastan por descenso (20 usos la normal, 40 la reforzada) y se sueltan manteniendo Espacio + Mayús.
+- La **cama** fija el punto de reaparición y permite dormir hasta el amanecer.
+- El **Faro** se enciende con una lumita y guía la reaparición; sus comodidades (cama, horno, cofre, puerta y ≥ 4 luces) se comprueban y se guardan en el Diario.
 
 ## Pendiente
 
 - Armadura, arcos y recetas que usen los materiales de criaturas (las ofrendas de guardián llegan en 0.5, ver `docs/HISTORIA.md`; los materiales de criaturas aún no tienen recetas en el código).
 - Lumita y Telurita como materiales de herramienta (capas profundas).
-- Cobre como mineral en Raíces con uso real: brújula de veta, farol portátil y cuerda reforzada (D9, 0.3).
-- Tablones propios de jungla (0.3).
 
 ## Modo de pruebas
 

@@ -77,6 +77,8 @@ export class Hud {
     this.hearts = $("hearts");
     this.hunger = $("hunger");
     this.air = $("air");
+    this.compass = $("compass");
+    this._compassText = "";
     this.hurtEl = $("hurt");
     this.deathMsg = "";
     this._toastTimer = 0;
@@ -271,6 +273,20 @@ export class Hud {
     const s = inv.slots[it.slot];
     if (showToast && s && this.game.state === "playing")
       this.toast(getItem(s.id)?.name ?? s.id);
+  }
+
+  /** Línea de la brújula de veta (null la oculta). */
+  setCompass(text) {
+    if (!this.compass) return;
+    if (!text) {
+      if (!this.compass.hidden) this.compass.hidden = true;
+      this._compassText = "";
+      return;
+    }
+    if (text === this._compassText && !this.compass.hidden) return;
+    this._compassText = text;
+    this.compass.hidden = false;
+    this.compass.textContent = text;
   }
 
   /** Corazones, hambre y burbujas de aire (solo se redibuja si cambian). */

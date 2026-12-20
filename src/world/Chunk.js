@@ -10,6 +10,7 @@ export class Chunk {
     this.light = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE * WORLD_HEIGHT);
     this.heights = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE);
     this.biomes = new Uint8Array(CHUNK_SIZE * CHUNK_SIZE);
+    this.veins = new Uint16Array(0); // posiciones locales (x,y,z) de bloques de veta
     this.state = "pending"; // pending → generated → lit
     this.meshReady = false;
     this.meshing = false;

@@ -7,6 +7,12 @@ import {
   relightAfterChange,
 } from "../lighting/LightEngine.js";
 import { gatherNeighbors } from "../rendering/Mesher.js";
+import {
+  computeChunkVeins,
+  updateChunkVein,
+  isVeinBlock,
+} from "../gameplay/veins.js";
+import { getBlock } from "../blocks/BlockRegistry.js";
 
 export class ChunkManager {
   constructor(world, renderer, pool) {
@@ -177,7 +183,11 @@ export class ChunkManager {
     chunk.heights = msg.heights;
     chunk.biomes = msg.biomes;
     chunk.state = "generated";
-    this.world.applyModified(chunk);
+    const modifiedApplied = this.world.applyModified(chunk);
+    chunk.veins =
+      !modifiedApplied && msg.veins
+        ? msg.veins
+        : computeChunkVeins(chunk.blocks);
     computeChunkLight(this.world, chunk);
     chunk.state = "lit";
     chunk.dirtyMesh = true;
@@ -294,6 +304,9 @@ export class ChunkManager {
       lz = wz & 15;
     const cx = Math.floor(wx / CHUNK_SIZE),
       cz = Math.floor(wz / CHUNK_SIZE);
+    const chunk = this.world.getChunkAt(cx, cz);
+    if (chunk && isVeinBlock(old) !== isVeinBlock(newId))
+      updateChunkVein(chunk, lx, wy, lz, isVeinBlock(old), isVeinBlock(newId));
     this.world.dirtySave.add(`${cx},${cz}`);
     const sx = lx === 0 ? -1 : lx === 15 ? 1 : 0;
     const sz = lz === 0 ? -1 : lz === 15 ? 1 : 0;

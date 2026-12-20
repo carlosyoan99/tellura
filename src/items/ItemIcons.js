@@ -120,6 +120,80 @@ const ART = {
         px(ctx, x, y, y === 6 ? "#ffffff" : y === 10 ? "#8f8f8f" : "#d6d6d6");
       }
   },
+  cobre: (ctx) => {
+    for (let y = 6; y <= 10; y++)
+      for (let x = 3 + (10 - y); x <= 11 + (10 - y); x++) {
+        px(ctx, x, y, y === 6 ? "#ffd0a0" : y === 10 ? "#8a4a1e" : "#c8783a");
+      }
+  },
+  luz_fanal: (ctx) => {
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++)
+        if (Math.hypot(x - 7.5, y - 7.5) <= 4.2)
+          px(
+            ctx,
+            x,
+            y,
+            x + y < 13 ? "#fff2b0" : x + y > 18 ? "#58b8c0" : "#9ae8e0",
+          );
+  },
+  brujula_de_veta: (ctx) => {
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++)
+        if (Math.hypot(x - 7.5, y - 7.5) <= 6.2) px(ctx, x, y, "#c8783a");
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++)
+        if (Math.hypot(x - 7.5, y - 7.5) <= 4.6) px(ctx, x, y, "#1d2430");
+    line(ctx, 7, 11, 7, 5, "#8a5cff");
+    px(ctx, 6, 6, "#d0b8ff");
+    px(ctx, 8, 6, "#d0b8ff");
+    px(ctx, 7, 4, "#ffffff");
+  },
+  farol_portatil: (ctx) => {
+    px(ctx, 7, 1, "#3a3f4c");
+    px(ctx, 8, 1, "#3a3f4c");
+    px(ctx, 6, 2, "#5a6470");
+    px(ctx, 9, 2, "#5a6470");
+    for (let y = 3; y <= 11; y++)
+      for (let x = 5; x <= 10; x++) {
+        const edge = x === 5 || x === 10 || y === 3 || y === 11;
+        px(
+          ctx,
+          x,
+          y,
+          edge
+            ? "#3a3f4c"
+            : x >= 7 && x <= 8 && y >= 5 && y <= 9
+              ? "#fff2b0"
+              : "#ffb84a",
+        );
+      }
+    ctx.fillStyle = "#2a2e38";
+    ctx.fillRect(4, 12, 8, 2);
+    ctx.fillStyle = "#c8b06a";
+    ctx.fillRect(5, 12, 6, 1);
+  },
+  cuerda: (ctx) => {
+    for (let y = 2; y < 14; y++) {
+      const x = 4 + Math.round(Math.sin(y * 0.9) * 2);
+      px(ctx, x, y, "#d8c080");
+      px(ctx, x + 1, y, "#9a8050");
+    }
+    px(ctx, 3, 2, "#c8b06a");
+    px(ctx, 4, 1, "#c8b06a");
+    px(ctx, 10, 13, "#c8b06a");
+    px(ctx, 11, 12, "#c8b06a");
+  },
+  cuerda_reforzada: (ctx) => {
+    ART.cuerda(ctx);
+    for (const [x, y] of [
+      [6, 5],
+      [4, 8],
+      [9, 10],
+      [7, 12],
+    ])
+      px(ctx, x, y, "#c8783a");
+  },
 };
 
 export function getIcon(id) {

@@ -71,6 +71,15 @@ export const TEXTURE_NAMES = [
   "dead_bush",
   "cactus_top",
   "cactus_side",
+  // Tellura 0.2–0.3: cobre, Faro, cama, puerta, cuerda
+  "veta_cobre",
+  "planks_jungle",
+  "faro",
+  "faro_encendido",
+  "cama_top",
+  "cama_side",
+  "puerta",
+  "anclaje_cuerda",
   // grietas de minado
   "crack_0",
   "crack_1",

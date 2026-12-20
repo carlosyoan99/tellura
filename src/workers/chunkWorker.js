@@ -27,8 +27,9 @@ self.onmessage = (e) => {
           blocks: r.blocks,
           heights: r.heights,
           biomes: r.biomes,
+          veins: r.veins,
         },
-        [r.blocks.buffer, r.heights.buffer, r.biomes.buffer],
+        [r.blocks.buffer, r.heights.buffer, r.biomes.buffer, r.veins.buffer],
       );
       return;
     }

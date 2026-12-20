@@ -356,3 +356,56 @@ block("cactus", {
 block("basalto_hueco", { hardness: 0.4, tool: "pickaxe", sound: "stone" });
 block("arena_umbria", { hardness: 0.5, tool: "shovel", sound: "sand" });
 block("piedra_palida", { hardness: 3, tool: "pickaxe", sound: "stone" });
+
+// --- Tellura 0.2–0.3: cobre, jungla, Faro, cama, puerta y cuerda ---
+block("veta_cobre", {
+  vein: true,
+  hardness: 3,
+  tool: "pickaxe",
+  minTier: 1,
+  drops: "cobre",
+  sound: "stone",
+});
+block("planks_jungle", { hardness: 2, tool: "axe", sound: "wood" });
+block("faro", {
+  hardness: 2.5,
+  tool: "pickaxe",
+  minTier: 1,
+  sound: "glass",
+  interact: "faro",
+});
+block("faro_encendido", {
+  light: 15,
+  hardness: 2.5,
+  tool: "pickaxe",
+  minTier: 1,
+  drops: "faro",
+  sound: "glass",
+  interact: "faro",
+});
+block("cama", {
+  textures: {
+    top: "cama_top",
+    side: "cama_side",
+    bottom: "planks_oak",
+  },
+  hardness: 0.8,
+  tool: "axe",
+  sound: "wool",
+  interact: "cama",
+});
+block("puerta", {
+  hardness: 1.5,
+  tool: "axe",
+  sound: "wood",
+});
+block("anclaje_cuerda", {
+  render: "cross",
+  solid: false,
+  opaque: false,
+  collision: false,
+  hardness: 0.3,
+  drops: "cuerda",
+  textures: { all: "anclaje_cuerda" },
+  sound: "wood",
+});

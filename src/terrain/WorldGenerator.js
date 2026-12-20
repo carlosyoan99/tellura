@@ -1,6 +1,6 @@
 // Generador procedural del Overworld. Funciones deterministas: el mismo
 // resultado se obtiene en cualquier hilo a partir de la semilla.
-import { CHUNK_SIZE, WORLD_HEIGHT, SEA_LEVEL } from "../config.js";
+import { CHUNK_SIZE, WORLD_HEIGHT, SEA_LEVEL, getLayers } from "../config.js";
 import { Noise } from "../core/Noise.js";
 import {
   clamp,
@@ -119,6 +119,7 @@ export class WorldGenerator {
       diamond: blockByName("diamond_ore").id,
       emerald: blockByName("emerald_ore").id,
       lumita: blockByName("veta_lumita").id,
+      cobre: blockByName("veta_cobre").id,
       cactus: blockByName("cactus").id,
       grassPlant: blockByName("tall_grass").id,
       flowerRed: blockByName("flower_red").id,
@@ -209,7 +210,27 @@ export class WorldGenerator {
       }
     }
 
-    return { blocks, heights, biomes };
+    // 6. Vetas: posiciones compactas (x, y, z locales) para Escuchar y la brújula
+    const veinIds = new Set([
+      B.coal,
+      B.iron,
+      B.gold,
+      B.diamond,
+      B.emerald,
+      B.lumita,
+      B.cobre,
+    ]);
+    const veinList = [];
+    for (let i = 0; i < blocks.length; i++) {
+      if (!veinIds.has(blocks[i])) continue;
+      veinList.push(i & 15, i >> 8, (i >> 4) & 15);
+    }
+    return {
+      blocks,
+      heights,
+      biomes,
+      veins: new Uint16Array(veinList),
+    };
   }
 
   _biomeInfo(biomeId, B) {
@@ -308,6 +329,7 @@ export class WorldGenerator {
   _placeOres(blocks, baseX, baseZ, B, biomes, heights) {
     const n = this.nOre;
     const seed = this.seed;
+    const raices = getLayers().find((l) => l.id === "raices");
     for (let z = 0; z < CS; z++) {
       for (let x = 0; x < CS; x++) {
         const wx = baseX + x,
@@ -321,6 +343,14 @@ export class WorldGenerator {
           // Puerta barata por hash antes de evaluar ruido
           const gate = hash3(wx, y, wz, seed ^ 0x0f0f);
           if (gate > 0.35) continue;
+          // Cobre: mineral característico de Raíces (0.3, D9)
+          if (raices && y >= raices.minY && y <= raices.maxY && gate > 0.2) {
+            const v = n.noise3(wx * 0.18 - 70, y * 0.18 + 24, wz * 0.18 + 51);
+            if (v > 0.24) {
+              blocks[idx(x, y, z)] = B.cobre;
+              continue;
+            }
+          }
           if (y < 16 && gate > 0.3) {
             const v = n.noise3(wx * 0.19, y * 0.19, wz * 0.19);
             if (v > 0.3) {

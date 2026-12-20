@@ -29,7 +29,23 @@ import {
   serializeEntities,
 } from "../persistence/serialize.js";
 import { setIconAtlas } from "../items/ItemIcons.js";
-import { getBlock, isSolid } from "../blocks/BlockRegistry.js";
+import { getBlock, isSolid, blockByName } from "../blocks/BlockRegistry.js";
+import { getItem } from "../items/ItemRegistry.js";
+import {
+  checkFaroComforts,
+  addFaro,
+  removeFaro,
+  chooseRespawn,
+} from "../gameplay/faros.js";
+import {
+  addRope,
+  removeRope,
+  findAttachedRope,
+  consumeDescent,
+  ROPE_DESCENT_STEP,
+  ROPE_SAFE_FALL_SPEED,
+} from "../gameplay/ropes.js";
+import { nearVeins } from "../gameplay/veins.js";
 import { EventBus } from "../story/EventBus.js";
 import {
   DaysClock,
@@ -117,6 +133,15 @@ export class Game {
     this._layerSeen = null;
     this._biomeSeen = null;
     this._storyTick = 0;
+    this._comfortTick = 0;
+    this._comfortMax = 0;
+    this._compassTick = 0;
+    this._deathPos = null;
+    this._deathRope = null;
+    this._ropeRef = null;
+    this._ropeDetached = false;
+    this._ropeMark = 0;
+    this._ropeRelease = 0;
     this._bindStory();
     this._bindInput();
     document.addEventListener("visibilitychange", () => {
@@ -262,6 +287,15 @@ export class Game {
     this._layerSeen = null;
     this._biomeSeen = null;
     this._storyTick = 0;
+    this._comfortTick = 0;
+    this._comfortMax = this.story.decisions.hogar;
+    this._compassTick = 0;
+    this._deathPos = null;
+    this._deathRope = null;
+    this._ropeRef = null;
+    this._ropeDetached = false;
+    this._ropeRelease = 0;
+    this.hud.setCompass?.(null);
     this.director.setSeed(seed);
     this.director.reset();
     this.events.clear();
@@ -426,11 +460,217 @@ export class Game {
     this.entities.update(dt, c);
   }
 
+  // ---------------------------------------------------------------- Faro, cama y cuerda
+
+  /** Cambios de bloque colocados por el jugador (Faro y comodidades). */
+  onBlockPlaced(x, y, z, def) {
+    if (def.name === "faro") this.events.emit("faro_construido", { x, y, z });
+    if (def.name !== "anclaje_cuerda" && def.name !== "faro_encendido")
+      this._refreshFaroComforts();
+  }
+
+  /** Limpieza al romper bloques con estado narrativo (Faro, cama, anclaje). */
+  onBlockBroken(hit, def) {
+    if (def.name === "faro" || def.name === "faro_encendido") {
+      if (removeFaro(this.story, hit)) this.events.emit("faro_apagado");
+    } else if (def.name === "anclaje_cuerda") {
+      if (removeRope(this.story, hit)) this.events.emit("cuerda_soltada");
+    } else if (def.name === "cama") {
+      const b = this.story.bedSpawn;
+      if (b && b.x === hit.x && b.y === hit.y + 1 && b.z === hit.z)
+        this.story.bedSpawn = null;
+    }
+    if (def.name !== "anclaje_cuerda") this._refreshFaroComforts();
+  }
+
+  /** Clic derecho en un Faro: encender con lumita o consultar comodidades. */
+  useFaro(hit, def) {
+    const stack = this.inventory.slots[this.interaction.slot];
+    if (def.name === "faro") {
+      if (!stack || stack.id !== "lumita") {
+        this.hud.toast("Un Faro necesita una lumita para encenderse");
+        return;
+      }
+      const id = blockByName("faro_encendido").id;
+      if (!this.chunks.applyBlockChange(hit.x, hit.y, hit.z, id)) return;
+      if (!this.interaction.creative)
+        this.inventory.take(this.interaction.slot, 1);
+      addFaro(this.story, hit);
+      this.events.emit("faro_encendido", {
+        x: hit.x,
+        y: hit.y,
+        z: hit.z,
+      });
+      const info = checkFaroComforts(this.world, hit.x, hit.y, hit.z);
+      this._recordComforts(info);
+      this.hud.toast(this._comfortText(info, "Faro encendido"));
+    } else {
+      const info = checkFaroComforts(this.world, hit.x, hit.y, hit.z);
+      this._recordComforts(info);
+      this.hud.toast(this._comfortText(info, "Faro encendido"));
+    }
+  }
+
+  _comfortText(info, prefix) {
+    if (info.all)
+      return `${prefix} · Faro completo (${info.count}/5 comodidades)`;
+    const miss = [];
+    if (!info.cama) miss.push("cama");
+    if (!info.horno) miss.push("horno");
+    if (!info.cofre) miss.push("cofre");
+    if (!info.puerta) miss.push("puerta");
+    if (!info.luzOk) miss.push("4 luces");
+    return `${prefix} · ${info.count}/5 comodidades (falta: ${miss.join(", ")})`;
+  }
+
+  _recordComforts(info) {
+    const before = this.story.decisions.hogar;
+    this.events.emit("faro_comodidades", {
+      count: info.count,
+      ...info,
+    });
+    if (info.count > before) this._comfortMax = info.count;
+    else this._comfortMax = Math.max(this._comfortMax, info.count);
+    if (info.all) this.story.flags.faro_completo = true;
+    return info.count > before;
+  }
+
+  _refreshFaroComforts(announce = false) {
+    let max = 0,
+      best = null;
+    for (const f of this.story.faros ?? []) {
+      const info = checkFaroComforts(this.world, f.x, f.y, f.z);
+      if (info.count >= max) {
+        max = info.count;
+        best = info;
+      }
+    }
+    this._comfortMax = Math.max(this._comfortMax, max);
+    if (max > 0) {
+      this.events.emit("faro_comodidades", { count: max });
+      if (max >= 5) this.story.flags.faro_completo = true;
+    }
+    if (announce && best && this._comfortMax > 0 && max >= this._comfortMax) {
+      this.hud.toast(this._comfortText(best, "Faro"));
+    }
+    return max;
+  }
+
+  /** Clic derecho en una cama: fija el punto de reaparición y duerme de noche. */
+  useBed(hit) {
+    this.story.bedSpawn = { x: hit.x, y: hit.y + 1, z: hit.z };
+    this.events.emit("cama_usada", { x: hit.x, y: hit.y, z: hit.z });
+    if (!isNight(this.time, DAY_LENGTH)) {
+      this.hud.toast("Cama fijada como punto de reaparición");
+      return;
+    }
+    if (this.survival.dead) return;
+    const dawn = nextDawn(this.time, DAY_LENGTH);
+    const advance = Math.max(
+      1,
+      Math.floor(dawn / DAY_LENGTH) - Math.floor(this.time / DAY_LENGTH),
+    );
+    this.time = dawn;
+    this.clock.sleepAdvance(this.time, advance);
+    this.story.days = this.clock.days;
+    this.events.emit("dormir", { day: this.story.days });
+    this.events.emit("amanecer", { day: this.story.days });
+    this.hud.toast("Runa duerme hasta el amanecer");
+  }
+
+  /** Sujeción a la cuerda antes de mover al jugador (descenso seguro y soltarse). */
+  _updateRopeBefore(p, dt) {
+    const rope = p.dead ? null : findAttachedRope(this.story, p.pos);
+    if (!rope) {
+      this._ropeRef = null;
+      this._ropeDetached = false;
+      this._ropeRelease = 0;
+      return;
+    }
+    if (this._ropeRef !== rope) {
+      this._ropeRef = rope;
+      this._ropeDetached = false;
+      this._ropeRelease = 0;
+      this._ropeMark = p.pos.y;
+    }
+    const shift = this.input.down("ShiftLeft") || this.input.down("ShiftRight");
+    if (
+      !this._ropeDetached &&
+      !p.onGround &&
+      this.input.down("Space") &&
+      shift
+    ) {
+      this._ropeRelease += dt;
+      if (this._ropeRelease >= 0.35) {
+        this._ropeDetached = true;
+        p.fallPeak = p.pos.y;
+        this.hud.toast("Te sueltas de la cuerda");
+      }
+    } else this._ropeRelease = 0;
+    if (!this._ropeDetached) {
+      if (p.vel.y < -ROPE_SAFE_FALL_SPEED) p.vel.y = -ROPE_SAFE_FALL_SPEED;
+      p.fallPeak = p.pos.y;
+    }
+  }
+
+  /** Desgasta la cuerda por descenso y la retira cuando se agota. */
+  _updateRopeAfter(p) {
+    const rope = this._ropeRef;
+    if (!rope || this._ropeDetached) return;
+    if (this._ropeMark - p.pos.y < ROPE_DESCENT_STEP) return;
+    this._ropeMark = p.pos.y;
+    if (consumeDescent(rope)) {
+      removeRope(this.story, rope);
+      const id = blockByName("anclaje_cuerda").id;
+      if (this.world.getBlock(rope.x, rope.y, rope.z) === id)
+        this.chunks.applyBlockChange(rope.x, rope.y, rope.z, 0);
+      this._ropeRef = null;
+      this.events.emit("cuerda_agotada", { x: rope.x, y: rope.y, z: rope.z });
+      this.hud.toast("La cuerda se ha desgastado");
+    } else if (rope.uses <= 5) {
+      this.hud.toast(`La cuerda aguanta ${rope.uses} descensos más`);
+    }
+  }
+
+  /** Brújula de veta: muestra dirección y distancia a la veta más cercana. */
+  _updateCompass(dt, p) {
+    this._compassTick += dt;
+    if (this._compassTick < 0.25) return;
+    this._compassTick = 0;
+    const stack = this.inventory.slots[this.interaction.slot];
+    if (!getItem(stack?.id)?.compass) {
+      this.hud.setCompass?.(null);
+      return;
+    }
+    const near = nearVeins(this.world, p.pos.x, p.pos.y, p.pos.z, 24, 1)[0];
+    if (!near) {
+      this.hud.setCompass?.("Brújula de veta · sin vetas a 24 m");
+      return;
+    }
+    const dx = near.x + 0.5 - p.pos.x,
+      dz = near.z + 0.5 - p.pos.z,
+      dy = near.y + 0.5 - (p.pos.y + p.eye);
+    const sin = Math.sin(p.yaw),
+      cos = Math.cos(p.yaw);
+    const fwd = -sin * dx - cos * dz,
+      right = cos * dx - sin * dz;
+    const ang = Math.atan2(right, fwd);
+    const arrows = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+    const idx = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
+    const dist = Math.round(Math.hypot(dx, dy, dz));
+    this.hud.setCompass?.(`Brújula de veta ${arrows[idx]} ${dist} m`);
+  }
+
   // ---------------------------------------------------------------- muerte
 
   _onDeath(source) {
     const p = this.player,
       inv = this.inventory;
+    this._deathPos = { x: p.pos.x, y: p.pos.y, z: p.pos.z };
+    const rope = findAttachedRope(this.story, p.pos);
+    this._deathRope = rope ? { ...rope } : null;
+    this._ropeRef = null;
+    this._ropeDetached = false;
     // Todo lo que llevas queda en una mochila en el lugar de la muerte
     const stacks = [...inv.slots, inv.cursor, ...inv.grid].filter(Boolean);
     let msg = DEATH_MESSAGES[source] ?? DEATH_MESSAGES.generic;
@@ -452,12 +692,29 @@ export class Game {
   }
 
   respawn() {
-    const s = this._spawn ?? { x: 0, y: 100, z: 0 };
+    const start = this._spawn ?? { x: 0, y: 100, z: 0 };
+    const s = chooseRespawn({
+      start,
+      faros: this.story.faros,
+      bed: this.story.bedSpawn,
+      rope: this._deathRope,
+      death: this._deathPos ?? start,
+    });
+    const kind = s.kind;
+    this._deathPos = null;
+    this._deathRope = null;
+    this._ropeRef = null;
+    this._ropeDetached = false;
     this.survival.reset();
     this.player.dead = false;
     this.player.flying = false;
     this.player.setPosition(s.x, s.y, s.z);
-    this._needSurfaceCheck = true; // se recoloca sobre el suelo cuando el terreno esté cargado
+    // Los puntos de Faro/cama/cuerda ya están en una celda libre; el inicio busca el suelo
+    this._needSurfaceCheck = kind === "inicio";
+    if (kind === "faro") this.hud.toast("El Faro te guía de vuelta");
+    else if (kind === "cuerda")
+      this.hud.toast("La cuerda te sostiene de vuelta");
+    else if (kind === "cama") this.hud.toast("Despiertas junto a tu cama");
     this.state = "paused";
     this.hud.sync();
     this.input.requestLock();
@@ -542,6 +799,23 @@ export class Game {
         seen.add(m.typeId);
         if (!known[m.typeId])
           this.events.emit("criatura_vista", { mob: m.typeId });
+      }
+    }
+
+    // Las comodidades del Faro se reevalúan mientras el mundo esté cargado
+    this._comfortTick += dt;
+    if (this._comfortTick >= 2) {
+      this._comfortTick = 0;
+      for (const f of this.story.faros ?? []) {
+        if (!this.world.isLoadedAt(f.x, f.z)) continue;
+        const info = checkFaroComforts(this.world, f.x, f.y, f.z);
+        if (info.count > this._comfortMax) {
+          this._comfortMax = info.count;
+          this.hud.toast(this._comfortText(info, "Faro"));
+        }
+        if (info.count > 0)
+          this.events.emit("faro_comodidades", { count: info.count });
+        if (info.all) this.story.flags.faro_completo = true;
       }
     }
   }
@@ -779,7 +1053,9 @@ export class Game {
             this._needSurfaceCheck = false;
             this._placeAtSurface(Math.floor(p.pos.x), Math.floor(p.pos.z));
           }
+          this._updateRopeBefore(p, dt);
           p.update(dt, this.input, this.world);
+          this._updateRopeAfter(p);
           this.survival.update(dt, {
             x: p.pos.x,
             z: p.pos.z,
@@ -793,6 +1069,7 @@ export class Game {
         if (this.state === "playing") {
           this.interaction.update(dt);
           this._updateEntities(dt);
+          this._updateCompass(dt, p);
           this.time += dt;
           this._updateStory(dt, p);
         }
