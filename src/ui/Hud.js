@@ -83,6 +83,35 @@ export class Hud {
     this.listenVignette = $("listen-vignette");
     this.optListenToggle = $("opt-listen-toggle");
     this._listenKey = "";
+    this.optVolume = $("opt-volume");
+    this.optVolumeVal = $("opt-volume-val");
+    this.optMusic = $("opt-music");
+    if (this.optVolume) {
+      const raw = Number(this.game.settings.get("volume"));
+      const pct = Math.round(
+        Math.max(0, Math.min(1, Number.isFinite(raw) ? raw : 0.7)) * 100,
+      );
+      this.optVolume.value = String(pct);
+      if (this.optVolumeVal) this.optVolumeVal.textContent = `${pct} %`;
+      this.optVolume.addEventListener("input", () => {
+        const p = Math.max(0, Math.min(100, Number(this.optVolume.value) || 0));
+        this.game.settings.set("volume", p / 100);
+        if (this.optVolumeVal) this.optVolumeVal.textContent = `${p} %`;
+        this.game.audio?.applySettings();
+      });
+    }
+    if (this.optMusic) {
+      this.optMusic.checked = !!this.game.settings.get("music");
+      this.optMusic.addEventListener("change", () => {
+        this.game.settings.set("music", this.optMusic.checked);
+        this.game.audio?.applySettings();
+        this.game.hud.toast(
+          this.optMusic.checked
+            ? "Música reactiva activada"
+            : "Música reactiva silenciada",
+        );
+      });
+    }
     if (this.optListenToggle) {
       this.optListenToggle.checked = !!this.game.settings.get("listenToggle");
       this.optListenToggle.addEventListener("change", () => {

@@ -27,7 +27,7 @@
 - **Arte:** voxel con texturas 16×16 de paleta limitada, generadas por código. Luz cálida de día; sombras violetas de noche; minerales y vetas que brillan en la oscuridad.
 - **Paleta base:** tierras cálidas (ocre, siena), verdes de musgo, violeta de veta, dorado de luz.
 - **UI:** paneles de madera y metal oxidado, fuente pixel, iconos tomados del propio atlas de bloques.
-- **Sonido:** síntesis con Web Audio (sin archivos externos). Cada capa tiene su ambiente: viento y pájaros arriba, goteo y reverb en las cuevas, zumbido grave de vetas en lo profundo. Música escasa y reactiva.
+- **Sonido:** síntesis con Web Audio (sin archivos externos). Base procedural en `src/audio/`: viento y pájaros en Altos, goteo y zumbido grave en las cuevas, pulso del Latido por capa, efectos de materiales/criaturas/Faro y música reactiva escasa. El sonido completo llega en 0.6.
 
 ## 3. El mundo
 

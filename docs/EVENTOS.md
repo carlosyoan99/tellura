@@ -85,7 +85,7 @@ Módulo nuevo `src/story/`, **lógica pura** (sin Three.js ni DOM), probado con 
 - **Datos, no código:** cada evento es un objeto `{ id, tipo, condiciones, duración, recompensa, repetición }` en una tabla.
 - **Reloj de días:** hoy `Game.time` se puede saltar con la tecla T, así que hace falta un contador **`days`** que solo avanza al cruzar un amanecer real. Es la base del Latido mayor y de los encargos.
 - **Determinismo:** `hash(semilla, days, idEvento)` decide si ocurre y dónde; nunca `Math.random()`.
-- **Bus de eventos de juego:** `game.events.emit('bloque_roto', {...})`. Lo escuchan estadísticas, Diario y Director (ver el primer hito en `docs/CARACTERISTICAS.md`).
+- **Bus de eventos de juego:** `game.events.emit('bloque_roto', {...})`. Lo escuchan estadísticas, Diario, Director y `AudioEngine` (que traduce eventos a sonidos espaciales sin tocar la lógica; ver `src/audio/` y `docs/CARACTERISTICAS.md`).
 - **Estructuras:** se generan con el terreno (determinista por semilla) en anillos alrededor del origen, y se registran para que la brújula las encuentre:
 
 | Estructura                           | Anillo desde el origen (por equilibrar) |

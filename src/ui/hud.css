@@ -600,6 +600,28 @@ label.check {
 label.check input {
   accent-color: var(--violet);
 }
+.audio-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-size: 9px;
+  color: #cdbd9a;
+}
+.audio-opts input[type="range"] {
+  width: 112px;
+  accent-color: var(--violet);
+}
+.audio-opts .check {
+  margin: 0;
+}
+.audio-opts #opt-volume-val {
+  min-width: 34px;
+  text-align: left;
+  color: var(--gold);
+}
 @media (prefers-reduced-motion: reduce) {
   #listen-vignette.on {
     animation: none;

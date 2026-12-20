@@ -133,6 +133,7 @@ export class Interaction {
     g.onBlockBroken(hit, def);
     g.events.emit("bloque_roto", {
       name: def.name,
+      sound: def.sound ?? "stone",
       ore: !!def.vein,
       x: hit.x,
       y: hit.y,
@@ -186,6 +187,7 @@ export class Interaction {
     const tool = stack ? getItem(stack.id)?.tool : null;
     this.attackCd = 0.45;
     const died = g.entities.damageMob(mob, tool?.damage ?? 1, p.pos, 6.5);
+    g.audio?.playMob(mob.typeId, died ? "die" : "hurt", mob.pos);
     if (died) {
       g.events.emit("criatura_muerta", { mob: mob.typeId });
       if (mob.fertilized)
@@ -227,6 +229,7 @@ export class Interaction {
     if (!food) return;
     this.eatCooldown = 0.8;
     if (this.game.survival.eat(food)) {
+      this.game.audio?.play("eat");
       if (!this.creative) this.inv.take(this.slot, 1);
     } else this.game.hud.toast("No tienes hambre");
   }
@@ -265,6 +268,7 @@ export class Interaction {
     g.onBlockPlaced(x, y, z, def);
     g.events.emit("bloque_colocado", {
       name: def.name,
+      sound: def.sound ?? "stone",
       x,
       y,
       z,

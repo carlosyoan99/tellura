@@ -125,6 +125,21 @@
           ><input type="checkbox" id="opt-listen-toggle" /> Escuchar (Q):
           mantener pulsado / alternar</label
         >
+        <div class="audio-opts">
+          <label for="opt-volume">Volumen</label>
+          <input
+            type="range"
+            id="opt-volume"
+            min="0"
+            max="100"
+            step="5"
+            value="70"
+          />
+          <span id="opt-volume-val">70 %</span>
+          <label class="check"
+            ><input type="checkbox" id="opt-music" /> Música reactiva</label
+          >
+        </div>
         <ul class="keys">
           <li>
             <b>WASD</b> mover · <b>Espacio</b> saltar · <b>Shift</b> correr ·

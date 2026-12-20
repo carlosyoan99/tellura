@@ -64,7 +64,7 @@ Se guardan las criaturas **pacíficas y neutrales** cercanas, los objetos suelto
 
 ## Pendiente
 
-- Sonidos y partículas (humo de la espora, golpes).
+- Partículas (humo de la espora, golpes); sonidos y voces base ya implementados en `src/audio/`.
 - Reproducción de los animales, y cría.
 - Guardián de Raíces (**Gólem de musgo**, no es un jefe de superficie) y guardianes de Mares Huecos y Corazón: llegan con las capas y guardianes (0.4–0.5).
 - Generación natural de lagos subterráneos en Mares Huecos (hoy el Cangrejo aparece donde ya hay agua en esa capa).

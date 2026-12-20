@@ -15,6 +15,7 @@ import { EntityRenderer } from "../rendering/EntityRenderer.js";
 import { Hud } from "../ui/Hud.js";
 import { InventoryUI } from "../ui/InventoryUI.js";
 import { JournalUI } from "../ui/JournalUI.js";
+import { AudioEngine } from "../audio/AudioEngine.js";
 import { Inventory } from "../inventory/Inventory.js";
 import { BlockEntities } from "../inventory/Containers.js";
 import { Survival, DEATH_MESSAGES } from "../survival/Survival.js";
@@ -94,6 +95,7 @@ export class Game {
     // create → loading → menu ⇄ playing ⇄ paused · inventory · dead · (→ create)
     this.state = "create";
     this.settings = new Settings();
+    this.audio = new AudioEngine(this.settings);
     this.canvas = document.getElementById("game");
     this.atlas = createAtlas();
     setIconAtlas(this.atlas.canvas);
@@ -114,7 +116,10 @@ export class Game {
     this.blockEntities = new BlockEntities();
     this.survival = new Survival({
       isCreative: () => this.interaction.creative,
-      onHurt: () => this.hud.hurt(),
+      onHurt: () => {
+        this.hud.hurt();
+        this.audio?.play("hurt");
+      },
       onDeath: (src) => this._onDeath(src),
     });
     this.interaction = new Interaction(this);
@@ -317,6 +322,7 @@ export class Game {
     this.director.setSeed(seed);
     this.director.reset();
     this.events.clear();
+    this.audio.reset();
     if (rec) {
       restoreBlockEntities(this.blockEntities, rec.blockEntities);
       this.entities.restore(rec.entities);
@@ -471,7 +477,9 @@ export class Game {
           this.events.emit("objeto_recogido", { id, count }),
         damagePlayer: (a, s, f) => this.hurtPlayer(a, s, f),
         addExhaustion: (x) => this.survival.addExhaustion(x),
-        onEvent: () => {},
+        onEvent: (evt) => {
+          if (evt?.type === "burst") this.audio?.play("burst", { pos: evt });
+        },
       };
     }
     const c = this._entCtx;
@@ -536,9 +544,11 @@ export class Game {
   /** Limpieza al romper bloques con estado narrativo (Faro, cama, anclaje). */
   onBlockBroken(hit, def) {
     if (def.name === "faro" || def.name === "faro_encendido") {
-      if (removeFaro(this.story, hit)) this.events.emit("faro_apagado");
+      if (removeFaro(this.story, hit))
+        this.events.emit("faro_apagado", { x: hit.x, y: hit.y, z: hit.z });
     } else if (def.name === "anclaje_cuerda") {
-      if (removeRope(this.story, hit)) this.events.emit("cuerda_soltada");
+      if (removeRope(this.story, hit))
+        this.events.emit("cuerda_soltada", { x: hit.x, y: hit.y, z: hit.z });
     } else if (def.name === "cama") {
       const b = this.story.bedSpawn;
       if (b && b.x === hit.x && b.y === hit.y + 1 && b.z === hit.z)
@@ -733,6 +743,7 @@ export class Game {
     this._deathPos = { x: p.pos.x, y: p.pos.y, z: p.pos.z };
     const rope = findAttachedRope(this.story, p.pos);
     this._deathRope = rope ? { ...rope } : null;
+    this.audio?.play("death");
     this._ropeRef = null;
     this._ropeDetached = false;
     // Todo lo que llevas queda en una mochila en el lugar de la muerte
@@ -799,6 +810,7 @@ export class Game {
       applyStoryEvent(this.story, evt);
       this._announceJournal(updateJournal(this.story, evt, this.seed ?? 0));
     });
+    this.events.on("*", (evt) => this.audio?.handleEvent(evt));
     this.events.on("director:event", (evt) => {
       if (evt.text) this.hud.toast(evt.text);
     });
@@ -829,8 +841,31 @@ export class Game {
       msgs.push(`Diario: ${c.name} (+${c.reward} Polvo de Veta)`);
     for (const m of res.milestones ?? []) msgs.push(`Hito: ${m.name}`);
     if (!msgs.length) return;
+    this.audio?.play("journal_done");
     this.hud.toast(msgs.join(" · "));
     if (this.journalUI?.isOpen) this.journalUI.refresh();
+  }
+
+  /** Audio procedural: oyente, ambiente por capa, música reactiva y voces cercanas. */
+  _updateAudio(dt, p) {
+    this.audio.setListener(
+      { x: p.pos.x, y: p.pos.y + p.eye, z: p.pos.z },
+      p.yaw,
+    );
+    const active =
+      this.state === "playing" ||
+      this.state === "inventory" ||
+      this.state === "journal";
+    this.audio.update(dt, {
+      active,
+      dead: this.state === "dead" || this.survival.dead,
+      layer: layerAt(Math.floor(p.pos.y)).id,
+      night: isNight(this.time, DAY_LENGTH),
+      underwater: p.submerged,
+      listening: this.listen.active,
+      health: this.survival.health,
+      mobs: this.entities.mobs,
+    });
   }
 
   /** Reloj de días, capas/biomas vistos, Director y bestiario. */
@@ -924,6 +959,7 @@ export class Game {
   _bindInput() {
     const inp = this.input;
     inp.callbacks.onLockChange = (locked) => {
+      if (locked) this.audio?.unlock();
       if (locked && (this.state === "menu" || this.state === "paused"))
         this.state = "playing";
       else if (!locked && this.state === "playing") {
@@ -1016,6 +1052,7 @@ export class Game {
     this.hud.setListen?.(this.listen);
     this.state = "inventory";
     this.input.exitLock();
+    this.audio?.play("ui_open");
     this.invUI.open(kind);
     this.hud.sync();
   }
@@ -1027,12 +1064,14 @@ export class Game {
     this.hud.setListen?.(this.listen);
     this.state = "inventory";
     this.input.exitLock();
+    this.audio?.play("ui_open");
     this.invUI.openContainer(entity);
     this.hud.sync();
   }
 
   closeInventory() {
     this.invUI.close();
+    this.audio?.play("ui_close");
     this.state = "playing";
     this.hud.sync();
     this.input.requestLock();
@@ -1053,6 +1092,7 @@ export class Game {
     this.hud.setListen?.(this.listen);
     this.state = "journal";
     this.input.exitLock();
+    this.audio?.play("ui_open");
     const res = syncJournal(this.story, this.seed ?? 0);
     this.journalUI.open();
     this._announceJournal(res);
@@ -1062,6 +1102,7 @@ export class Game {
   closeJournal() {
     if (this.state !== "journal") return;
     this.journalUI.close();
+    this.audio?.play("ui_close");
     this.state = "playing";
     this.hud.sync();
     this.input.requestLock();
@@ -1156,6 +1197,7 @@ export class Game {
 
     const p = this.player;
     const rd = this.settings.get("renderDistance");
+    this._updateAudio(dt, p);
 
     if (this.state === "create") {
       this.renderer.render(dt, this.time, {

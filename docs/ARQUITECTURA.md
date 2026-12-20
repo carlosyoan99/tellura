@@ -1,6 +1,6 @@
 # TELLURA — Arquitectura técnica
 
-Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compilación) y Web Workers. Sin otras dependencias ni assets externos: texturas y, más adelante, audio, se generan por código.
+Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compilación) y Web Workers. Sin otras dependencias ni assets externos: texturas y audio se generan por código.
 
 ## Mapa de módulos (`src/`)
 
@@ -8,6 +8,7 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 | -------------- | ------------------------------------------------------------------------------------------------------ |
 | `config.js`    | Constantes globales (tamaño de chunk, altura, física, tiempo, nombre de Runa, autoguardado)            |
 | `core/`        | PRNG y utilidades matemáticas, ruido, entrada (teclado/ratón/Pointer Lock), ajustes                    |
+| `audio/`       | Síntesis Web Audio procedural (`Synth`, `Mix`, `AudioEngine`): efectos, voces, ambiente y música       |
 | `blocks/`      | Registro de bloques con ID numérico estable (`blocks.js` los define)                                   |
 | `items/`       | Registro de objetos (bloques, materiales, herramientas), iconos y reglas de recolección                |
 | `textures/`    | Lista de texturas y generador procedural del atlas 256×256                                             |
@@ -27,7 +28,7 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 | `ui/`          | `Hud`, `InventoryUI`, vista de casillas y estilos                                                      |
 | `src-tauri/`   | Contenedor de escritorio en Rust: comandos de guardado (`store.rs`), configuración, permisos e iconos  |
 
-Carpeta prevista: `audio/` (aún no existe; ver `docs/HOJA-DE-RUTA.md`).
+- **Audio procedural (`audio/`):** `Synth.js` y `Mix.js` son lógica pura y testeable (recetas de síntesis, mezcla espacial, ambiente por capa y motivos musicales); `AudioEngine.js` crea el `AudioContext` tras el primer gesto del usuario, sintetiza todo con osciladores y ruido generado, y se degrada sin sonido si el navegador no lo permite. Sin archivos externos. El volumen y la música se ajustan en el menú/pausa.
 
 ## Flujo de un chunk
 
@@ -96,7 +97,7 @@ Carpeta prevista: `audio/` (aún no existe; ver `docs/HOJA-DE-RUTA.md`).
 
 ## Pruebas
 
-- `npm test`: suite de lógica pura con `node:test` (`scripts/world.test.mjs`, `height.test.mjs`, `inventory.test.mjs`, `survival.test.mjs`, `entities.test.mjs`, `persistence.test.mjs`, `tauri-storage.test.mjs`).
+- `npm test`: suite de lógica pura con `node:test` (`scripts/world.test.mjs`, `height.test.mjs`, `inventory.test.mjs`, `survival.test.mjs`, `entities.test.mjs`, `persistence.test.mjs`, `tauri-storage.test.mjs`, `story.test.mjs`, `gameplay.test.mjs`, `journal.test.mjs`, `audio.test.mjs`, entre otras).
 - `scripts/check-textures.mjs`: coherencia bloques ↔ atlas.
 - `cargo test` (en `src-tauri/`): almacén de escritorio y contrato binario con JavaScript.
 - Pendiente: pruebas de ediciones en bordes de chunk y de rendimiento en navegador/WebView.
