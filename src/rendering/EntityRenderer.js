@@ -149,7 +149,6 @@ export class EntityRenderer {
     const speed = Math.hypot(m.vel.x, m.vel.z);
     const k = Math.min(1, speed / 1.2);
     const swing = Math.sin(m.walkPhase) * 0.75 * k;
-
     for (const p of a.legA ?? []) p.rotation.x = swing;
     for (const p of a.legB ?? []) p.rotation.x = -swing;
     for (const p of a.sweepA ?? []) p.rotation.y = swing * 0.6;
@@ -165,29 +164,32 @@ export class EntityRenderer {
     for (const p of a.armB ?? [])
       p.rotation.x = -1.05 + Math.sin(t * 2.2 + 1.3) * 0.25;
     for (const p of a.wisp ?? []) p.rotation.y = Math.sin(t * 3) * 0.4;
+
+    // Respiración/levitación suave para dar vida incluso en reposo.
+    const idle = Math.sin(t * 1.8 + (m.id % 7) * 0.4) * 0.012;
     rig.body.position.y =
-      m.type.id === "fanal"
+      idle +
+      (m.type.id === "fanal"
         ? Math.sin(t * 1.6) * 0.13
         : m.type.id === "espectro_raiz"
           ? Math.sin(t * 2) * 0.06
-          : 0;
+          : 0);
+    rig.body.rotation.z = Math.sin(t * 1.1 + m.id) * 0.01 * (1 - k * 0.5);
+
     if (m.type.id === "fanal") {
-      const glow = 0.85 + 0.15 * Math.sin(t * 2.4);
+      const glow = 0.86 + 0.14 * Math.sin(t * 2.4);
       rig.body.scale.setScalar(glow);
     }
-
     // La espora se hincha al encender la mecha
     if (model.swell) {
       const f = m.type.fuse ? m.fuse / m.type.fuse.time : 0;
       const s = 1 + f * 0.4 + (f > 0 ? Math.sin(t * 45) * 0.04 : 0);
       rig.body.scale.set(s, s, s);
     }
-
     // Caída al morir
     rig.root.rotation.z = m.dead
       ? Math.min(1, 1 - m.deathTimer / 0.6) * (Math.PI / 2)
       : 0;
-
     // Luz: oscurece según la luz del lugar; tinte rojo al ser golpeada
     const light = effectiveLight(
       env.world,
@@ -196,27 +198,28 @@ export class EntityRenderer {
       Math.floor(m.pos.z),
       env.daylight,
     );
-    const b = model.glow ? 1 : 0.22 + 0.78 * (light / 15);
+    const b = model.glow ? 1 : 0.24 + 0.76 * (light / 15);
     const hurt = m.hurtTimer > 0 ? Math.min(1, m.hurtTimer / 0.25) : 0;
-    const key = Math.round(b * 30) + (hurt > 0 ? 1000 : 0) + m.fuse * 0;
-    if (key !== rig.lastLight || hurt > 0) {
+    const fusePulse =
+      model.swell && m.fuse > 0 && Math.sin(m.fuse * 24) > 0 ? 0.35 : 0;
+    const key =
+      Math.round(b * 30) +
+      (hurt > 0 ? 1000 : 0) +
+      (fusePulse ? 2000 : 0) +
+      (m.dead ? 4000 : 0);
+    if (key !== rig.lastLight || hurt > 0 || fusePulse > 0) {
       rig.lastLight = key;
       for (const mat of rig.mats) {
         const base = mat.userData.base;
+        const br = b + fusePulse * 0.25;
         mat.color.setRGB(
-          base.r * b + (1 - base.r * b) * hurt * 0.6,
-          base.g * b * (1 - hurt * 0.6),
-          base.b * b * (1 - hurt * 0.6),
+          Math.min(1.4, base.r * br + (1 - base.r * b) * hurt * 0.7),
+          base.g * br * (1 - hurt * 0.65),
+          base.b * br * (1 - hurt * 0.65),
         );
       }
     }
-    // Parpadeo de la espora justo antes de estallar
-    if (model.swell && m.fuse > 0) {
-      const on = Math.sin(m.fuse * 24) > 0;
-      for (const mat of rig.mats) mat.color.multiplyScalar(on ? 1.5 : 1);
-    }
   }
-
   dispose() {
     for (const [id, rig] of [...this.rigs]) this._drop(id, rig);
   }

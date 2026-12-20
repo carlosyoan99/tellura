@@ -69,6 +69,10 @@ export class Hud {
     this.hotbar = $("hotbar");
     this.form = $("create");
     this.worlds = $("worlds");
+    this.worldsEmpty = $("worlds-empty");
+    this.menuTabs = $("menu-tabs");
+    this.tabButtons = Array.from(document.querySelectorAll("button[data-tab]"));
+    this.tabPanels = Array.from(document.querySelectorAll("[data-tab-panel]"));
     this.optName = $("opt-name");
     this.optSeed = $("opt-seed");
     this.optHeight = $("opt-height");
@@ -171,7 +175,25 @@ export class Hud {
       )
         game.primaryAction();
     });
+    this._activeTab = "worlds";
+    for (const btn of this.tabButtons)
+      btn.addEventListener("click", () => this.showTab(btn.dataset.tab));
+    this.showTab("worlds");
+
     this.updateHotbar(false);
+  }
+
+  showTab(name) {
+    this._activeTab = name;
+    for (const btn of this.tabButtons) {
+      const on = btn.dataset.tab === name;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    }
+    for (const panel of this.tabPanels) {
+      const on = panel.dataset.tabPanel === name;
+      panel.hidden = !on;
+    }
   }
 
   setLoading(text, fraction = null) {
@@ -179,14 +201,9 @@ export class Hud {
     this.bar.style.display = fraction === null ? "none" : "";
     if (fraction !== null)
       this.bar.firstElementChild.style.width = `${Math.round(fraction * 100)}%`;
-    for (const el of [
-      this.btn,
-      this.btnSave,
-      this.btnNew,
-      this.form,
-      this.worlds,
-    ])
-      el.hidden = true;
+    for (const el of [this.btn, this.btnSave, this.btnNew]) el.hidden = true;
+    if (this.menuTabs) this.menuTabs.hidden = true;
+    for (const panel of this.tabPanels ?? []) panel.hidden = true;
     this.overlay.classList.remove("hide");
   }
 
@@ -251,7 +268,9 @@ export class Hud {
       n.textContent = `Mundos guardados en: ${where}`;
       this.worlds.append(n);
     }
-    this.worlds.hidden = this.worlds.childElementCount === 0;
+    this.worlds.hidden = false;
+    if (this.worldsEmpty)
+      this.worldsEmpty.hidden = this.worlds.childElementCount > 0;
   }
 
   showDeath(message) {
@@ -267,9 +286,33 @@ export class Hud {
     }
     this.overlay.classList.remove("hide");
     const canSave = !!this.game.storage;
-    this.form.hidden = s !== "create";
-    this.worlds.hidden = s !== "create" || this.worlds.childElementCount === 0;
-    if (s === "create") {
+    const inCreate = s === "create";
+    const inMenu = s === "menu" || s === "paused" || s === "dead";
+
+    // Pestañas disponibles según contexto.
+    const allow = {
+      worlds: inCreate,
+      create: inCreate,
+      settings: true,
+      help: true,
+      about: inCreate || s === "menu" || s === "paused",
+    };
+    if (this.menuTabs) this.menuTabs.hidden = false;
+    for (const btn of this.tabButtons) {
+      const ok = !!allow[btn.dataset.tab];
+      btn.hidden = !ok;
+    }
+    if (!allow[this._activeTab]) {
+      this.showTab(inCreate ? "worlds" : "settings");
+    } else {
+      this.showTab(this._activeTab);
+    }
+
+    this.form.hidden = !inCreate;
+    if (this.worldsEmpty)
+      this.worldsEmpty.hidden = !inCreate || this.worlds.childElementCount > 0;
+
+    if (inCreate) {
       this.sub.textContent = "Elige un mundo o crea uno nuevo";
       this.bar.style.display = "none";
       this.btn.hidden = this.btnSave.hidden = this.btnNew.hidden = true;

@@ -59,16 +59,17 @@ const FRAG = /* glsl */ `
     float blk = clamp(vLight.y, 0.0, 1.0);
     float shade = vLight.z;
 
-    float skyCurve = pow(sky, 1.35) * uDay;
-    float blkCurve = pow(blk, 1.15);
+    float skyCurve = pow(sky, 1.45) * uDay;
+    float blkCurve = pow(blk, 1.1);
 
     vec3 dayCol = vec3(1.0, 0.985, 0.94);
-    vec3 nightCol = vec3(0.52, 0.62, 0.92);
+    vec3 nightCol = vec3(0.42, 0.54, 0.86);
     vec3 skyCol = mix(nightCol, dayCol, clamp(uDay, 0.0, 1.0));
-    vec3 blkCol = vec3(1.0, 0.82, 0.55);
+    vec3 blkCol = vec3(1.0, 0.78, 0.48);
 
-    vec3 lightCol = skyCol * skyCurve + blkCol * blkCurve * 0.85;
-    lightCol = max(lightCol, vec3(0.035));
+    vec3 lightCol = skyCol * skyCurve + blkCol * blkCurve * 0.92;
+    // Ambiente mínimo: la oscuridad sigue siendo peligrosa, pero no negra plana.
+    lightCol = max(lightCol, vec3(0.028, 0.03, 0.04));
 
     vec3 col = tex.rgb * vTint;
     if (uWaterTint > 0.5) col = mix(col, vec3(0.12, 0.36, 0.75), 0.45);
@@ -111,7 +112,7 @@ export function createChunkMaterials(atlasTexture) {
     uniforms: {
       ...shared,
       uAlphaTest: { value: 0.02 },
-      uOpacity: { value: 0.72 },
+      uOpacity: { value: 0.68 },
       uWave: { value: 1.0 },
       uWaterTint: { value: 1.0 },
     },

@@ -108,8 +108,7 @@ export class Sky {
     // --- Nubes cúbicas (InstancedMesh) ---
     const CELL = 12;
     const GRID = 34;
-    const THICK = 3;
-    const box = new THREE.BoxGeometry(CELL, THICK, CELL);
+    const box = new THREE.BoxGeometry(1, 1, 1);
     this.cloudMat = new THREE.MeshBasicMaterial({
       color: "#ffffff",
       transparent: true,
@@ -126,12 +125,41 @@ export class Sky {
       const c2 = Math.sin(cx * 0.11 - cz * 0.13 + 0.4) * 0.7;
       return a + b + c2;
     };
+    const place = (x, y, z, sx, sy, sz) => {
+      tmp.position.set(x, y, z);
+      tmp.scale.set(sx, sy, sz);
+      tmp.rotation.set(0, 0, 0);
+      tmp.updateMatrix();
+      matrices.push(tmp.matrix.clone());
+    };
     for (let gz = 0; gz < GRID; gz++) {
       for (let gx = 0; gx < GRID; gx++) {
-        if (cloudNoise(gx, gz) > 0.35) {
-          tmp.position.set((gx - GRID / 2) * CELL, 0, (gz - GRID / 2) * CELL);
-          tmp.updateMatrix();
-          matrices.push(tmp.matrix.clone());
+        const n = cloudNoise(gx, gz);
+        if (n <= 0.35) continue;
+        const x = (gx - GRID / 2) * CELL;
+        const z = (gz - GRID / 2) * CELL;
+        const puff = 1 + Math.max(0, n - 0.35) * 0.55;
+        // cuerpo principal
+        place(x, 0, z, CELL * puff, 3.2, CELL * puff);
+        // capa superior más pequeña para volumen
+        place(
+          x + CELL * 0.08,
+          2.2,
+          z - CELL * 0.06,
+          CELL * 0.72 * puff,
+          2.2,
+          CELL * 0.72 * puff,
+        );
+        // bulto lateral ocasional (determinista)
+        if (n > 0.75) {
+          place(
+            x - CELL * 0.42,
+            -0.3,
+            z + CELL * 0.18,
+            CELL * 0.55,
+            2.0,
+            CELL * 0.6,
+          );
         }
       }
     }
@@ -216,14 +244,16 @@ export class Sky {
     this.stars.rotation.y = angle * 0.15;
 
     // Nubes: siguen a la cámara y se desplazan
-    const drift = (time * 1.2) % this.cloudWidth;
+    const drift = (time * 1.1) % this.cloudWidth;
     this.clouds.position.x = Math.round(cameraPos.x / 12) * 12 - drift;
     this.clouds.position.z = Math.round(cameraPos.z / 12) * 12;
-    this.cloudMat.opacity = lerp(0.35, 0.82, dayT);
+    this.clouds.position.y = this.cloudBase + Math.sin(time * 0.08) * 0.8;
+    this.cloudMat.opacity = lerp(0.28, 0.88, dayT);
+    const warm = sunset * (1 - dayT * 0.4);
     this.cloudMat.color.setRGB(
-      lerp(0.35, 1.0, dayT),
-      lerp(0.4, 1.0, dayT),
-      lerp(0.55, 1.0, dayT),
+      lerp(0.32, 1.0, dayT) + warm * 0.35,
+      lerp(0.38, 0.98, dayT) + warm * 0.12,
+      lerp(0.55, 1.0, dayT) - warm * 0.08,
     );
   }
 

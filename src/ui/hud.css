@@ -848,3 +848,76 @@ label.check input {
     grid-template-columns: 1fr;
   }
 }
+
+/* Menú con pestañas */
+.menu-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 14px 0 10px;
+}
+.menu-tabs[hidden] {
+  display: none !important;
+}
+.tab {
+  font-size: 9px;
+  padding: 8px 10px;
+  background: #3a2819;
+  border-color: #5a3d26;
+  color: #d8c8a8;
+}
+.tab:hover {
+  background: #4a3321;
+  filter: none;
+}
+.tab.active {
+  background: linear-gradient(180deg, #8a6dcf, var(--violet));
+  color: var(--ink);
+  border-color: #1d130b;
+}
+.tab-panel[hidden] {
+  display: none !important;
+}
+.tab-panel {
+  margin-top: 8px;
+  text-align: left;
+  max-height: min(42vh, 360px);
+  overflow: auto;
+  padding-right: 4px;
+}
+.menu-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 14px;
+}
+.menu-actions button {
+  margin: 0;
+}
+.about {
+  font-size: 10px;
+  line-height: 1.9;
+  color: #d8c8a8;
+}
+.about p {
+  margin: 0 0 10px;
+}
+.about b {
+  color: var(--gold);
+}
+.note {
+  font-size: 9px;
+  line-height: 1.8;
+  color: #cdbd9a;
+  margin: 8px 0;
+}
+.note.where {
+  opacity: 0.85;
+  word-break: break-word;
+}
+.settings-grid {
+  display: grid;
+  gap: 10px;
+}

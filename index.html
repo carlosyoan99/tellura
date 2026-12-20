@@ -78,100 +78,160 @@
         <h1>TELLURA</h1>
         <p class="sub" id="ov-sub">Iniciando…</p>
         <div class="bar" id="ov-bar"><i></i></div>
-        <div id="worlds" hidden></div>
-        <form id="create" hidden>
-          <label
-            >Nombre del mundo
-            <input
-              id="opt-name"
-              type="text"
-              maxlength="40"
-              placeholder="Mundo nuevo"
-              autocomplete="off"
-            />
-          </label>
-          <label
-            >Semilla
-            <input
-              id="opt-seed"
-              type="text"
-              maxlength="32"
-              placeholder="aleatoria"
-              autocomplete="off"
-            />
-          </label>
-          <label
-            >Altura del mundo
-            <select id="opt-height">
-              <option value="128">128 · compacto</option>
-              <option value="192" selected>192 · equilibrado</option>
-              <option value="256">256 · profundo</option>
-            </select>
-          </label>
-          <label
-            >Latido
-            <select id="opt-latido">
-              <option value="explorador">
-                Explorador · el Latido solo premia
-              </option>
-              <option value="prospector">Prospector · premia y castiga</option>
-            </select>
-          </label>
-          <button type="submit">Crear mundo</button>
-        </form>
-        <button id="ov-btn" hidden>Jugar</button>
-        <button id="ov-save" class="ghost" hidden>Guardar</button>
-        <button id="ov-new" class="ghost" hidden>Salir al menú</button>
-        <label class="check"
-          ><input type="checkbox" id="opt-listen-toggle" /> Escuchar (Q):
-          mantener pulsado / alternar</label
-        >
-        <div class="audio-opts">
-          <label for="opt-volume">Volumen</label>
-          <input
-            type="range"
-            id="opt-volume"
-            min="0"
-            max="100"
-            step="5"
-            value="70"
-          />
-          <span id="opt-volume-val">70 %</span>
-          <label class="check"
-            ><input type="checkbox" id="opt-music" /> Música reactiva</label
-          >
+
+        <div class="menu-tabs" id="menu-tabs">
+          <button type="button" class="tab active" data-tab="worlds">
+            Mundos
+          </button>
+          <button type="button" class="tab" data-tab="create">
+            Crear mundo
+          </button>
+          <button type="button" class="tab" data-tab="settings">
+            Configuración
+          </button>
+          <button type="button" class="tab" data-tab="help">Ayuda</button>
+          <button type="button" class="tab" data-tab="about">Acerca de</button>
         </div>
-        <ul class="keys">
-          <li>
-            <b>WASD</b> mover · <b>Espacio</b> saltar · <b>Shift</b> correr ·
-            <b>C</b> agacharse
-          </li>
-          <li>
-            <b>Clic izq.</b> romper · <b>Clic der.</b> colocar ·
-            <b>Rueda / 1-9</b> casilla
-          </li>
-          <li>
-            <b>Q</b> escuchar (mantener o alternar) · <b>E</b> inventario ·
-            <b>J</b> diario del prospector · <b>Clic der.</b> en banco, horno,
-            cofre, cama o Faro
-          </li>
-          <li>
-            <b>Clic der.</b> con comida: comer · <b>Clic der.</b> con cuerda:
-            anclaje · <b>Espacio + Mayús</b>: soltarse de la cuerda
-          </li>
-          <li>
-            <b>G</b> modo creativo (pruebas) · El mundo se guarda solo cada 30 s
-            y al pausar
-          </li>
-          <li>
-            <b>F</b> volar · <b>T</b> hora · <b>B</b> rotura rápida · <b>R</b> a
-            superficie
-          </li>
-          <li>
-            <b>- / =</b> distancia de render · <b>F3</b> depuración ·
-            <b>F11</b> pantalla completa · <b>H</b> hostiles sí/no
-          </li>
-        </ul>
+
+        <section class="tab-panel" data-tab-panel="worlds">
+          <div id="worlds" hidden></div>
+          <p class="note" id="worlds-empty" hidden>
+            No hay mundos guardados todavía. Crea uno nuevo para empezar.
+          </p>
+        </section>
+
+        <section class="tab-panel" data-tab-panel="create" hidden>
+          <form id="create" hidden>
+            <label
+              >Nombre del mundo
+              <input
+                id="opt-name"
+                type="text"
+                maxlength="40"
+                placeholder="Mundo nuevo"
+                autocomplete="off"
+              />
+            </label>
+            <label
+              >Semilla
+              <input
+                id="opt-seed"
+                type="text"
+                maxlength="32"
+                placeholder="aleatoria"
+                autocomplete="off"
+              />
+            </label>
+            <label
+              >Altura del mundo
+              <select id="opt-height">
+                <option value="128">128 · compacto</option>
+                <option value="192" selected>192 · equilibrado</option>
+                <option value="256">256 · profundo</option>
+              </select>
+            </label>
+            <label
+              >Latido
+              <select id="opt-latido">
+                <option value="explorador">
+                  Explorador · el Latido solo premia
+                </option>
+                <option value="prospector">
+                  Prospector · premia y castiga
+                </option>
+              </select>
+            </label>
+            <button type="submit">Crear mundo</button>
+          </form>
+        </section>
+
+        <section class="tab-panel" data-tab-panel="settings" hidden>
+          <div class="settings-grid">
+            <label class="check"
+              ><input type="checkbox" id="opt-listen-toggle" /> Escuchar (Q):
+              mantener pulsado / alternar</label
+            >
+            <div class="audio-opts">
+              <label for="opt-volume">Volumen</label>
+              <input
+                type="range"
+                id="opt-volume"
+                min="0"
+                max="100"
+                step="5"
+                value="70"
+              />
+              <span id="opt-volume-val">70 %</span>
+              <label class="check"
+                ><input type="checkbox" id="opt-music" /> Música reactiva</label
+              >
+            </div>
+            <p class="note">
+              Los ajustes se guardan en este navegador/dispositivo.
+            </p>
+          </div>
+        </section>
+
+        <section class="tab-panel" data-tab-panel="help" hidden>
+          <ul class="keys">
+            <li>
+              <b>WASD</b> mover · <b>Espacio</b> saltar · <b>Shift</b> correr ·
+              <b>C</b> agacharse
+            </li>
+            <li>
+              <b>Clic izq.</b> romper/atacar · <b>Clic der.</b> colocar/usar ·
+              <b>Rueda / 1-9</b> casilla
+            </li>
+            <li>
+              <b>Q</b> escuchar (mantener o alternar) · <b>E</b> inventario ·
+              <b>J</b> diario del prospector · <b>Clic der.</b> en banco, horno,
+              cofre, cama o Faro
+            </li>
+            <li>
+              <b>Clic der.</b> con comida: comer · <b>Clic der.</b> con cuerda:
+              anclaje · <b>Espacio + Mayús</b>: soltarse de la cuerda
+            </li>
+            <li>
+              <b>G</b> modo creativo (pruebas) · El mundo se guarda solo cada 30
+              s y al pausar
+            </li>
+            <li>
+              <b>F</b> volar · <b>T</b> hora · <b>B</b> rotura rápida ·
+              <b>R</b> a superficie
+            </li>
+            <li>
+              <b>- / =</b> distancia de render · <b>F3</b> depuración ·
+              <b>F11</b> pantalla completa · <b>H</b> hostiles sí/no
+            </li>
+          </ul>
+        </section>
+
+        <section class="tab-panel" data-tab-panel="about" hidden>
+          <div class="about">
+            <p>
+              <b>Tellura</b> es un juego voxel de exploración, escucha y
+              reparación.
+            </p>
+            <p>
+              Eres <b>Runa</b>, prospectora. Las vetas laten bajo tierra: puedes
+              extraer, construir y cuidar.
+            </p>
+            <p>
+              Sin marcadores, sin minimapa, sin combate obligatorio. El mundo se
+              entiende observando y escuchando.
+            </p>
+            <p class="note">
+              Proyecto en desarrollo activo (0.7). Texturas y sonido generados
+              por código.
+            </p>
+          </div>
+        </section>
+
+        <div class="menu-actions">
+          <button id="ov-btn" hidden>Jugar</button>
+          <button id="ov-save" class="ghost" hidden>Guardar</button>
+          <button id="ov-new" class="ghost" hidden>Salir al menú</button>
+        </div>
       </div>
     </div>
     <script type="module" src="/src/main.js"></script>
