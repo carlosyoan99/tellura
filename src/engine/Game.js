@@ -46,6 +46,7 @@ import {
   ROPE_SAFE_FALL_SPEED,
 } from "../gameplay/ropes.js";
 import { nearVeins } from "../gameplay/veins.js";
+import { hasNearbyLight } from "../gameplay/light.js";
 import {
   ListenMachine,
   collectListenPoints,
@@ -470,6 +471,11 @@ export class Game {
     c.daylight = this.renderer.sky.daylight;
     c.hostiles = this.settings.get("hostiles");
     c.latido = this.world.latido;
+    const stack = this.inventory.slots[this.interaction.slot];
+    const held = stack ? (getItem(stack.id)?.heldLight ?? 0) : 0;
+    c.heldLight = held;
+    // Antorcha/farol en la mano o luz colocada a ≤ 6 bloques de Runa
+    c.playerLight = held > 0 || hasNearbyLight(this.world, p.pos, 6);
     this.entities.update(dt, c);
   }
 
@@ -794,6 +800,9 @@ export class Game {
     });
     this.events.on("amanecer", (evt) => {
       this.hud.toast(`Amanece · Día ${evt.day}`);
+    });
+    this.events.on("veta_fertilizada", () => {
+      this.hud.toast("La espora fecunda una veta cercana");
     });
   }
 

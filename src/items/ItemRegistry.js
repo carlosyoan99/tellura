@@ -89,6 +89,7 @@ for (const b of allBlocks()) {
   defineItem(b.name, {
     name: BLOCK_NAMES_ES[b.name] ?? b.displayName,
     block: b.id,
+    heldLight: b.name === "torch" ? 14 : 0,
   });
 }
 
@@ -102,7 +103,7 @@ defineItem("bola_arcilla", { name: "Bola de arcilla" });
 defineItem("lingote_hierro", { name: "Lingote de hierro" });
 defineItem("lingote_oro", { name: "Lingote de oro" });
 defineItem("cobre", { name: "Cobre" });
-defineItem("luz_fanal", { name: "Luz de fanal" });
+defineItem("luz_fanal", { name: "Luz de fanal", heldLight: 12 });
 defineItem("brujula_de_veta", {
   name: "Brújula de veta",
   stack: 1,

@@ -180,7 +180,14 @@ export class Interaction {
     const tool = stack ? getItem(stack.id)?.tool : null;
     this.attackCd = 0.45;
     const died = g.entities.damageMob(mob, tool?.damage ?? 1, p.pos, 6.5);
-    if (died) g.events.emit("criatura_muerta", { mob: mob.typeId });
+    if (died) {
+      g.events.emit("criatura_muerta", { mob: mob.typeId });
+      if (mob.fertilized)
+        g.events.emit("veta_fertilizada", {
+          vein: mob.fertilized.vein,
+          added: mob.fertilized.added,
+        });
+    }
     if (!this.creative) {
       if (tool) {
         const wear = tool.type === "sword" ? 1 : 2;

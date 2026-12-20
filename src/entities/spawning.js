@@ -1,5 +1,10 @@
 // Reglas de aparición de criaturas. Funciones puras: reciben el mundo y un generador aleatorio.
-import { MOB_TYPES, PASSIVE_IDS, HOSTILE_IDS } from "./EntityTypes.js";
+import {
+  MOB_TYPES,
+  PASSIVE_IDS,
+  HOSTILE_IDS,
+  NEUTRAL_IDS,
+} from "./EntityTypes.js";
 import { layerAt } from "../config.js";
 import { getBlock } from "../blocks/BlockRegistry.js";
 
@@ -109,6 +114,74 @@ export function findHostileSpawn(
     const s = MOB_TYPES[id].spawn;
     if (layer === "altos") return s.surfaceNight && light <= s.nightLight;
     return s.layers.includes(layer) && light <= s.maxLight;
+  });
+  const typeId = pickWeighted(fits, (id) => MOB_TYPES[id].spawn.weight, rng);
+  return typeId ? { typeId, x: x + 0.5, y, z: z + 0.5 } : null;
+}
+
+/**
+ * Neutral de cueva: Fanal en cuevas oscuras (Raíces/Mares/Corazón) o Cangrejo
+ * lacustre en agua subterránea de Mares Huecos. Nunca a menos de `minDist`.
+ * Devuelve { typeId, x, y, z } o null.
+ */
+export function findNeutralSpawn(
+  world,
+  player,
+  rng,
+  daylight = 1,
+  minDist = 12,
+) {
+  const { x, z } = ring(player.x, player.z, rng, minDist, 40);
+  if (!world.isLoadedAt(x, z)) return null;
+  const top = world.topSolid(x, z);
+  if (top < 4) return null;
+
+  let y;
+  let aquatic = false;
+  if (rng() < 0.55) {
+    // Agua subterránea en Mares Huecos
+    for (let yy = 2; yy < top - 1; yy++) {
+      if (layerAt(yy).id !== "mares") continue;
+      if (getBlock(world.getBlock(x, yy, z))?.name !== "water") continue;
+      const above = world.getBlock(x, yy + 1, z);
+      if (above !== 0 && getBlock(above)?.name !== "water") continue;
+      y = yy;
+      aquatic = true;
+      break;
+    }
+  }
+  if (y === undefined) {
+    // Cueva subterránea: hueco con suelo firme
+    const hi = Math.max(2, top - 5);
+    const y0 = 2 + Math.floor(rng() * (hi - 1));
+    for (let k = 0; k < 12 && y === undefined; k++) {
+      const yy = y0 + k;
+      if (yy >= top - 3) break;
+      if (
+        layerAt(yy).id === "altos" ||
+        !isAir(world, x, yy, z) ||
+        !isAir(world, x, yy + 1, z) ||
+        !isSolid(world, x, yy - 1, z) ||
+        getBlock(world.getBlock(x, yy - 1, z)).liquid
+      )
+        continue;
+      y = yy;
+    }
+  }
+  if (y === undefined) return null;
+  if (
+    Math.hypot(x + 0.5 - player.x, (y - player.y) * 1.5, z + 0.5 - player.z) <
+    minDist
+  )
+    return null;
+
+  const layer = layerAt(y).id;
+  const light = effectiveLight(world, x, y, z, daylight);
+  const fits = NEUTRAL_IDS.filter((id) => {
+    const s = MOB_TYPES[id].spawn;
+    if (!s.layers.includes(layer)) return false;
+    if (s.water) return aquatic && light <= s.maxLight;
+    return !aquatic && light <= s.maxLight;
   });
   const typeId = pickWeighted(fits, (id) => MOB_TYPES[id].spawn.weight, rng);
   return typeId ? { typeId, x: x + 0.5, y, z: z + 0.5 } : null;

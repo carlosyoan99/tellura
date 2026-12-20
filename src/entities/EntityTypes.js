@@ -88,8 +88,9 @@ export const MOB_TYPES = {
     width: 0.8,
     height: 1.0,
     speed: 1.9,
-    aggro: 16,
+    aggro: 8,
     lose: 26,
+    fertilize: true,
     fuse: { trigger: 2.6, cancel: 5, time: 1.5, radius: 4, damage: 10 },
     spawn: {
       layers: ["raices", "mares", "corazon"],
@@ -108,8 +109,9 @@ export const MOB_TYPES = {
     width: 1.0,
     height: 0.6,
     speed: 2.6,
-    aggro: 18,
-    lose: 28,
+    aggro: 10,
+    lose: 16,
+    dodgeDrop: "hilo",
     attack: { damage: 3, reach: 1.5, cooldown: 1.0 },
     leap: { min: 2.5, max: 5, cooldown: 2.0, speed: 7, up: 6 },
     spawn: { layers: ["raices", "mares"], maxLight: 4, weight: 3 },
@@ -125,9 +127,52 @@ export const MOB_TYPES = {
     speed: 2.1,
     aggro: 20,
     lose: 30,
+    lightAttracted: true,
     attack: { damage: 2, reach: 1.6, cooldown: 1.2, exhaustion: 3 },
     spawn: { layers: ["mares", "corazon"], maxLight: 3, weight: 2 },
     drops: [drop("esencia_raiz", 0, 1, 0.5)],
+  },
+
+  // ---- Neutrales de cueva ----
+  fanal: {
+    id: "fanal",
+    name: "Fanal",
+    kind: "neutral",
+    health: 6,
+    width: 0.6,
+    height: 0.7,
+    speed: 0.9,
+    float: true,
+    glow: true,
+    light: 12,
+    guide: true,
+    spawn: {
+      layers: ["raices", "mares", "corazon"],
+      maxLight: 8,
+      weight: 2,
+      cave: true,
+      minDist: 12,
+    },
+    drops: [drop("luz_fanal", 1, 1, 0.5)],
+  },
+  cangrejo_lacustre: {
+    id: "cangrejo_lacustre",
+    name: "Cangrejo lacustre",
+    kind: "neutral",
+    health: 12,
+    width: 0.8,
+    height: 0.5,
+    speed: 1.2,
+    fleeSpeed: 2.6,
+    aquatic: true,
+    spawn: {
+      layers: ["mares"],
+      water: true,
+      maxLight: 10,
+      weight: 2,
+      minDist: 12,
+    },
+    drops: [drop("carne_cruda", 1, 2)],
   },
 };
 
@@ -138,5 +183,13 @@ export const PASSIVE_IDS = MOB_IDS.filter(
 export const HOSTILE_IDS = MOB_IDS.filter(
   (k) => MOB_TYPES[k].kind === "hostile",
 );
+export const NEUTRAL_IDS = MOB_IDS.filter(
+  (k) => MOB_TYPES[k].kind === "neutral",
+);
 
-export const CAPS = { passive: 14, hostile: 10, hostileProspector: 14 };
+export const CAPS = {
+  passive: 14,
+  neutral: 4,
+  hostile: 10,
+  hostileProspector: 14,
+};

@@ -5,9 +5,11 @@ import { MOB_TYPES, CAPS } from "./EntityTypes.js";
 import {
   findPassiveSpawn,
   findHostileSpawn,
+  findNeutralSpawn,
   effectiveLight,
 } from "./spawning.js";
 import { stackMax } from "../inventory/Inventory.js";
+import { fertilizeNearestVein } from "../gameplay/veins.js";
 
 const MAX_ITEMS = 120;
 const SIM_RADIUS = 96;
@@ -116,7 +118,12 @@ export class EntityManager {
   /** Golpea a una criatura; si muere, suelta su botín. Devuelve true si murió. */
   damageMob(mob, amount, from, knockback = 6) {
     const died = mob.hurt(amount, from, knockback);
-    if (died) this._dropLoot(mob);
+    if (died) {
+      // La espora al morir fertiliza la veta más cercana (crece un bloque)
+      if (mob.type.fertilize)
+        mob.fertilized = fertilizeNearestVein(this.world, mob.pos, 8);
+      this._dropLoot(mob);
+    }
     return died;
   }
 
@@ -139,7 +146,12 @@ export class EntityManager {
    * ctx: { player:{x,y,z,alive,creative}, daylight, hostiles, inventory, damagePlayer, addExhaustion, onEvent }
    */
   update(dt, ctx) {
-    const full = { world: this.world, rng: this.rng, ...ctx };
+    const full = {
+      world: this.world,
+      rng: this.rng,
+      dropItem: (stack, x, y, z) => this.spawnItem(stack, x, y, z),
+      ...ctx,
+    };
     const P = ctx.player;
 
     for (let i = this.mobs.length - 1; i >= 0; i--) {
@@ -248,6 +260,7 @@ export class EntityManager {
   // ------------------------------------------------------------------ aparición
   counts(player) {
     let passive = 0,
+      neutral = 0,
       hostile = 0;
     for (const m of this.mobs) {
       if (m.dead) continue;
@@ -257,9 +270,10 @@ export class EntityManager {
       )
         continue;
       if (m.hostile) hostile++;
+      else if (m.neutral) neutral++;
       else passive++;
     }
-    return { passive, hostile, items: this.items.length };
+    return { passive, neutral, hostile, items: this.items.length };
   }
 
   _spawnTick(dt, ctx) {
@@ -289,6 +303,10 @@ export class EntityManager {
       ctx.latido === "prospector" ? CAPS.hostileProspector : CAPS.hostile;
     if (ctx.hostiles && c.hostile < cap && this.rng() < 0.7) {
       const s = findHostileSpawn(this.world, P, this.rng, daylight);
+      if (s) this.spawnMob(s.typeId, s.x, s.y, s.z);
+    }
+    if (c.neutral < CAPS.neutral && this.rng() < 0.35) {
+      const s = findNeutralSpawn(this.world, P, this.rng, daylight);
       if (s) this.spawnMob(s.typeId, s.x, s.y, s.z);
     }
   }

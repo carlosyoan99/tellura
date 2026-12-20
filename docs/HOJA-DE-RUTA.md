@@ -49,16 +49,16 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 
 Cada nombre es un criterio de cierre: la versión se da por terminada cuando su frase funciona de principio a fin. Las decisiones que la condicionan están en `docs/DECISIONES.md`.
 
-| Versión | Nombre               | Contenido                                                                                                                                                                  | Estado      |
-| ------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 0.1     | **La primera noche** | Prototipo jugable                                                                                                                                                          | ✅          |
-| 0.2     | **El Faro**          | Supervivencia, guardado, horno y objetos sueltos ya están. Falta: Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos | 🟡          |
-| 0.3     | **Los que laten**    | Criaturas ya están. Falta: IA no obligatoria, Fanal y Cangrejo, encuentros, hitos del Diario y bestiario, cobre, tablones de jungla y base de sonido                       | 🟡          |
-| 0.4     | **Las capas**        | Lumita en Mares Huecos, Telurita y rocas profundas, Pulso por capa y Latido mayor, vetas con raíz, Faros como nodos, ruinas y Códice, Altar menor y Polvo de Veta          | ⬜          |
-| 0.5     | **El Corazón**       | Tres guardianes, Altar del Latido, final, modo abierto y Yunque de vetas                                                                                                   | ⬜          |
-| 0.6     | **La escucha**       | Sonido completo, accesibilidad, dificultad, clima y luna, exportar mundos, modo foto, rendimiento con altura 256 y escritorio empaquetado                                  | ⬜          |
-| 1.0     | **Tellura**          | Pulido y lanzamiento                                                                                                                                                       | ⬜          |
-| 1.1–1.4 | **Más Tellura**      | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                                   | ⬜ diferido |
+| Versión | Nombre               | Contenido                                                                                                                                                         | Estado      |
+| ------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 0.1     | **La primera noche** | Prototipo jugable                                                                                                                                                 | ✅          |
+| 0.2     | **El Faro**          | Hecho: supervivencia, guardado, horno, objetos sueltos, Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos  | ✅          |
+| 0.3     | **Los que laten**    | Criaturas ya están. Falta: IA no obligatoria, Fanal y Cangrejo, encuentros, hitos del Diario y bestiario, cobre, tablones de jungla y base de sonido              | 🟡          |
+| 0.4     | **Las capas**        | Lumita en Mares Huecos, Telurita y rocas profundas, Pulso por capa y Latido mayor, vetas con raíz, Faros como nodos, ruinas y Códice, Altar menor y Polvo de Veta | ⬜          |
+| 0.5     | **El Corazón**       | Tres guardianes, Altar del Latido, final, modo abierto y Yunque de vetas                                                                                          | ⬜          |
+| 0.6     | **La escucha**       | Sonido completo, accesibilidad, dificultad, clima y luna, exportar mundos, modo foto, rendimiento con altura 256 y escritorio empaquetado                         | ⬜          |
+| 1.0     | **Tellura**          | Pulido y lanzamiento                                                                                                                                              | ⬜          |
+| 1.1–1.4 | **Más Tellura**      | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                          | ⬜ diferido |
 
 ## Criterio de cierre de fase
 

@@ -101,7 +101,7 @@ Vida, hambre, saturación, regeneración, muerte con reaparición en el último 
 **De cueva neutrales:** **Fanal** (medusa flotante que ilumina), **Cangrejo lacustre** (en lagos subterráneos).
 **Hostiles:** **Espora** (se acerca y estalla), **Tejedor** (araña de cueva que teje trampas), **Espectro de raíz** (aparece en la oscuridad). **Guardián:** **Gólem de musgo** (Raíces, ver 4.6; no es criatura hostil común).
 
-Las criaturas tienen IA propia (vagar, huir, perseguir, atacar), animaciones por partes de caja y _drops_. Aparecen y desaparecen según luz, capa y distancia. Reglas actuales y cifras en `docs/CRIATURAS.md`; el Gólem de musgo, el Fanal y el Cangrejo lacustre llegan con las capas.
+Las criaturas tienen IA propia (vagar, huir, perseguir, atacar), animaciones por partes de caja y _drops_. Aparecen y desaparecen según luz, capa y distancia. Reglas actuales y cifras en `docs/CRIATURAS.md`; el Gólem de musgo y los guardianes llegan con las capas (0.4–0.5).
 
 ### 4.6 Guardianes (jefes)
 

@@ -5,16 +5,19 @@ import "../src/blocks/blocks.js";
 import { blockByName } from "../src/blocks/BlockRegistry.js";
 import { World } from "../src/world/World.js";
 import { BIOME } from "../src/world/biomes.js";
-import { SEA_LEVEL, WORLD_HEIGHT } from "../src/config.js";
+import { SEA_LEVEL, WORLD_HEIGHT, SPRINT_SPEED } from "../src/config.js";
 import { Inventory } from "../src/inventory/Inventory.js";
 import { EntityManager, rayAABB } from "../src/entities/EntityManager.js";
 import { Mob } from "../src/entities/Mob.js";
 import {
   findPassiveSpawn,
   findHostileSpawn,
+  findNeutralSpawn,
 } from "../src/entities/spawning.js";
 import { MOB_TYPES, MOB_IDS } from "../src/entities/EntityTypes.js";
 import { getItem } from "../src/items/ItemRegistry.js";
+import { computeChunkVeins } from "../src/gameplay/veins.js";
+import { hasNearbyLight } from "../src/gameplay/light.js";
 
 const STONE = blockByName("stone").id,
   GRASS = blockByName("grass_block").id;
@@ -69,8 +72,10 @@ const run = (m, ctx, seconds, dt = 0.05) => {
 
 test("criaturas: datos coherentes (botín existe, pacíficas con bioma, hostiles con capa)", () => {
   assert.deepEqual(MOB_IDS.sort(), [
+    "cangrejo_lacustre",
     "espectro_raiz",
     "espora",
+    "fanal",
     "lanudo",
     "pico",
     "tejedor",
@@ -242,6 +247,7 @@ test("IA hostil: el espectro agota al jugador al golpear", () => {
   run(
     m,
     ctxFor(w, player({ x: 4.5, z: 0.5, y: g + 1 }), {
+      playerLight: true,
       damagePlayer: (a) => {
         dmg += a;
       },
@@ -577,4 +583,178 @@ test("herramientas: el daño crece con el tipo y el nivel", () => {
     getItem("hacha_piedra").tool.damage < getItem("espada_piedra").tool.damage,
   );
   assert.ok(getItem("pico_madera").tool.damage > 1);
+});
+
+test("IA hostil P7: la espora solo se acerca a ≤8 o si la atacas y al morir fertiliza una veta", () => {
+  const { w, g } = flat();
+  const m = new Mob(1, "espora", 0.5, g + 1, 0.5, lcg(2));
+  const events = [];
+  const P = player({ x: 20.5, z: 0.5, y: g + 1 });
+  run(m, ctxFor(w, P, { onEvent: (e) => events.push(e) }), 3);
+  assert.equal(events.length, 0, "a 20 bloques no se acerca ni estalla");
+  // Atacarla la provoca aunque estés lejos
+  m.hurt(1, { x: 19.5, z: 0.5 });
+  m.invuln = 0;
+  let burst = false;
+  const P2 = player({ x: 9.5, z: 0.5, y: g + 1 });
+  run(m, ctxFor(w, P2, { onEvent: () => (burst = true) }), 6);
+  assert.equal(burst, true, "provocada persigue y estalla");
+
+  // Fertilización: al matarla, la veta cercana gana un bloque de piedra
+  const { w: w2, g: g2 } = flat({ range: 2 });
+  const cobre = blockByName("veta_cobre").id;
+  w2.setBlock(8, g2, 0, cobre);
+  w2.setBlock(9, g2, 0, STONE);
+  for (const chunk of w2.chunks.values())
+    chunk.veins = computeChunkVeins(chunk.blocks);
+  const em = new EntityManager(w2, () => 0);
+  const sp = em.spawnMob("espora", 5.5, g2 + 1, 0.5);
+  assert.equal(em.damageMob(sp, 99, { x: 5, z: 0.5 }), true);
+  assert.ok(sp.fertilized, "registró la fertilización");
+  assert.equal(
+    w2.getBlock(
+      sp.fertilized.added.x,
+      sp.fertilized.added.y,
+      sp.fertilized.added.z,
+    ),
+    cobre,
+  );
+});
+
+test("IA hostil P7: el tejedor patrulla fuera de 10 y al esquivar su salto suelta hilo", () => {
+  const { w, g } = flat({ range: 3 });
+  const em = new EntityManager(w, lcg(2));
+  const m = em.spawnMob("tejedor", 0.5, g + 1, 0.5);
+  let hits = 0;
+  const P = player({ x: 14.5, z: 0.5, y: g + 1 });
+  const ctx = {
+    player: P,
+    daylight: 1,
+    hostiles: true,
+    inventory: new Inventory(),
+    damagePlayer: () => hits++,
+  };
+  for (let t = 0; t < 1.2; t += 0.05) em.update(0.05, ctx);
+  assert.equal(hits, 0, "a 14 bloques no ataca");
+  assert.notEqual(m.state, "chase");
+  // Se acerca a 4 bloques: salta hacia Runa
+  P.x = 4.5;
+  P.z = 0.5;
+  let jumped = false;
+  for (let t = 0; t < 3; t += 0.05) {
+    em.update(0.05, ctx);
+    if (m._leapPending > 0) {
+      jumped = true;
+      break;
+    }
+  }
+  assert.ok(jumped, "lanzó el salto");
+  // Esquivarlo: alejarse manteniéndose dentro del radio de 10
+  P.x = 9.5;
+  for (let t = 0; t < 1.2; t += 0.05) em.update(0.05, ctx);
+  assert.ok(
+    em.items.some((i) => i.first?.id === "hilo"),
+    "deja un hilo recogible",
+  );
+});
+
+test("IA hostil P7: el espectro es atraído por la luz y se marcha sin ella", () => {
+  const { w, g } = flat({ range: 3 });
+  const m = new Mob(1, "espectro_raiz", 0.5, g + 1, 0.5, lcg(2));
+  let hits = 0;
+  const P = player({ x: 4.5, z: 0.5, y: g + 1 });
+  run(m, ctxFor(w, P, { playerLight: false, damagePlayer: () => hits++ }), 2);
+  assert.equal(hits, 0, "sin luz no ataca");
+  assert.notEqual(m.state, "chase");
+  run(m, ctxFor(w, P, { playerLight: true, damagePlayer: () => hits++ }), 3);
+  assert.ok(hits >= 1, "con luz persigue y ataca");
+  m.state = "chase";
+  const farP = player({ x: 10.5, z: 0.5, y: g + 1 });
+  run(m, ctxFor(w, farP, { playerLight: false }), 0.5);
+  assert.equal(m.state, "retreat", "al apagarse la luz se aparta");
+});
+
+test("luz: antorcha en mano o bloque emisor a ≤6 bloques", () => {
+  assert.ok(getItem("torch").heldLight > 0, "antorcha en la mano ilumina");
+  assert.ok(getItem("luz_fanal").heldLight > 0);
+  const { w, g } = flat();
+  assert.equal(hasNearbyLight(w, { x: 0.5, y: g + 1, z: 0.5 }, 6), false);
+  w.setBlock(5, g + 1, 0, blockByName("torch").id);
+  assert.equal(hasNearbyLight(w, { x: 0.5, y: g + 1, z: 0.5 }, 6), true);
+  assert.equal(hasNearbyLight(w, { x: 20.5, y: g + 1, z: 0.5 }, 6), false);
+});
+
+test("P7: la carrera del jugador supera a todo hostil salvo el salto del tejedor", () => {
+  for (const t of Object.values(MOB_TYPES)) {
+    if (t.kind !== "hostile") continue;
+    assert.ok(
+      t.speed < SPRINT_SPEED,
+      `${t.id} (${t.speed}) debe ser más lento que correr (${SPRINT_SPEED})`,
+    );
+  }
+  assert.ok(MOB_TYPES.tejedor.leap.speed > SPRINT_SPEED);
+});
+
+test("neutrales: Fanal en cuevas, Cangrejo en agua subterránea y reacción a la luz", () => {
+  // Cueva maciza en Mares Huecos (capa mares)
+  const { w: cave } = flat({ range: 2 });
+  for (const c of cave.chunks.values())
+    for (let y = 48; y <= 53; y++)
+      for (let x = 0; x < 16; x++)
+        for (let z = 0; z < 16; z++) c.blocks[(y << 8) | (z << 4) | x] = 0;
+  const P = player({ x: 0.5, y: 50, z: 0.5 });
+  const seenCave = new Set();
+  for (let i = 0; i < 80; i++) {
+    const s = findNeutralSpawn(cave, P, lcg(i + 1), 1);
+    if (s) {
+      seenCave.add(s.typeId);
+      assert.ok(Math.hypot(s.x - P.x, (s.y - P.y) * 1.5, s.z - P.z) >= 12);
+    }
+  }
+  assert.deepEqual([...seenCave], ["fanal"]);
+
+  // Lago subterráneo en Mares Huecos
+  const { w: lake } = flat({ range: 2 });
+  const water = blockByName("water").id;
+  for (const c of lake.chunks.values())
+    for (let y = 48; y <= 52; y++)
+      for (let x = 0; x < 16; x++)
+        for (let z = 0; z < 16; z++) c.blocks[(y << 8) | (z << 4) | x] = water;
+  const seenLake = new Set();
+  for (let i = 0; i < 80; i++) {
+    const s = findNeutralSpawn(lake, P, lcg(i + 3), 1);
+    if (s) seenLake.add(s.typeId);
+  }
+  assert.deepEqual([...seenLake], ["cangrejo_lacustre"]);
+
+  // Fanal iluminado: suelta Luz de fanal una sola vez y sigue a Runa
+  const { w, g } = flat({ range: 2 });
+  const em = new EntityManager(w, lcg(1));
+  const f = em.spawnMob("fanal", 5.5, g + 1, 5.5);
+  const R = player({ x: 7.5, z: 5.5, y: g + 1 });
+  const inv = new Inventory();
+  const ctx = {
+    player: R,
+    daylight: 1,
+    hostiles: false,
+    inventory: inv,
+    playerLight: true,
+  };
+  for (let t = 0; t < 0.5; t += 0.05) em.update(0.05, ctx);
+  assert.equal(f.state, "guide");
+  assert.equal(
+    em.items.filter((i) => i.first?.id === "luz_fanal").length +
+      inv.count("luz_fanal"),
+    1,
+  );
+  for (let t = 0; t < 0.5; t += 0.05) em.update(0.05, ctx);
+  assert.equal(
+    em.items.filter((i) => i.first?.id === "luz_fanal").length +
+      inv.count("luz_fanal"),
+    1,
+  );
+  // Cangrejo: neutral que huye al ser herido
+  const crab = em.spawnMob("cangrejo_lacustre", 5.5, g + 1, 5.5);
+  crab.hurt(1, { x: 7.5, z: 5.5 });
+  assert.ok(crab.fleeTimer > 0);
 });

@@ -46,6 +46,42 @@ export function updateChunkVein(chunk, lx, y, lz, wasVein, isVein) {
   else if (!wasVein && isVein) addVeinAt(chunk, lx, y, lz);
 }
 
+const GROW_DIRS = [
+  [0, 1, 0],
+  [1, 0, 0],
+  [-1, 0, 0],
+  [0, 0, 1],
+  [0, 0, -1],
+  [0, -1, 0],
+];
+
+/**
+ * Espora al morir: busca la veta más cercana a ≤ `radius` y la hace crecer en
+ * un bloque de piedra adyacente. Devuelve { vein, added, id } o null.
+ */
+export function fertilizeNearestVein(world, pos, radius = 8) {
+  const near = nearVeins(world, pos.x, pos.y, pos.z, radius, 12);
+  for (const v of near) {
+    const id = world.getBlock(v.x, v.y, v.z);
+    if (!isVeinBlock(id)) continue;
+    for (const [dx, dy, dz] of GROW_DIRS) {
+      const tx = v.x + dx,
+        ty = v.y + dy,
+        tz = v.z + dz;
+      if (getBlock(world.getBlock(tx, ty, tz))?.name !== "stone") continue;
+      world.setBlock(tx, ty, tz, id);
+      const c = world.getChunkAt(Math.floor(tx / 16), Math.floor(tz / 16));
+      if (c) updateChunkVein(c, tx & 15, ty, tz & 15, false, true);
+      return {
+        vein: { x: v.x, y: v.y, z: v.z },
+        added: { x: tx, y: ty, z: tz },
+        id,
+      };
+    }
+  }
+  return null;
+}
+
 /**
  * Vetas cargadas a ≤ `radius` bloques de (px,py,pz), ordenadas por distancia.
  * Máximo `max` posiciones. Cada elemento: { x, y, z, dist }.

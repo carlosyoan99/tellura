@@ -13,29 +13,29 @@ Esta tabla es el listado obligatorio de características que el juego debe
 respetar en todas sus versiones. Lo que no esté aquí o en los pilares (§1) es
 propuesta sujeta a la regla de entrada.
 
-| Área                       | Característica obligatoria                                                                                                                                           | Estado / versión                                |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| **Motor y mundo**          | Three.js + WebGL2 + Vite, JavaScript con módulos ES; sin recursos externos (texturas, iconos y audio por código).                                                    | Hecho                                           |
-| **Mundo determinista**     | Semilla → mismo mundo; chunks 16×16×H con H ∈ {128, 192, 256}; 13 biomas; nivel del mar = H − 66; base indestructible.                                               | Hecho                                           |
-| **Capas verticales**       | Altos, Raíces, Mares Huecos, Corazón; cada capa con su mineral, fauna, luz y amenaza.                                                                                | Hecho (contenido en 0.4)                        |
-| **Movimiento**             | Primera persona; caminar, correr, agacharse, saltar, nadar y caer con daño; Pointer Lock.                                                                            | Hecho                                           |
-| **Exploración**            | Farol portátil, cuerda con anclaje y brújula de veta.                                                                                                                | 0.2–0.3                                         |
-| **Minería y construcción** | Dureza, herramienta adecuada y nivel; romper/colocar; arena y grava caen; luz de cielo + bloque; ciclo día/noche. El flujo de líquidos queda pendiente.              | Hecho (flujo pendiente)                         |
-| **Inventario y crafteo**   | 36 casillas (9 rápidas), pilas, fabricación 2×2 y 3×3 en banco, horno (10 s), cofre (27), recetas con forma/espejo y sin forma.                                      | Hecho                                           |
-| **Herramientas**           | Pico, hacha, pala y espada; niveles madera < piedra < hierro < lumita < telurita; durabilidad y velocidad.                                                           | Madera–hierro hechos; lumita/telurita 0.4–0.5   |
-| **Supervivencia**          | Vida, hambre, saturación, aire, daño, regeneración, muerte con mochila y reaparición en Faro; modo creativo de pruebas (G).                                          | Hecho (dificultades 0.6)                        |
-| **Criaturas**              | 4 pacíficas (Lanudo, Trufero, Pico, Zorro de cuarzo), neutrales (Fanal, Cangrejo), hostiles (Espora, Tejedor, Espectro), 3 guardianes; aparición por luz/capa/bioma. | Base hecho; Fanal/Cangrejo y guardianes 0.4–0.5 |
-| **Combate no obligatorio** | Siempre hay salida no violenta (huir, luz, modo pacífico H, IA ajustada); los guardianes se rinden, no mueren.                                                       | IA y guardianes 0.3–0.5                         |
-| **El Latido**              | Pulso continuo por capa + Latido mayor cada 3 días; modos Explorador y Prospector; vetas con salud y raíz; Faros como nodos de reaparición/viaje.                    | 0.4                                             |
-| **Narrativa**              | Sin cinemáticas ni villano; 5 ruinas, Códice, 3 Semillas de Vena, Altar del Latido, final «recuerda cómo latir» y modo abierto; decisiones de Runa registradas.      | 0.4–0.5                                         |
-| **Misiones**               | Campaña por actos, encuentros opcionales y Diario (3 diarios + 1 semanal deterministas, hitos); sin marcadores ni estado de fallo.                                   | 0.3–0.4                                         |
-| **Guardado**               | IndexedDB (web) y archivos con escritura atómica (Tauri); varios mundos; validación de integridad; autoguardado cada 30 s; exportar/importar `.tellura`.             | Hecho (exportar 0.6)                            |
-| **Interfaz**               | Paneles de madera/metal oxidado, fuente pixel, HUD mínimo, F3 de depuración, pantalla completa, inventario y Diario (J).                                             | Base hecho; Diario 0.3                          |
-| **Accesibilidad**          | Subtítulos de audio, paletas para daltonismo, opciones de movimiento y fotosensibilidad; solo cambian la percepción.                                                 | 0.6                                             |
-| **Audio**                  | Web Audio 100 % procedural y espacial; ambiente por capa; música escasa y reactiva.                                                                                  | 0.3–0.6                                         |
-| **Escritorio**             | Paridad con la web mediante Tauri v2, CSP estricta, permisos mínimos y solo los comandos de guardado.                                                                | Hecho; pruebas pendientes en equipo real        |
-| **Calidad**                | `npm test` + `npm run build` por fase; mundo determinista cubierto por pruebas; 60 FPS a distancia 6; <4 ms de trabajo de chunks en el hilo principal.               | Continuo                                        |
-| **Dependencias**           | Solo Three.js, Vite y `@tauri-apps/cli` (herramienta); nada de assets ni librerías pesadas.                                                                          | Vigente                                         |
+| Área                       | Característica obligatoria                                                                                                                                           | Estado / versión                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Motor y mundo**          | Three.js + WebGL2 + Vite, JavaScript con módulos ES; sin recursos externos (texturas, iconos y audio por código).                                                    | Hecho                                         |
+| **Mundo determinista**     | Semilla → mismo mundo; chunks 16×16×H con H ∈ {128, 192, 256}; 13 biomas; nivel del mar = H − 66; base indestructible.                                               | Hecho                                         |
+| **Capas verticales**       | Altos, Raíces, Mares Huecos, Corazón; cada capa con su mineral, fauna, luz y amenaza.                                                                                | Hecho (contenido en 0.4)                      |
+| **Movimiento**             | Primera persona; caminar, correr, agacharse, saltar, nadar y caer con daño; Pointer Lock.                                                                            | Hecho                                         |
+| **Exploración**            | Farol portátil, cuerda con anclaje y brújula de veta.                                                                                                                | 0.2–0.3                                       |
+| **Minería y construcción** | Dureza, herramienta adecuada y nivel; romper/colocar; arena y grava caen; luz de cielo + bloque; ciclo día/noche. El flujo de líquidos queda pendiente.              | Hecho (flujo pendiente)                       |
+| **Inventario y crafteo**   | 36 casillas (9 rápidas), pilas, fabricación 2×2 y 3×3 en banco, horno (10 s), cofre (27), recetas con forma/espejo y sin forma.                                      | Hecho                                         |
+| **Herramientas**           | Pico, hacha, pala y espada; niveles madera < piedra < hierro < lumita < telurita; durabilidad y velocidad.                                                           | Madera–hierro hechos; lumita/telurita 0.4–0.5 |
+| **Supervivencia**          | Vida, hambre, saturación, aire, daño, regeneración, muerte con mochila y reaparición en Faro; modo creativo de pruebas (G).                                          | Hecho (dificultades 0.6)                      |
+| **Criaturas**              | 4 pacíficas (Lanudo, Trufero, Pico, Zorro de cuarzo), neutrales (Fanal, Cangrejo), hostiles (Espora, Tejedor, Espectro), 3 guardianes; aparición por luz/capa/bioma. | Base, Fanal y Cangrejo hechos; guardianes 0.5 |
+| **Combate no obligatorio** | Siempre hay salida no violenta (huir, luz, modo pacífico H, IA ajustada); los guardianes se rinden, no mueren.                                                       | IA ajustada hecha; guardianes 0.5             |
+| **El Latido**              | Pulso continuo por capa + Latido mayor cada 3 días; modos Explorador y Prospector; vetas con salud y raíz; Faros como nodos de reaparición/viaje.                    | 0.4                                           |
+| **Narrativa**              | Sin cinemáticas ni villano; 5 ruinas, Códice, 3 Semillas de Vena, Altar del Latido, final «recuerda cómo latir» y modo abierto; decisiones de Runa registradas.      | 0.4–0.5                                       |
+| **Misiones**               | Campaña por actos, encuentros opcionales y Diario (3 diarios + 1 semanal deterministas, hitos); sin marcadores ni estado de fallo.                                   | 0.3–0.4                                       |
+| **Guardado**               | IndexedDB (web) y archivos con escritura atómica (Tauri); varios mundos; validación de integridad; autoguardado cada 30 s; exportar/importar `.tellura`.             | Hecho (exportar 0.6)                          |
+| **Interfaz**               | Paneles de madera/metal oxidado, fuente pixel, HUD mínimo, F3 de depuración, pantalla completa, inventario y Diario (J).                                             | Base hecho; Diario 0.3                        |
+| **Accesibilidad**          | Subtítulos de audio, paletas para daltonismo, opciones de movimiento y fotosensibilidad; solo cambian la percepción.                                                 | 0.6                                           |
+| **Audio**                  | Web Audio 100 % procedural y espacial; ambiente por capa; música escasa y reactiva.                                                                                  | 0.3–0.6                                       |
+| **Escritorio**             | Paridad con la web mediante Tauri v2, CSP estricta, permisos mínimos y solo los comandos de guardado.                                                                | Hecho; pruebas pendientes en equipo real      |
+| **Calidad**                | `npm test` + `npm run build` por fase; mundo determinista cubierto por pruebas; 60 FPS a distancia 6; <4 ms de trabajo de chunks en el hilo principal.               | Continuo                                      |
+| **Dependencias**           | Solo Three.js, Vite y `@tauri-apps/cli` (herramienta); nada de assets ni librerías pesadas.                                                                          | Vigente                                       |
 
 **Fuera de alcance (no entra):** multijugador, mods, vehículos o circuitos
 complejos, recursos externos, minimapa, misiones con marcador, NPC con misiones,
@@ -97,15 +97,15 @@ de `docs/CRONICA.md`.
 
 ### P7 · El combate no es el centro — 0.3 **[D6]**
 
-Siempre debe existir una salida no violenta. Hoy la IA hostil persigue a 16–20 bloques; el diseño pide otra cosa:
+Siempre debe existir una salida no violenta. **Hecho en 0.3:**
 
-| Criatura         | Hoy                     | Propuesta                                                                             |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------- |
-| Espora           | Persigue a 16 y estalla | Solo se acerca si estás a ≤ 8 bloques o la atacas. Al morir fertiliza la veta cercana |
-| Tejedor          | Persigue a 18 y salta   | Patrulla; ataca si te acercas a ≤ 10. Si lo esquivas, deja un hilo recogible          |
-| Espectro de raíz | Persigue a 20 y agota   | Atraído por **tu luz** (antorcha en mano o a ≤ 6 bloques); si no hay luz, se va       |
+| Criatura         | Comportamiento actual                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| Espora           | Solo se acerca si estás a ≤ 8 bloques o la atacas. Al morir fertiliza la veta cercana |
+| Tejedor          | Patrulla; ataca si te acercas a ≤ 10. Si esquivas su salto, deja un hilo recogible    |
+| Espectro de raíz | Atraído por **tu luz** (antorcha en mano o a ≤ 6 bloques); si no hay luz, se va       |
 
-- **Aceptación:** la velocidad de carrera del jugador supera a la de todo hostil salvo el salto del tejedor; hay una prueba que lo comprueba.
+- **Aceptación:** la velocidad de carrera del jugador supera a la de todo hostil salvo el salto del tejedor; `scripts/entities.test.mjs` lo comprueba.
 
 ## 2. El Diario del Prospector (tecla J) — hitos en 0.3, encargos en 0.4
 

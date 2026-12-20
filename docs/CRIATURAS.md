@@ -1,6 +1,6 @@
 # TELLURA — Criaturas, combate y objetos sueltos
 
-Estado: fase 8. Todas las criaturas, modelos y colores son originales de Tellura. Lo descrito funciona en el juego salvo lo marcado como pendiente.
+Estado: 0.3 · fase 4 completada. Todas las criaturas, modelos y colores son originales de Tellura. Lo descrito funciona en el juego salvo lo marcado como pendiente.
 
 ## Criaturas pacíficas
 
@@ -15,15 +15,25 @@ Aparecen sobre hierba o nieve, de día y según el bioma, en grupos de 1 a 3. Me
 
 ## Criaturas hostiles
 
-Aparecen en la oscuridad, lejos del jugador (al menos 16 bloques), y solo bajo tierra o, de noche, en la superficie. Persiguen a menos de 16–20 bloques y pierden el interés a 26–30.
+Aparecen en la oscuridad, lejos del jugador (al menos 16 bloques), y solo bajo tierra o, de noche, en la superficie. La persecución ya no es automática: cada una tiene un disparador claro y una salida no violenta.
 
-| Criatura             | Vida | Dónde                                              | Ataque                                                                                                                                                                                                            | Botín                          |
-| -------------------- | ---- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| **Espora**           | 10   | Raíces, Mares Huecos, Corazón; superficie de noche | Se acerca, enciende una mecha de 1,5 s (se hincha y parpadea) y estalla: hasta 10 de daño con alcance 4, menos cuanto más lejos. **Se cancela si te alejas más de 5 bloques.** No destruye bloques ni deja botín. | —                              |
-| **Tejedor**          | 12   | Raíces, Mares Huecos                               | Salta sobre ti desde 2,5–5 bloques y muerde: 3 de daño, 1 golpe por segundo                                                                                                                                       | hilo (0–2), carne cruda (30 %) |
-| **Espectro de raíz** | 14   | Mares Huecos, Corazón                              | 2 de daño cada 1,2 s y además **te agota** (gasta hambre)                                                                                                                                                         | esencia de raíz (50 %)         |
+| Criatura             | Vida | Dónde                                              | Comportamiento y ataque                                                                                                                                                                                                                                                                                                                                                                                              | Botín                          |
+| -------------------- | ---- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| **Espora**           | 10   | Raíces, Mares Huecos, Corazón; superficie de noche | **Solo se acerca si estás a ≤ 8 bloques o si la atacas.** Enciende una mecha de 1,5 s (se hincha y parpadea) y estalla: hasta 10 de daño con alcance 4, menos cuanto más lejos; **se cancela si te alejas más de 5 bloques**. No destruye bloques ni deja botín. Al morir **fertiliza la veta más cercana (≤ 8 bloques)**: crece un bloque de veta en piedra adyacente (aviso «La espora fecunda una veta cercana»). | —                              |
+| **Tejedor**          | 12   | Raíces, Mares Huecos                               | **Patrulla** y solo persigue si te acercas a ≤ 10 bloques (pierde el interés a 16). Salta sobre ti desde 2,5–5 bloques y muerde: 3 de daño, 1 golpe por segundo. **Si esquivas su salto**, suelta un **hilo** recogible una vez por salto.                                                                                                                                                                           | hilo (0–2), carne cruda (30 %) |
+| **Espectro de raíz** | 14   | Mares Huecos, Corazón                              | **Atraído por tu luz**: basta una antorcha o farol en la mano, o un bloque que emita luz a ≤ 6 bloques de Runa. Sin luz **se marcha** y deja de perseguir. Con luz te persigue (≤ 20, pierde interés a 30): 2 de daño cada 1,2 s y además **te agota** (gasta hambre).                                                                                                                                               | esencia de raíz (50 %)         |
 
-- **Límites:** 14 pacíficas y 10 hostiles cerca del jugador (14 en modo Prospector). Los hostiles se desvanecen a plena luz si no te persiguen, a más de 64 bloques tras 10 s, o al desactivarlos con **H**.
+## Criaturas neutrales de cueva
+
+No atacan por iniciativa propia; si las hieres, huyen. Aparecen lejos del jugador (≥ 12 bloques) y en oscuridad.
+
+| Criatura              | Vida | Dónde                                                                                    | Comportamiento                                                                                                                                                                                                    | Botín                  |
+| --------------------- | ---- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| **Fanal**             | 6    | Cuevas oscuras de Raíces, Mares Huecos y Corazón                                         | Medusa flotante que ilumina su entorno. Si Runa lleva luz (o hay una antorcha a ≤ 3 bloques), **se enciende, la sigue y suelta una Luz de fanal**; si no, vaivén lento alrededor de su hogar. Al ser herida huye. | Luz de fanal (una vez) |
+| **Cangrejo lacustre** | 12   | Agua subterránea de Mares Huecos (los lagos naturales llegan con la generación de capas) | Merodea despacio por el agua; huye a mayor velocidad si lo hieres.                                                                                                                                                | carne cruda (1–2)      |
+
+- **Límites:** 14 pacíficas, 4 neutrales y 10 hostiles cerca del jugador (14 hostiles en modo Prospector). Los hostiles se desvanecen a plena luz si no te persiguen, a más de 64 bloques tras 10 s, o al desactivarlos con **H**. Los neutrales y pacíficas se guardan con el mundo si están cerca.
+- **Aceptación de velocidad:** correr (Shift) supera a cualquier hostil salvo el salto del tejedor; lo comprueba `scripts/entities.test.mjs`.
 - **Fauna inicial:** los primeros 12 s del mundo la fauna aparece más deprisa para que no empieces en un mundo vacío.
 - **Tecla H:** activa o desactiva las criaturas hostiles (modo pacífico para explorar).
 - El modo creativo de pruebas (G) hace que no te ataquen.
@@ -50,12 +60,14 @@ Al morir, todo lo que llevas (inventario, cursor y cuadrícula de fabricación) 
 
 ## Guardado
 
-Se guardan las criaturas **pacíficas** cercanas, los objetos sueltos y las mochilas. Los hostiles no se guardan: reaparecen solos al cargar. Los guardados anteriores a esta fase siguen cargando.
+Se guardan las criaturas **pacíficas y neutrales** cercanas, los objetos sueltos y las mochilas. Los hostiles no se guardan: reaparecen solos al cargar. Los guardados anteriores a esta fase siguen cargando.
 
 ## Pendiente
 
 - Sonidos y partículas (humo de la espora, golpes).
 - Reproducción de los animales, y cría.
-- Guardián de Raíces (**Gólem de musgo**, no es un jefe de superficie) y criaturas de lagos (Fanal, Cangrejo lacustre): llegan con las capas y guardianes (0.4–0.5).
+- Guardián de Raíces (**Gólem de musgo**, no es un jefe de superficie) y guardianes de Mares Huecos y Corazón: llegan con las capas y guardianes (0.4–0.5).
+- Generación natural de lagos subterráneos en Mares Huecos (hoy el Cangrejo aparece donde ya hay agua en esa capa).
+- Encuentros guiados del Director (Trufo, Zorro guía, Fanal perdida): llegan con el Diario en la fase 5.
 - Armadura y arcos.
 - Las espadas de madera y piedra no tienen aún receta de mejora: se fabrican con la tabla de recetas existente.

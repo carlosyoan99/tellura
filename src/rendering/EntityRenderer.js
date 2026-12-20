@@ -166,7 +166,15 @@ export class EntityRenderer {
       p.rotation.x = -1.05 + Math.sin(t * 2.2 + 1.3) * 0.25;
     for (const p of a.wisp ?? []) p.rotation.y = Math.sin(t * 3) * 0.4;
     rig.body.position.y =
-      m.type.id === "espectro_raiz" ? Math.sin(t * 2) * 0.06 : 0;
+      m.type.id === "fanal"
+        ? Math.sin(t * 1.6) * 0.13
+        : m.type.id === "espectro_raiz"
+          ? Math.sin(t * 2) * 0.06
+          : 0;
+    if (m.type.id === "fanal") {
+      const glow = 0.85 + 0.15 * Math.sin(t * 2.4);
+      rig.body.scale.setScalar(glow);
+    }
 
     // La espora se hincha al encender la mecha
     if (model.swell) {
@@ -188,7 +196,7 @@ export class EntityRenderer {
       Math.floor(m.pos.z),
       env.daylight,
     );
-    const b = 0.22 + 0.78 * (light / 15);
+    const b = model.glow ? 1 : 0.22 + 0.78 * (light / 15);
     const hurt = m.hurtTimer > 0 ? Math.min(1, m.hurtTimer / 0.25) : 0;
     const key = Math.round(b * 30) + (hurt > 0 ? 1000 : 0) + m.fuse * 0;
     if (key !== rig.lastLight || hurt > 0) {
