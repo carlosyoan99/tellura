@@ -17,7 +17,8 @@ El código elige el almacén solo: dentro de Tauri usa archivos y, si fallara, c
 ## Requisitos
 
 - **Node 20+** y **Rust 1.92 o superior** (`rustup update`).
-- **Linux:** `libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev` (nombres de Debian/Ubuntu).
+- **Linux (Debian/Ubuntu):** `libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev`.
+- **Linux (Arch):** `sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl appmenu-gtk-module libappindicator-gtk3 librsvg`. Comprueba con `pkg-config --modversion webkit2gtk-4.1 javascriptcoregtk-4.1`.
 - **Windows:** herramientas de compilación de Visual Studio (C++) y WebView2 (viene con Windows 11).
 - **macOS:** Xcode Command Line Tools.
 
@@ -30,6 +31,11 @@ npm run tauri:build    # instalador/paquete en src-tauri/target/release/bundle/
 ```
 
 `tauri:dev` arranca Vite en el puerto 5173 (fijo) y abre la ventana. La primera compilación de Rust tarda unos minutos.
+
+### Solución de problemas frecuentes
+
+- **`Cannot find native binding` / no encuentra `@tauri-apps/cli-linux-x64-gnu`:** falta la dependencia opcional nativa del CLI. Borra `node_modules` y `package-lock.json` y reinstala: `rm -rf node_modules package-lock.json && npm install`. Comprueba con `npx tauri info`.
+- **`pkg-config` no encuentra `webkit2gtk-4.1`:** faltan las librerías de WebKitGTK; instálalas según tu distribución (véase Requisitos) y verifica con `pkg-config --modversion webkit2gtk-4.1 javascriptcoregtk-4.1`.
 
 ## Dónde se guardan los mundos
 
@@ -73,9 +79,9 @@ El contrato se comprueba en los dos lados con los mismos archivos (`src-tauri/te
 
 **Verificado aquí (Linux, sin pantalla real):**
 
-- `cargo check` y `cargo test` (9 pruebas del almacén, incluido el contrato con JavaScript) con Rust 1.97 y Tauri 2.13.
+- `cargo check` y `cargo test` (pruebas del almacén, incluido el contrato con JavaScript) con Rust 1.97 y Tauri 2.13.
 - La aplicación de depuración se compila (`tauri build --debug --no-bundle`), arranca en un servidor gráfico virtual sin errores y crea su carpeta de mundos.
-- 67 pruebas de JavaScript, entre ellas el formato binario y un simulador de los comandos de Rust.
+- La suite de pruebas de JavaScript (`npm test`), entre ellas el formato binario y un simulador de los comandos de Rust.
 
 **Sin verificar (hay que probarlo en un equipo real):**
 

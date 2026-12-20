@@ -1,6 +1,6 @@
 # TELLURA — Eventos del juego
 
-> Versión 0.1 · Propuesta. Catálogo de lo que _ocurre_ en Tellura y cómo lo gestiona el código. Los números son puntos de partida **por equilibrar**. Reglas: ver `docs/HISTORIA.md` (tono) y `docs/CARACTERISTICAS.md` (sistemas).
+> Versión 0.2 · Catálogo de lo que _ocurre_ en Tellura y cómo lo gestiona el código. Los números son puntos de partida **por equilibrar**. Reglas: ver `docs/HISTORIA.md` (tono), `docs/CRONICA.md` (Runa y futuros) y `docs/CARACTERISTICAS.md` (sistemas). Las decisiones **[D#]** están cerradas en `docs/DECISIONES.md`; las misiones y objetivos concretos están en `docs/MISIONES-Y-OBJETIVOS.md`.
 
 ## 1. Principios
 
@@ -30,7 +30,7 @@
 | **Primer Faro**            | Encender un Faro             | Eco del Latido a 50 bloques: las vetas cercanas pulsan una vez; punto de reaparición |
 | **Lectura de ruina**       | Acercarse a una ruina        | Vibra la brújula y se añade el fragmento al Códice                                   |
 | **Invocación de guardián** | Dejar la ofrenda en su altar | Música tensa con el Latido como percusión; combate; rendición, frase y Semilla       |
-| **Altar del Latido**       | Tres Semillas colocadas      | Silencio de 0,5 s, vetas iluminadas, cielo nuevo, línea final y modo abierto         |
+| **Altar del Latido**       | Tres Semillas colocadas      | Silencio de 0,5 s, vetas iluminadas, cielo nuevo, línea final y modo abierto. El epílogo de Runa se elige por `story.decisions` (ver `docs/CRONICA.md` §5) y se muestra en la Crónica del Diario |
 
 ### C. Estructuras fijas (se generan con el mundo)
 
@@ -103,9 +103,17 @@ story: {
   days, flags: { id: true },
   ruinsRead: [1,3], guardians: { golem: "rendido" },
   journal: { dailySeed, completed: [...], polvo },
-  stats: { bloquesRotos: {...}, antorchas, criaturas: {...}, capasVistas: [...], biomasVistos: [...] }
+  stats: { bloquesRotos: {...}, antorchas, criaturas: {...}, capasVistas: [...], biomasVistos: [...] },
+  decisions: {
+    listen: { altos, raices, mares, corazon }, ruinsRead,
+    faros: { built, lit, comforts }, hogar, vinculo: [...],
+    latido, epilogue
+  }
 }
 ```
+
+El esquema completo de `story.decisions`, su cálculo y las misiones que lo
+alimentan están en `docs/MISIONES-Y-OBJETIVOS.md` §7.
 
 ## 5. Pruebas previstas
 

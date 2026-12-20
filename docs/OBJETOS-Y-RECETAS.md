@@ -8,7 +8,7 @@ Estado: fases 6 y 7. Todo lo descrito aquí funciona en el juego, salvo lo marca
 - **E** abre el inventario con fabricación 2×2; **clic derecho sobre un banco de trabajo** abre la fabricación 3×3 (con **C** pulsada se coloca un bloque en su lugar).
 - Clic izquierdo: coger o soltar la pila. Clic derecho: coger la mitad o soltar una unidad. **Mayús+clic**: mover entre barra rápida e inventario, o fabricar todo lo posible.
 - Al cerrar, lo que quede en la cuadrícula vuelve al inventario.
-- Los bloques rotos pasan directos al inventario. Si está lleno, el objeto se pierde (aviso en pantalla). Los objetos sueltos en el suelo llegan con las criaturas y el guardado.
+- Los bloques rotos van al inventario. Si está lleno, el objeto **cae al suelo** (aviso en pantalla) y se puede recoger; los objetos sueltos caducan a los 5 minutos y los cercanos se acercan solos si caben (`docs/CRIATURAS.md`).
 
 ## Herramientas
 
@@ -33,7 +33,7 @@ Las etiquetas `#planks` y `#logs` admiten cualquier madera. Las recetas con form
 
 | Resultado        | Receta                                       | Cuadrícula |
 | ---------------- | -------------------------------------------- | ---------- |
-| 4 tablones       | 1 tronco (de su especie; la jungla da roble) | 2×2        |
+| 4 tablones       | 1 tronco (de su especie; la jungla da roble de forma provisional hasta 0.3) | 2×2        |
 | 4 palos          | 2 tablones, uno sobre otro                   | 2×2        |
 | Banco de trabajo | 4 tablones en cuadrado                       | 2×2        |
 | 4 antorchas      | carbón sobre palo                            | 2×2        |
@@ -48,8 +48,10 @@ Material de herramientas: tablones (madera), adoquín (piedra), lingote de hierr
 
 ## Pendiente
 
-- Armadura, arcos y recetas que usen los materiales de criaturas.
+- Armadura, arcos y recetas que usen los materiales de criaturas (las ofrendas de guardián llegan en 0.5, ver `docs/HISTORIA.md`; los materiales de criaturas aún no tienen recetas en el código).
 - Lumita y Telurita como materiales de herramienta (capas profundas).
+- Cobre como mineral en Raíces con uso real: brújula de veta, farol portátil y cuerda reforzada (D9, 0.3).
+- Tablones propios de jungla (0.3).
 
 ## Modo de pruebas
 

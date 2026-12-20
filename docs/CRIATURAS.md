@@ -42,11 +42,11 @@ Aparecen en la oscuridad, lejos del jugador (al menos 16 bloques), y solo bajo t
 - Se recogen al acercarte (retardo de 0,6 s) y los cercanos se acercan solos si caben en el inventario. Las pilas iguales se fusionan. Flotan en el agua y la lava.
 - Caducan a los 5 minutos y hay un máximo de 120 sueltos.
 - **Carne:** la carne cruda se come (3 de hambre) pero se **asa en el horno** (carne asada: 8 de hambre y mucha saturación).
-- **Materiales** (pluma, hilo, polvo de espora, esencia de raíz, fragmento de cuarzo): aún sin recetas; serán ingredientes de objetos futuros.
+- **Materiales** (pluma, hilo, polvo de espora, esencia de raíz, fragmento de cuarzo): aún sin recetas; serán ingredientes de las ofrendas de guardián (0.5, ver `docs/HISTORIA.md`) y de objetos futuros.
 
 ## Mochila al morir
 
-Al morir, todo lo que llevas (inventario, cursor y cuadrícula de fabricación) queda en una **mochila** en el lugar de la muerte, y la pantalla te dice las coordenadas. Reapareces con las manos vacías. La mochila **no caduca**, flota en agua y lava, se guarda con el mundo y se recoge al acercarte; si no cabe todo, conserva el resto.
+Al morir, todo lo que llevas (inventario, cursor y cuadrícula de fabricación) queda en una **mochila** en el lugar de la muerte, y la pantalla te dice las coordenadas. Reapareces con las manos vacías. La mochila **no caduca** (en dificultad Duro caducará a los 3 días cuando exista la dificultad, 0.6/D4), flota en agua y lava, se guarda con el mundo y se recoge al acercarte; si no cabe todo, conserva el resto.
 
 ## Guardado
 
@@ -56,6 +56,6 @@ Se guardan las criaturas **pacíficas** cercanas, los objetos sueltos y las moch
 
 - Sonidos y partículas (humo de la espora, golpes).
 - Reproducción de los animales, y cría.
-- Jefe de superficie (Gólem de musgo) y criaturas de lagos (Fanal, Cangrejo lacustre): llegan con las capas.
+- Guardián de Raíces (**Gólem de musgo**, no es un jefe de superficie) y criaturas de lagos (Fanal, Cangrejo lacustre): llegan con las capas y guardianes (0.4–0.5).
 - Armadura y arcos.
 - Las espadas de madera y piedra no tienen aún receta de mejora: se fabrican con la tabla de recetas existente.

@@ -16,7 +16,7 @@ Estado: fases 7 y 11. Lo descrito funciona en el juego salvo lo marcado como pen
 | **Muerte**           | Pantalla con la causa, las coordenadas de tu mochila y el botón **Reaparecer**. Reapareces en el punto de inicio del mundo con las manos vacías.          |
 
 - **Comer:** clic derecho con comida en la mano. La **manzana** (4 de hambre) cae de las hojas de roble (8 %), abedul y jungla (4 %). La **carne cruda** (3) viene de las criaturas y se asa en el horno: **carne asada** (8 de hambre).
-- **Inventario al morir:** todo queda en una **mochila** en el lugar de la muerte (ver `docs/CRIATURAS.md`).
+- **Inventario al morir:** todo queda en una **mochila** en el lugar de la muerte (hoy no caduca; en dificultad Duro caducará a los 3 días, 0.6/D4; ver `docs/CRIATURAS.md`).
 - **Creativo de pruebas (G):** sin daño ni hambre.
 - La vida, el hambre y el aire se ven sobre la barra rápida; el HUD de pruebas (F3) muestra los valores exactos.
 
@@ -46,7 +46,7 @@ Estado: fases 7 y 11. Lo descrito funciona en el juego salvo lo marcado como pen
 
 - **Dónde:** IndexedDB del navegador (base `tellura`). Varios mundos, cada uno con nombre.
 - **Qué se guarda:** semilla, altura, modo del Latido, hora del día, posición y orientación, vida, hambre, inventario (con objetos en el cursor o la cuadrícula), hornos y cofres con su estado, punto de inicio, criaturas pacíficas, objetos sueltos y mochilas, y **solo los chunks modificados**.
-- **Cuándo:** al crear un mundo, cada 30 s, al pausar, al ocultar la pestaña, al morir, y con el botón **Guardar** de la pausa. **Salir al menú** guarda antes de salir.
+- **Cuándo:** al crear un mundo, cada 30 s (`AUTOSAVE_SECONDS` en `src/config.js`), al pausar, al ocultar la pestaña, al morir, y con el botón **Guardar** de la pausa. **Salir al menú** guarda antes de salir.
 - **Pantalla de mundos:** al iniciar aparece la lista con **Jugar** y **Borrar** (pide confirmación) y el formulario de nuevo mundo, que ahora admite nombre.
 
 ### Integridad de los datos

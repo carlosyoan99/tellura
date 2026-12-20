@@ -1,6 +1,6 @@
 # TELLURA — Expansión: «Más Tellura» (posterior a la 1.0)
 
-> Versión 0.1 · Resumen del arco de dimensiones de tu documento, ordenado como expansión **[D1]**. El juego base no depende de nada de esto: solo siembra los ganchos de `docs/HISTORIA.md` §6.
+> Versión 0.2 · Resumen del arco de dimensiones de tu documento, ordenado como expansión **[D1]**. El juego base no depende de nada de esto: solo siembra los ganchos de `docs/HISTORIA.md` §6. El futuro condicionado por las decisiones de Runa está detallado en `docs/CRONICA.md` §5.
 
 **Principio:** ninguna dimensión trae una historia nueva. Cada una es un nivel de zoom sobre la misma cosmología y responde a una pregunta que el jugador se hace al terminar la campaña.
 
@@ -13,7 +13,7 @@
 
 **Cadena:** campaña → Altar del Latido → El Sueño → Otras Telluras (3 cristales) → El Vacío (1 fragmento + Sueño completo) → El Origen.
 
-**Final verdadero (tres opciones, ninguna «correcta»):** volver, encender una Tellura muerta con el Corazón Semilla, o pedir permiso a Tellura y dormirse dentro (el jugador pasa a ser «Durmiente»).
+**Final verdadero (tres opciones, ninguna «correcta»):** volver, encender una Tellura muerta con el Corazón Semilla, o pedir permiso a Tellura y dormirse dentro (el jugador pasa a ser «Durmiente»). Las huellas de Runa (`docs/CRONICA.md` §5) condicionan el tono y las opciones disponibles, pero nunca bloquean la expansión.
 
 ## Lo que ya está preparado en el código
 

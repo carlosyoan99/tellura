@@ -1,5 +1,7 @@
 // Constantes globales del juego
 export const GAME_NAME = "Tellura";
+// Nombre canónico de la protagonista (ver docs/CRONICA.md).
+export const PLAYER_NAME = "Runa";
 export const CHUNK_SIZE = 16;
 export const CHUNK_AREA = CHUNK_SIZE * CHUNK_SIZE;
 
@@ -80,6 +82,6 @@ export const MAX_RENDER_DISTANCE = 12;
 export const FOV = 72;
 
 // Guardado
-export const AUTOSAVE_SECONDS = 60;
+export const AUTOSAVE_SECONDS = 30;
 export const DB_NAME = "tellura";
 export const DB_VERSION = 1;

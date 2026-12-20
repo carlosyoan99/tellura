@@ -1,6 +1,6 @@
 # TELLURA — Documento de diseño
 
-> Versión 0.2 · Decisiones de altura, dimensiones y Latido incorporadas. Todo el contenido (nombre, mundo, criaturas, materiales, arte y sonido) es original de Tellura.
+> Versión 0.3 · Revisión de coherencia (ver `docs/REVISION.md`). Decisiones de altura, dimensiones, Latido y D1–D12 incorporadas. Todo el contenido (nombre, mundo, criaturas, materiales, arte y sonido) es original de Tellura.
 
 ## 1. Identidad
 
@@ -57,13 +57,13 @@ Un mundo de 256 ofrece unos 190 bloques de descenso frente a 62 del de 128: pens
 
 ### Biomas de superficie
 
-Llanuras, bosques, abedulares, taiga, jungla, desierto, sabana, pantano, montañas, océano y tundra (definidos en `src/world/biomes.js`). Cada bioma cambia terreno, vegetación, clima y fauna.
+Llanuras, bosques, bosque de abedules, taiga, jungla, desierto, sabana, pantano, montañas, océano, playa, tundra nevada y río (definidos en `src/world/biomes.js`). Cada bioma cambia terreno, vegetación, clima y fauna.
 
 ### Rasgos propios del mundo
 
 - **Vetas:** filones largos de mineral que brillan débilmente y se ven desde lejos en la oscuridad.
 - **Lagos subterráneos:** agua en cavernas profundas, con luz de hongos y criaturas propias.
-- **El Latido:** cada pocos días de juego, una pulsación recorre las vetas: brillan más, las vetas agotadas **rebrotan** poco a poco y las criaturas de cueva se agitan. Hace que los minerales sean renovables y aporta ritmo y riesgo. Se elige un modo al crear el mundo (ver 3.1).
+- **El Latido:** dos escalas: un **Pulso** continuo por capa y un **Latido mayor** cada 3 días de juego (D3). Durante el Latido mayor las vetas agotadas **rebrotan** poco a poco y las criaturas de cueva se agitan. Hace que los minerales sean renovables y aporta ritmo y riesgo. Se elige un modo al crear el mundo (ver 3.1).
 
 ### 3.1 Modos del Latido
 
@@ -85,7 +85,7 @@ Primera persona, caminar, correr, agacharse, nadar y caer (con daño). Herramien
 
 ### 4.2 Minería y construcción
 
-Romper y colocar bloques con herramientas que cuentan: cada herramienta tiene nivel, velocidad y durabilidad. Los bloques tienen dureza, herramienta adecuada, sonido, luz y comportamiento (arena y grava caen, el agua fluye).
+Romper y colocar bloques con herramientas que cuentan: cada herramienta tiene nivel, velocidad y durabilidad. Los bloques tienen dureza, herramienta adecuada, sonido, luz y comportamiento (arena y grava caen; el flujo de agua y lava está pendiente).
 
 ### 4.3 Inventario y fabricación
 
@@ -93,13 +93,13 @@ Barra rápida de 9 casillas, inventario completo, arrastrar y dividir pilas. Fab
 
 ### 4.4 Supervivencia
 
-Vida, hambre, saturación, regeneración, muerte con reaparición en el último **Faro** (o en el punto de inicio si no hay ninguno). Al morir se deja una **mochila** con el inventario en el lugar de la muerte (hoy se conserva el inventario; la mochila llega con los objetos sueltos). Reglas actuales en `docs/SUPERVIVENCIA-Y-GUARDADO.md`.
+Vida, hambre, saturación, regeneración, muerte con reaparición en el último **Faro** (o en el punto de inicio si no hay ninguno). Al morir se deja una **mochila** con el inventario en el lugar de la muerte; hoy no caduca (en dificultad Duro caducará a los 3 días, D4, cuando llegue 0.6). Reglas actuales en `docs/SUPERVIVENCIA-Y-GUARDADO.md`.
 
 ### 4.5 Criaturas
 
 **Pacíficas** (comida, lana, materiales): **Lanudo** (cuadrúpedo de lana), **Trufero** (busca trufas bajo tierra), **Pico** (ave que pone huevos), **Zorro de cuarzo** (tímido, deja fragmentos).
 **De cueva neutrales:** **Fanal** (medusa flotante que ilumina), **Cangrejo lacustre** (en lagos subterráneos).
-**Hostiles:** **Espora** (se acerca y estalla), **Tejedor** (araña de cueva que teje trampas), **Espectro de raíz** (aparece en la oscuridad), **Gólem de musgo** (jefe de superficie).
+**Hostiles:** **Espora** (se acerca y estalla), **Tejedor** (araña de cueva que teje trampas), **Espectro de raíz** (aparece en la oscuridad). **Guardián:** **Gólem de musgo** (Raíces, ver 4.6; no es criatura hostil común).
 
 Las criaturas tienen IA propia (vagar, huir, perseguir, atacar), animaciones por partes de caja y _drops_. Aparecen y desaparecen según luz, capa y distancia. Reglas actuales y cifras en `docs/CRIATURAS.md`; el Gólem de musgo, el Fanal y el Cangrejo lacustre llegan con las capas.
 
@@ -109,7 +109,7 @@ Las criaturas tienen IA propia (vagar, huir, perseguir, atacar), animaciones por
 2. **Tejedora madre** (Mares Huecos): segunda Semilla.
 3. **Coloso de cuarzo** (Corazón): tercera Semilla.
 
-Cada guardián se invoca en una **cámara** con altar propio y entrega una **Semilla de Vena**, además de materiales de la siguiente era de herramientas.
+Cada guardián se invoca en una **cámara** con altar propio y entrega una **Semilla de Vena**, además de materiales de la siguiente era de herramientas. Combaten de verdad, pero al agotarse **se rinden** y no mueren (D2).
 
 ### 4.7 Progresión de herramientas
 
@@ -132,9 +132,15 @@ Madera → Piedra → Hierro → **Lumita** → **Telurita**. Cada nivel abre la
 
 ### Objetivo final: **Despertar el Corazón**
 
-Llevar las tres Semillas de Vena al **Altar del Latido**, en el fondo del mundo, y activarlo. El mundo "despierta": cambia el cielo, las vetas de todo el mapa brillan y se abre el **modo abierto**: sin objetivo, con eventos de Latido más intensos y desafíos opcionales.
+Llevar las tres Semillas de Vena al **Altar del Latido**, en el fondo del mundo, y
+activarlo. Es la **creencia inicial** de Runa: al activarlo, el Corazón **no
+despierta, recuerda cómo latir** (el final corrige la creencia). El cielo cambia a
+cálido/violeta, las vetas de todo el mapa brillan y se abre el **modo abierto**:
+sin objetivo obligatorio, con eventos de Latido más intensos y desafíos opcionales.
+El epílogo se condiciona por las decisiones acumuladas de Runa (`docs/CRONICA.md`
+§5).
 
-### Objetivos opcionales (diario del prospector)
+### Objetivos opcionales (Diario del Prospector)
 
 - **Cartógrafo:** explorar N biomas y capas.
 - **Bestiario:** descubrir y registrar todas las criaturas.
@@ -142,16 +148,24 @@ Llevar las tres Semillas de Vena al **Altar del Latido**, en el fondo del mundo,
 - **Veta viva:** presenciar y aprovechar un Latido completo.
 - **Sin luz:** cruzar una caverna sin antorchas.
 
+El detalle de campaña, encuentros, encargos diarios/semanales e hitos está en
+`docs/MISIONES-Y-OBJETIVOS.md`.
+
 ## 6. Alcance por versión
 
-| Versión                      | Objetivo              | Incluye                                                                  |
-| ---------------------------- | --------------------- | ------------------------------------------------------------------------ |
-| **0.1 Prototipo** (actual)   | Mundo jugable         | Chunks, biomas, luz, física, romper/colocar, ciclo día/noche             |
-| **0.2 Supervivencia básica** | Primer ciclo de juego | Inventario, fabricación, herramientas con niveles, vida/hambre, guardado |
-| **0.3 Criaturas**            | Mundo vivo            | Fauna pacífica, hostiles, drops, aparición por luz y capa                |
-| **0.4 Capas**                | Progresión            | Capas verticales, Lumita, Latido, Faros, primer guardián                 |
-| **0.5 Contenido**            | Final del juego       | Guardianes 2 y 3, Altar del Latido, diario de logros                     |
-| **1.0**                      | Pulido                | Sonido y música, balance, rendimiento, accesibilidad                     |
+| Versión                    | Objetivo              | Incluye                                                                                                                                                         | Estado      |
+| -------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| **0.1 La primera noche**   | Prototipo jugable     | Chunks, biomas, luz, física, romper/colocar, día/noche, inventario, crafteo, supervivencia, criaturas y guardado (fases 1–8 y 11)                                | ✅          |
+| **0.2 El Faro**            | Primer ciclo de juego | Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos                                                        | 🟡          |
+| **0.3 Los que laten**      | Mundo vivo            | IA no obligatoria, Fanal y Cangrejo, encuentros, hitos del Diario y bestiario, cobre, tablones de jungla y base de sonido                                       | 🟡          |
+| **0.4 Las capas**          | Progresión            | Lumita en Mares Huecos, Telurita y rocas profundas, Pulso por capa y Latido mayor, vetas con raíz, Faros como nodos, ruinas y Códice, Altar menor y Polvo de Veta | ⬜          |
+| **0.5 El Corazón**         | Final del juego       | Tres guardianes, Altar del Latido, final, modo abierto y Yunque de vetas                                                                                        | ⬜          |
+| **0.6 La escucha**         | Pulido amplio         | Sonido completo, accesibilidad, dificultad (D11), clima y luna, exportar mundos (D12), modo foto, rendimiento con altura 256 y escritorio empaquetado            | ⬜          |
+| **1.0 Tellura**            | Pulido y lanzamiento  | Cierre de todas las fases anteriores                                                                                                                            | ⬜          |
+| **1.1–1.4 Más Tellura**    | Expansión (D1)        | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                        | ⬜ diferido |
+
+> La tabla de `docs/HOJA-DE-RUTA.md` es la fuente de verdad del estado de cada
+> versión; esta tabla resume el alcance.
 
 ## 7. Fuera de alcance (por ahora)
 
@@ -162,22 +176,29 @@ Multijugador, mods, circuitos complejos, _crafting_ de vehículos y cualquier re
 **Tomadas**
 
 - **Altura del mundo:** elegible al crear el mundo entre 128, 192 y 256, por defecto 192.
-- **Dimensiones:** solo capas verticales por ahora; las dimensiones adicionales son una extensión futura.
-- **Latido:** dos modos (Explorador y Prospector); otros se valorarán más adelante.
+- **Dimensiones:** solo capas verticales en el juego base; las dimensiones adicionales son la expansión 1.1–1.4 (D1).
+- **Latido:** dos modos (Explorador y Prospector) y dos escalas (Pulso y Latido mayor, D3).
 - **Nombres de bloques:** los restos heredados se sustituyeron por bloques propios (`basalto_hueco`, `arena_umbria`, `piedra_palida`, `veta_lumita`, `farol_de_cristal`).
+- **Guardado:** varios mundos con selector; `height`, `seed` y `latido` se guardan con cada mundo.
+- **Resto de decisiones D1–D12:** cerradas en `docs/DECISIONES.md`.
 
 **Abiertas**
 
-- **D5 · Guardado:** ¿un solo mundo o varios con selector? (la altura y el modo del Latido se guardan con cada mundo).
+- Ninguna decisión de diseño bloqueante. Quedan pendientes de implementación y
+  equilibrio los números marcados como «por equilibrar».
 
 ## 9. Documentos ampliados
 
 La narrativa, los eventos y las características detalladas viven en documentos propios:
 
 - `docs/HISTORIA.md`: canon narrativo, libro de revelaciones, guardianes y ruinas.
+- `docs/CRONICA.md`: nombre de Runa, prehistoria, historia y futuros condicionados por sus decisiones.
+- `docs/MISIONES-Y-OBJETIVOS.md`: campaña, encuentros, Diario, hitos y persistencia de misiones.
 - `docs/EVENTOS.md`: catálogo de eventos y Director de Eventos.
-- `docs/CARACTERISTICAS.md`: pilares de identidad, Diario del Prospector y backlog por versión.
-- `docs/DECISIONES.md`: decisiones pendientes y cerradas.
+- `docs/CARACTERISTICAS.md`: contrato de características, pilares de identidad, Diario del Prospector y backlog por versión.
+- `docs/DECISIONES.md`: decisiones cerradas y reglas para cambiarlas.
 - `docs/EXPANSION.md`: arco de dimensiones posterior a la 1.0.
+- `docs/REVISION.md`: auditoría de discrepancias y su resolución.
+- `docs/HOJA-DE-RUTA.md`: estado real por versión.
 
 Cuando haya conflicto, mandan estos documentos sobre lo escrito arriba, que se mantiene como resumen.

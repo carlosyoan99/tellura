@@ -6,31 +6,28 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 
 | Carpeta      | Responsabilidad                                                                                       |
 | ------------ | ----------------------------------------------------------------------------------------------------- |
-| `config.js`  | Constantes globales (tamaño de chunk, altura, física, tiempo, nombre)                                 |
-| `core/`      | PRNG y utilidades matemáticas, ruido, entrada (teclado/ratón/Pointer Lock), ajustes                   |
+| `config.js`  | Constantes globales (tamaño de chunk, altura, física, tiempo, nombre de Runa, autoguardado)            |
+| `core/`      | PRNG y utilidades matemáticas, ruido, entrada (teclado/ratón/Pointer Lock), ajustes                    |
 | `blocks/`    | Registro de bloques con ID numérico estable (`blocks.js` los define)                                  |
+| `items/`     | Registro de objetos (bloques, materiales, herramientas), iconos y reglas de recolección               |
 | `textures/`  | Lista de texturas y generador procedural del atlas 256×256                                            |
 | `world/`     | `Chunk`, `World`, `ChunkManager`, biomas                                                              |
 | `terrain/`   | `WorldGenerator`: relieve, biomas, cuevas, agua, minerales, árboles                                   |
 | `lighting/`  | Motor de luz (cielo + bloque, propagación por colas)                                                  |
-| `rendering/` | `Renderer`, `Mesher`, materiales (shaders), `Sky` y `EntityRenderer` (modelos de cajas con animación) |
+| `rendering/` | `Renderer`, `Mesher`, materiales (shaders), `Sky` y `EntityRenderer` (modelos de cajas con animación)  |
 | `physics/`   | Colisión AABB contra vóxeles y raycast DDA                                                            |
 | `player/`    | `Player` (controlador FPS) e `Interaction` (apuntar, romper, colocar)                                 |
+| `inventory/` | Inventario de 36 casillas, cursor y cuadrícula de fabricación, y contenedores (horno y cofre), sin DOM |
+| `crafting/`  | Recetas con forma y sin forma, y su comprobación                                                      |
+| `survival/`  | Vida, hambre, saturación, aire y muerte (lógica pura)                                                 |
+| `entities/`  | Criaturas (datos, IA, aparición), objetos sueltos y gestor de entidades; lógica pura sin Three.js     |
+| `persistence/` | Almacenes (archivos vía Tauri, IndexedDB y memoria), formato binario y serialización con validación   |
 | `workers/`   | `WorkerPool` y `chunkWorker` (generación y meshing fuera del hilo principal)                          |
 | `engine/`    | `Game`: crea sistemas, gestiona estados y el bucle                                                    |
 | `ui/`        | `Hud`, `InventoryUI`, vista de casillas y estilos                                                     |
+| `src-tauri/` | Contenedor de escritorio en Rust: comandos de guardado (`store.rs`), configuración, permisos e iconos  |
 
-| `items/` | Registro de objetos (bloques, materiales, herramientas), iconos y reglas de recolección |
-| `inventory/` | Inventario de 36 casillas, cursor y cuadrícula de fabricación, y contenedores (horno y cofre), todo sin DOM |
-| `crafting/` | Recetas con forma y sin forma, y su comprobación |
-
-| `survival/` | Vida, hambre, saturación, aire y muerte (lógica pura) |
-| `persistence/` | Almacenes (archivos vía Tauri, IndexedDB y memoria), formato binario y serialización con validación |
-| `src-tauri/` | Contenedor de escritorio en Rust: comandos de guardado (`store.rs`), configuración, permisos e iconos |
-
-| `entities/` | Criaturas (datos, IA, aparición), objetos sueltos y gestor de entidades; lógica pura sin Three.js |
-
-Carpeta prevista: `audio/`.
+Carpeta prevista: `audio/` (aún no existe; ver `docs/HOJA-DE-RUTA.md`).
 
 ## Flujo de un chunk
 
@@ -87,7 +84,7 @@ Carpeta prevista: `audio/`.
 - **Workers:** el mensaje `init` incluye `height`; cada worker llama a `setWorldHeight` antes de crear el generador. El generador lee `WORLD_HEIGHT` al generar (no al importar), por eso un cambio de mundo no deja valores antiguos.
 - **Cambio de mundo:** `ChunkManager.setWorld(seed, dimension, modifiedData, height)` vacía los chunks, aplica la nueva altura y reinicia los workers.
 - **Capas:** `getLayers()` y `layerAt(y)` calculan las capas del diseño (Altos, Raíces, Mares Huecos, Corazón) a partir de la altura actual.
-- **Persistencia (pendiente):** guardar `height`, `seed` y `latido` en los metadatos de cada mundo; la altura no se puede cambiar en un mundo ya creado.
+- **Persistencia:** `height`, `seed` y `latido` se guardan en los metadatos de cada mundo y se validan al cargar (`src/persistence/serialize.js` y `docs/SUPERVIVENCIA-Y-GUARDADO.md`); la altura no se puede cambiar en un mundo ya creado.
 - **Pruebas:** `scripts/height.test.mjs` cubre los tres tamaños (generación determinista, relieve cerca del mar, capas contiguas, luz y mesher).
 - **Dimensiones:** el generador solo admite `'overworld'` y lanza un error con cualquier otro valor; el parámetro queda reservado para la extensión futura.
 
@@ -99,9 +96,10 @@ Carpeta prevista: `audio/`.
 
 ## Pruebas
 
-- `npm test`: generador (determinismo, biomas), luz, mesher, física y raycast.
+- `npm test`: suite de lógica pura con `node:test` (`scripts/world.test.mjs`, `height.test.mjs`, `inventory.test.mjs`, `survival.test.mjs`, `entities.test.mjs`, `persistence.test.mjs`, `tauri-storage.test.mjs`).
 - `scripts/check-textures.mjs`: coherencia bloques ↔ atlas.
-- Pendiente: pruebas de guardado/restauración, de ediciones en bordes de chunk y de rendimiento.
+- `cargo test` (en `src-tauri/`): almacén de escritorio y contrato binario con JavaScript.
+- Pendiente: pruebas de ediciones en bordes de chunk y de rendimiento en navegador/WebView.
 
 ## Presupuestos de rendimiento (objetivo)
 

@@ -1,12 +1,12 @@
 # TELLURA — Historia y canon narrativo
 
-> Versión 0.1 · Propuesta para validar. Unifica en un solo canon tus cinco documentos de ideas (historia y objetivos, identidad profunda, dimensiones, mejoras generales y crónica). Todo es original de Tellura. Lo marcado **[D#]** depende de una decisión pendiente en `docs/DECISIONES.md`.
+> Versión 0.2 · Canon narrativo. Unifica en un solo canon tus cinco documentos de ideas (historia y objetivos, identidad profunda, dimensiones, mejoras generales y crónica). Todo es original de Tellura. Las referencias **[D#]** corresponden a decisiones ya cerradas en `docs/DECISIONES.md`. La crónica ampliada (prehistoria, historia de Runa y futuros condicionados) está en `docs/CRONICA.md`; las misiones, en `docs/MISIONES-Y-OBJETIVOS.md`; la auditoría documental, en `docs/REVISION.md`.
 
 ## 1. La verdad de fondo (solo para quien diseña)
 
 Tellura es un **cuerpo vivo y dormido**. Su pulso, el **Latido**, es el esfuerzo de los **Antiguos Prospectors** —dormidos dentro de las vetas— por seguir latiendo. Los Antiguos aprendieron a escuchar ese ritmo y levantaron **Faros** para oírlo. Uno de ellos halló el **Corazón**, otro aprendió a escucharlo dormir y un tercero quiso forzarlo: el ritmo se partió en **tres Semillas de Vena**. Los tres, hechos guardianes geológicos, las custodian para que el Corazón no se consuma.
 
-El jugador es un prospector que hereda la **brújula de veta** de otro anterior. Al reunir las Semillas en el **Altar del Latido**, el Corazón no despierta: **recuerda cómo latir**.
+El jugador es **Runa**, una prospectora que hereda la **brújula de veta** de otro anterior (el de la última lámpara). Su nombre no revela su origen: es el nombre que le da el oficio al leer las marcas que las vetas dejan en la piedra. Al reunir las Semillas en el **Altar del Latido**, el Corazón no despierta: **recuerda cómo latir**. La crónica completa de Runa está en `docs/CRONICA.md`.
 
 _Solo para la expansión (post-1.0):_ los Antiguos eran una diáspora venida de otro cuerpo apagado, Tellus Primigenia (ver `docs/EXPANSION.md`). **El juego base no dice nada de esto.**
 
@@ -25,7 +25,7 @@ Qué sabe el jugador, dónde y cómo lo descubre. La columna «Estado» evita qu
 | 7   | El Latido es el esfuerzo de los dormidos         | Línea final del Altar                 | Sugerida                                        |
 | 8   | La brújula perteneció a otro prospector          | Ruina 5                               | Explícita                                       |
 | 9   | De dónde vinieron los Antiguos                   | Nada                                  | Reservada para la expansión                     |
-| 10  | Quién eres tú                                    | Nada                                  | Deliberadamente abierta                         |
+| 10  | Quién eres tú                                    | Nada                                  | Deliberadamente abierta (el nombre **Runa** no revela su origen) |
 
 ## 3. Los tres actos y sus guardianes
 
@@ -90,7 +90,9 @@ Para que la expansión encaje sin reescribir nada:
 6. **El Diario sugiere, no manda.**
 7. **Soledad habitada:** no hay NPC con misiones; hablan los guardianes, acompañan los animales, duermen los Antiguos.
 
-## 8. Contradicciones entre tus documentos y cómo se resuelven
+## 8. Contradicciones detectadas entre documentos y cómo se resuelven
+
+> Todas las contradicciones de esta tabla quedaron **resueltas** en la revisión documental; la auditoría completa (incluidas discrepancias con el código) está en `docs/REVISION.md`.
 
 | Tema                    | Qué decían                                                                     | Resolución propuesta                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |

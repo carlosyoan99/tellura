@@ -1,8 +1,8 @@
 # TELLURA
 
-Juego voxel 3D de exploración y supervivencia para navegador. Desciende por un mundo vivo lleno de vetas de cristal, construye tu Faro y despierta el Corazón.
+Juego voxel 3D de exploración y supervivencia para navegador y escritorio. Desciende por un mundo vivo lleno de vetas de cristal, construye tu Faro y acompaña a **Runa** a descubrir que el Corazón no despierta: recuerda cómo latir.
 
-> Estado: **prototipo jugable 0.1**. Mundo infinito por semilla, biomas, luz, física y construcción. Inventario, fabricación, supervivencia, criaturas y guardado de mundos ya funcionan; el sonido está en la hoja de ruta.
+> Estado: **base jugable** (fases 1–8 y 11 implementadas). Las versiones 0.2 «El Faro» y 0.3 «Los que laten» están en cierre según `docs/HOJA-DE-RUTA.md`. Mundo infinito por semilla, biomas, luz, física, construcción, inventario, fabricación, supervivencia, criaturas, guardado y contenedor de escritorio ya funcionan; el sonido y el contenido narrativo (ruinas, guardianes, Altar) están en la hoja de ruta.
 
 ## Ejecutar
 
@@ -23,6 +23,18 @@ npm run tauri:build    # instalador
 ```
 
 Necesita Rust 1.92+ y las librerías del sistema que indica [`docs/ESCRITORIO-TAURI.md`](docs/ESCRITORIO-TAURI.md). Los mundos se guardan como archivos en disco.
+
+Si el CLI falla con `Cannot find native binding` / `@tauri-apps/cli-linux-x64-gnu`, reinstala las dependencias con:
+
+```bash
+rm -rf node_modules package-lock.json && npm install
+```
+
+En Arch Linux, además, instala las librerías de WebKitGTK:
+
+```bash
+sudo pacman -S --needed webkit2gtk-4.1 base-devel curl wget file openssl appmenu-gtk-module libappindicator-gtk3 librsvg
+```
 
 Al iniciar se abre la pantalla de **mundos**: la lista de partidas guardadas (se guardan solas en el navegador) y el formulario de **nuevo mundo**, con nombre, semilla (vacía = aleatoria), **altura** (128, **192** por defecto o 256) y modo del **Latido** (Explorador o Prospector). La URL admite `?seed=` y `?height=` para precargar el formulario. Desde la pausa puedes crear otro mundo.
 
@@ -51,7 +63,11 @@ Al iniciar se abre la pantalla de **mundos**: la lista de partidas guardadas (se
 
 - [`docs/DISENO.md`](docs/DISENO.md): identidad, mundo, mecánicas, criaturas, objetivos del jugador y alcance por versión.
 - [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): módulos, flujo de chunks, decisiones técnicas y cómo añadir bloques.
-- [`docs/HISTORIA.md`](docs/HISTORIA.md), [`docs/EVENTOS.md`](docs/EVENTOS.md), [`docs/CARACTERISTICAS.md`](docs/CARACTERISTICAS.md), [`docs/DECISIONES.md`](docs/DECISIONES.md) y [`docs/EXPANSION.md`](docs/EXPANSION.md): historia, eventos, características, decisiones pendientes y expansión.
+- [`docs/HISTORIA.md`](docs/HISTORIA.md): canon narrativo, libro de revelaciones, guardianes y ruinas.
+- [`docs/CRONICA.md`](docs/CRONICA.md): Runa, prehistoria, historia y futuros condicionados por las decisiones del viaje.
+- [`docs/MISIONES-Y-OBJETIVOS.md`](docs/MISIONES-Y-OBJETIVOS.md): campaña, encuentros opcionales, Diario, hitos y su persistencia.
+- [`docs/EVENTOS.md`](docs/EVENTOS.md), [`docs/CARACTERISTICAS.md`](docs/CARACTERISTICAS.md), [`docs/DECISIONES.md`](docs/DECISIONES.md) y [`docs/EXPANSION.md`](docs/EXPANSION.md): eventos, características, decisiones cerradas y expansión.
+- [`docs/REVISION.md`](docs/REVISION.md): auditoría de discrepancias documentales y cómo se resolvieron.
 - [`docs/ESCRITORIO-TAURI.md`](docs/ESCRITORIO-TAURI.md): versión de escritorio, guardado en archivos, integridad y qué falta por probar.
 - [`docs/CRIATURAS.md`](docs/CRIATURAS.md): criaturas, combate, objetos sueltos y mochila al morir.
 - [`docs/SUPERVIVENCIA-Y-GUARDADO.md`](docs/SUPERVIVENCIA-Y-GUARDADO.md): vida, hambre, horno, cofre y guardado de mundos.

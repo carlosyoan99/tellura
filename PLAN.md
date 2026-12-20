@@ -5,6 +5,8 @@ Juego voxel 3D de exploración y supervivencia en el navegador, con identidad pr
 todas las texturas, iconos y sonidos se generan por código.
 
 > Documentación vigente: `README.md` y `docs/` (diseño, arquitectura y hoja de ruta).
+> Este archivo es el **plan técnico original**; se conserva como referencia histórica.
+> Para el estado actual y el alcance por versión: `docs/HOJA-DE-RUTA.md` y `docs/REVISION.md`.
 
 ## Arquitectura de módulos
 
@@ -29,7 +31,7 @@ src/
   persistence/         IndexedDB (mundos + chunks modificados), localStorage
   workers/             worker de generación + meshing
   engine/              Game, Loop, estados
-scripts/tests.mjs      pruebas de lógica pura con node:test
+scripts/*.test.mjs     pruebas de lógica pura con node:test
 ```
 
 ## Decisiones clave
@@ -72,10 +74,10 @@ Cada fase termina con `npm run build` y pruebas de lógica con `npm test`.
 ## Identidad de Tellura
 
 - Premisa: el mundo es un organismo antiguo; bajo tierra crecen vetas de energía cristalina.
-  Eres un prospector que las explora.
+  Eres un prospector que las explora. La protagonista canónica es **Runa** (`docs/CRONICA.md`).
 - Tono: aventura y exploración subterránea (cuevas profundas, lagos subterráneos, cavernas luminosas).
 - Progresión por capas: superficie, cuevas, profundidades, núcleo cristalino; cada capa con su mineral y un guardián.
 - Fauna propia: Lanudo, Trufero, Pico, Zorro de cuarzo.
-- Enemigos propios: Espora, Tejedor, Espectro de raíz, Gólem de musgo (jefe de superficie).
+- Enemigos propios: Espora, Tejedor, Espectro de raíz. Guardián de Raíces: Gólem de musgo (no es un jefe de superficie; ver `docs/HISTORIA.md`).
 - Arte: texturas 16x16 de paleta limitada, minerales que brillan, luz cálida de día y sombras violetas de noche.
 - UI: paneles de madera y metal oxidado con fuente pixel propia.

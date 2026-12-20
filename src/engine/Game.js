@@ -32,6 +32,7 @@ import { setIconAtlas } from "../items/ItemIcons.js";
 import { getBlock, isSolid } from "../blocks/BlockRegistry.js";
 import {
   DAY_LENGTH,
+  AUTOSAVE_SECONDS,
   MAX_RENDER_DISTANCE,
   SEA_LEVEL,
   WORLD_HEIGHT,
@@ -47,7 +48,6 @@ const TIME_PRESETS = [
   ["Atardecer", 0.46],
   ["Medianoche", 0.75],
 ];
-const AUTOSAVE_SECONDS = 30;
 
 export class Game {
   constructor() {

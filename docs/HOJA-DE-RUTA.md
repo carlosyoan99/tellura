@@ -35,6 +35,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - Fase 8: criaturas, combate, objetos sueltos y mochila al morir.
 - Envoltorio de escritorio con Tauri v2 y guardado de mundos en archivos con escritura atómica.
 - Limpieza de nombres de bloques propios (`veta_lumita`, `farol_de_cristal`, `banco_de_trabajo`...).
+- Revisión documental completa (ver `docs/REVISION.md`): nombre de **Runa**, prehistoria/historia/futuros (`docs/CRONICA.md`), misiones y objetivos (`docs/MISIONES-Y-OBJETIVOS.md`), contrato de características y decisiones D1–D12 cerradas.
 
 ## Siguiente bloque de trabajo
 
