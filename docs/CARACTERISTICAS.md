@@ -45,12 +45,12 @@ de `docs/CRONICA.md`.
 
 ## 1. Los siete pilares de identidad
 
-### P1 · Escuchar (tecla Q) — versión 0.2/0.3 **[D5]**
+### P1 · Escuchar (tecla Q) — versión 0.2/0.3 **[D5]** _(implementado: `src/gameplay/Listen.js`, `ListenRenderer.js`)_
 
 |                    |                                                                                                                                                                                                                        |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Qué es**         | Estado temporal de percepción: se sacrifica la acción por información                                                                                                                                                  |
-| **Reglas**         | Máximo 15 s seguidos y 5 s de reutilización. Velocidad ×0,5. El hambre baja ×2. No se puede picar ni atacar. Mantener o alternar (opción de accesibilidad)                                                             |
+| **Reglas**         | Máximo 15 s seguidos y 5 s de reutilización. Velocidad ×0,5. El hambre baja ×2. No se puede picar ni atacar. Mantener o alternar (opción de accesibilidad en la pausa/menú)                                            |
 | **Qué se percibe** | Vetas a ≤ 24 bloques como pulsos tenues (más brillo cuanto más cerca); vibraciones direccionales de criaturas a ≤ 24; ecos translúcidos en ruinas y cámaras; el Latido se vuelve el sonido más fuerte                  |
 | **Cómo se hace**   | El worker devuelve, junto al mallado, la lista de posiciones de veta de cada chunk. Se dibujan como puntos aditivos sin prueba de profundidad (tope 200). La viñeta es CSS. El coste pasa por `Survival.addExhaustion` |
 | **Aceptación**     | Pruebas de la máquina de estados y del coste; el tope de puntos se respeta; una veta a 20 bloques tras roca se ve y a 30 no                                                                                            |

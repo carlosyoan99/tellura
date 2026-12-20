@@ -79,6 +79,21 @@ export class Hud {
     this.air = $("air");
     this.compass = $("compass");
     this._compassText = "";
+    this.listenEl = $("listen");
+    this.listenVignette = $("listen-vignette");
+    this.optListenToggle = $("opt-listen-toggle");
+    this._listenKey = "";
+    if (this.optListenToggle) {
+      this.optListenToggle.checked = !!this.game.settings.get("listenToggle");
+      this.optListenToggle.addEventListener("change", () => {
+        this.game.settings.set("listenToggle", this.optListenToggle.checked);
+        this.game.hud.toast(
+          this.optListenToggle.checked
+            ? "Escuchar: pulsar Q para alternar"
+            : "Escuchar: mantener Q",
+        );
+      });
+    }
     this.hurtEl = $("hurt");
     this.deathMsg = "";
     this._toastTimer = 0;
@@ -273,6 +288,25 @@ export class Hud {
     const s = inv.slots[it.slot];
     if (showToast && s && this.game.state === "playing")
       this.toast(getItem(s.id)?.name ?? s.id);
+  }
+
+  /** Estado de Escuchar (Q): viñeta, etiqueta y cuenta atrás de reposo. */
+  setListen(m) {
+    const active = !!m?.active;
+    const cd = !active ? Math.ceil(m?.cooldown ?? 0) : 0;
+    const rem = active ? Math.ceil(m?.remaining ?? 0) : 0;
+    const key = active ? `a${rem}` : cd > 0 ? `c${cd}` : "";
+    if (key === this._listenKey) return;
+    this._listenKey = key;
+    this.listenVignette?.classList.toggle("on", active);
+    if (!this.listenEl) return;
+    if (active) {
+      this.listenEl.hidden = false;
+      this.listenEl.textContent = `Escuchando · ${rem} s`;
+    } else if (cd > 0) {
+      this.listenEl.hidden = false;
+      this.listenEl.textContent = `Eco en reposo · ${cd} s`;
+    } else this.listenEl.hidden = true;
   }
 
   /** Línea de la brújula de veta (null la oculta). */

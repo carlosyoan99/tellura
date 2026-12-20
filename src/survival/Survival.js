@@ -85,13 +85,18 @@ export class Survival {
     this.invuln = Math.max(0, this.invuln - dt);
 
     // Cansancio por desplazamiento (ignora teletransportes)
+    const mul = Math.max(1, c.exhaustionMul ?? 1);
     if (this._lastX !== undefined) {
       const d = Math.hypot(c.x - this._lastX, c.z - this._lastZ);
       if (d < 5)
-        this.addExhaustion(d * (c.sprinting ? 0.1 : c.inWater ? 0.015 : 0));
+        this.addExhaustion(
+          d * (c.sprinting ? 0.1 : c.inWater ? 0.015 : 0) * mul,
+        );
     }
     this._lastX = c.x;
     this._lastZ = c.z;
+    // Escuchar (Q) multiplica el coste del hambre, incluso de pie
+    if (mul > 1) this.addExhaustion(dt * 0.02 * (mul - 1));
 
     // Aire
     if (c.submerged) {

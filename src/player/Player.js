@@ -102,7 +102,7 @@ export class Player {
       wz /= wlen;
     }
 
-    const speed = this.inWater
+    const baseSpeed = this.inWater
       ? input.down("ControlLeft")
         ? SWIM_SPEED * 0.7
         : SWIM_SPEED
@@ -111,6 +111,7 @@ export class Player {
         : this.sprinting
           ? SPRINT_SPEED
           : WALK_SPEED;
+    const speed = baseSpeed * (this.game.listen?.speedMultiplier ?? 1);
 
     if (this.inWater) {
       const accel = Math.min(1, dt * 8);
@@ -129,7 +130,10 @@ export class Player {
         this.onGround = false;
         this.fallPeak = this.pos.y;
         this.game.audio?.play("jump");
-        this.game.survival?.addExhaustion(this.sprinting ? 0.2 : 0.05);
+        this.game.survival?.addExhaustion(
+          (this.sprinting ? 0.2 : 0.05) *
+            (this.game.listen?.hungerMultiplier ?? 1),
+        );
       }
     }
 

@@ -50,6 +50,14 @@ export class Interaction {
       p = g.player,
       inp = g.input,
       r = g.renderer;
+    // Escuchar (Q): se sacrifica la acción por información
+    if (g.listen?.active) {
+      this.target = null;
+      this.attackCd = Math.max(0, this.attackCd - dt);
+      r.highlight.visible = false;
+      this._stopBreaking();
+      return;
+    }
     this._tryEat(dt);
     this.attackCd = Math.max(0, this.attackCd - dt);
     const origin = p.eyePos(),

@@ -18,6 +18,8 @@
       </div>
       <div id="air"></div>
       <div id="compass" hidden></div>
+      <div id="listen" hidden></div>
+      <div id="listen-vignette"></div>
       <div id="hotbar"></div>
       <div id="hurt"></div>
     </div>
@@ -88,6 +90,10 @@
         <button id="ov-btn" hidden>Jugar</button>
         <button id="ov-save" class="ghost" hidden>Guardar</button>
         <button id="ov-new" class="ghost" hidden>Salir al menú</button>
+        <label class="check"
+          ><input type="checkbox" id="opt-listen-toggle" /> Escuchar (Q):
+          mantener pulsado / alternar</label
+        >
         <ul class="keys">
           <li>
             <b>WASD</b> mover · <b>Espacio</b> saltar · <b>Shift</b> correr ·
@@ -98,8 +104,12 @@
             <b>Rueda / 1-9</b> casilla
           </li>
           <li>
-            <b>E</b> inventario · <b>Clic der.</b> en banco, horno o cofre ·
-            <b>Clic der.</b> con comida: comer
+            <b>Q</b> escuchar (mantener o alternar) · <b>E</b> inventario ·
+            <b>Clic der.</b> en banco, horno, cofre, cama o Faro
+          </li>
+          <li>
+            <b>Clic der.</b> con comida: comer · <b>Clic der.</b> con cuerda:
+            anclaje · <b>Espacio + Mayús</b>: soltarse de la cuerda
           </li>
           <li>
             <b>G</b> modo creativo (pruebas) · El mundo se guarda solo cada 30 s

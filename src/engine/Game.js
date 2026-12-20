@@ -46,6 +46,12 @@ import {
   ROPE_SAFE_FALL_SPEED,
 } from "../gameplay/ropes.js";
 import { nearVeins } from "../gameplay/veins.js";
+import {
+  ListenMachine,
+  collectListenPoints,
+  LISTEN_MAX_SECONDS,
+} from "../gameplay/Listen.js";
+import { ListenRenderer } from "../rendering/ListenRenderer.js";
 import { EventBus } from "../story/EventBus.js";
 import {
   DaysClock,
@@ -95,6 +101,9 @@ export class Game {
     this.chunks = new ChunkManager(this.world, this.renderer, this.pool);
     this.entities = new EntityManager(this.world);
     this.entityRenderer = new EntityRenderer(this.renderer.scene);
+    this.listenRenderer = new ListenRenderer(this.renderer.scene);
+    this.listen = new ListenMachine();
+    this._listenPressed = false;
     this._entCtx = null;
     this.input = new Input(this.canvas);
     this.player = new Player(this);
@@ -295,7 +304,11 @@ export class Game {
     this._ropeRef = null;
     this._ropeDetached = false;
     this._ropeRelease = 0;
+    this.listen.reset();
+    this._listenPressed = false;
+    this.listenRenderer.hide();
     this.hud.setCompass?.(null);
+    this.hud.setListen?.(this.listen);
     this.director.setSeed(seed);
     this.director.reset();
     this.events.clear();
@@ -458,6 +471,39 @@ export class Game {
     c.hostiles = this.settings.get("hostiles");
     c.latido = this.world.latido;
     this.entities.update(dt, c);
+  }
+
+  // ---------------------------------------------------------------- Escuchar
+
+  /** Avanza Escuchar (Q), su coste y la percepción de vetas/criaturas. */
+  _updateListen(dt, p) {
+    const toggle = !!this.settings.get("listenToggle");
+    const evt = this.listen.update(dt, {
+      held: this.input.down("KeyQ"),
+      pressed: this._listenPressed,
+      toggle,
+    });
+    this._listenPressed = false;
+    const layer = layerAt(Math.floor(p.pos.y)).id;
+    if (evt.started) this.events.emit("escuchar_inicio", { layer });
+    if (evt.stopped) {
+      this.events.emit("escuchar", {
+        layer,
+        seconds: evt.seconds,
+        expired: evt.expired,
+      });
+      if (evt.expired)
+        this.hud.toast("El eco se apaga: deja descansar la escucha");
+    }
+    if (this.listen.active) {
+      const points = collectListenPoints(this.world, p.pos, {
+        mobs: this.entities.mobs,
+      });
+      this.listenRenderer.update(points, this.time);
+    } else {
+      this.listenRenderer.hide();
+    }
+    this.hud.setListen?.(this.listen);
   }
 
   // ---------------------------------------------------------------- Faro, cama y cuerda
@@ -684,6 +730,9 @@ export class Game {
       msg += ` Tu mochila quedó en ${Math.floor(p.pos.x)}, ${Math.floor(y)}, ${Math.floor(p.pos.z)}.`;
     }
     this.player.dead = true;
+    this.listen.cancel();
+    this.listenRenderer.hide();
+    this.hud.setListen?.(this.listen);
     this.state = "dead";
     this.input.exitLock();
     this.hud.showDeath(msg);
@@ -736,7 +785,12 @@ export class Game {
       this.story.flags.veta_vista = true;
     });
     this.events.on("escuchar_inicio", () => {
-      this.story.flags.escuchado = true;
+      // El hito se marca con una escucha efectiva de al menos 1 s (ver M0.2)
+    });
+    this.events.on("escuchar", (evt) => {
+      if (evt.seconds >= 1 && !this.story.flags.escuchado) {
+        this.story.flags.escuchado = true;
+      }
     });
     this.events.on("amanecer", (evt) => {
       this.hud.toast(`Amanece · Día ${evt.day}`);
@@ -829,6 +883,8 @@ export class Game {
         this.state = "playing";
       else if (!locked && this.state === "playing") {
         this.state = "paused";
+        this.listen.cancel();
+        this.hud.setListen(this.listen);
         this.saveWorld();
       }
       this.hud.sync();
@@ -866,6 +922,8 @@ export class Game {
         if (n >= 1 && n <= 9) it.select(n - 1);
       } else if (code === "KeyE") {
         this.openInventory(2);
+      } else if (code === "KeyQ") {
+        this._listenPressed = true;
       } else if (code === "KeyG") {
         this.setCreative(!it.creative);
       } else if (code === "KeyF") {
@@ -902,6 +960,9 @@ export class Game {
   /** kind: 2 (inventario con fabricación 2×2) o 3 (banco de trabajo). */
   openInventory(kind = 2) {
     if (this.state !== "playing") return;
+    this.listen.cancel();
+    this.listenRenderer.hide();
+    this.hud.setListen?.(this.listen);
     this.state = "inventory";
     this.input.exitLock();
     this.invUI.open(kind);
@@ -910,6 +971,9 @@ export class Game {
 
   openContainer(entity) {
     if (this.state !== "playing") return;
+    this.listen.cancel();
+    this.listenRenderer.hide();
+    this.hud.setListen?.(this.listen);
     this.state = "inventory";
     this.input.exitLock();
     this.invUI.openContainer(entity);
@@ -1048,6 +1112,7 @@ export class Game {
         }
       }
       if (this.state === "playing") {
+        this._updateListen(dt, p);
         if (this.world.isLoadedAt(Math.floor(p.pos.x), Math.floor(p.pos.z))) {
           if (this._needSurfaceCheck) {
             this._needSurfaceCheck = false;
@@ -1062,6 +1127,7 @@ export class Game {
             sprinting: p.sprinting,
             submerged: p.submerged,
             inWater: p.inWater,
+            exhaustionMul: this.listen.hungerMultiplier,
           });
         } else {
           this.input.consumeMouse(); // suelo aún sin cargar: no caer

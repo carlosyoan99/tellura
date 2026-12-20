@@ -11,6 +11,7 @@ const DEFAULTS = {
   shadows: true,
   smoothLighting: true,
   showFps: false,
+  listenToggle: false,
   worldHeight: 192,
   latido: "explorador",
   hostiles: true,

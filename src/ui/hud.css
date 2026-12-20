@@ -543,3 +543,65 @@ button.ghost:hover {
 #compass[hidden] {
   display: none;
 }
+
+/* Escuchar (Q) */
+#listen-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 36%,
+    rgba(72, 38, 128, 0.22) 66%,
+    rgba(16, 10, 36, 0.78) 100%
+  );
+}
+#listen-vignette.on {
+  opacity: 1;
+  animation: listen-breathe 1.9s ease-in-out infinite;
+}
+#listen {
+  position: absolute;
+  left: 50%;
+  bottom: 118px;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: #d5c6ff;
+  background: rgba(20, 14, 38, 0.72);
+  border: 2px solid rgba(122, 92, 192, 0.7);
+  padding: 4px 10px;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #000;
+}
+#listen[hidden] {
+  display: none;
+}
+@keyframes listen-breathe {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+label.check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 9px;
+  color: #cdbd9a;
+  margin: 4px 0 8px;
+  cursor: pointer;
+}
+label.check input {
+  accent-color: var(--violet);
+}
+@media (prefers-reduced-motion: reduce) {
+  #listen-vignette.on {
+    animation: none;
+  }
+}
