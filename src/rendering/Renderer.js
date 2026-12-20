@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { Sky } from "./Sky.js";
 import { createAtlasTexture, createChunkMaterials } from "./materials.js";
 import { TEXTURE_COUNT } from "../textures/TextureList.js";
+import { Particles } from "./Particles.js";
 
 export class Renderer {
   constructor(canvas, atlasCanvas, settings) {
@@ -31,6 +32,7 @@ export class Renderer {
     this.atlasTexture = createAtlasTexture(atlasCanvas);
     this.materials = createChunkMaterials(this.atlasTexture);
     this.sky = new Sky(this.scene);
+    this.particles = new Particles(this.scene);
 
     // Resaltado del bloque apuntado
     const box = new THREE.BoxGeometry(1.002, 1.002, 1.002);
@@ -160,6 +162,7 @@ export class Renderer {
     const cam = this.camera;
     const sky = this.sky;
     const u = this.materials.solid.uniforms;
+    this.particles?.update(dt);
 
     if (opts.underwater) {
       sky.setUnderwaterColor(this._waterFog);

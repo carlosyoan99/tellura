@@ -347,6 +347,7 @@ export class Game {
     this.timePreset = 1;
     this.journalUI.close();
     this._pendingJournal = syncJournal(this.story, seed);
+    this.renderer.particles?.clear();
     this.hud.updateHotbar(false);
     this._autoAcc = 0;
     this._loadStart = performance.now();

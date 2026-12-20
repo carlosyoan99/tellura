@@ -131,6 +131,7 @@ export class Interaction {
     const lightHere = g.world.getLight(hit.x, hit.y, hit.z);
     g.chunks.applyBlockChange(hit.x, hit.y, hit.z, 0);
     g.onBlockBroken(hit, def);
+    g.renderer.particles?.blockBurst(hit, def, "break");
     g.events.emit("bloque_roto", {
       name: def.name,
       sound: def.sound ?? "stone",
@@ -188,6 +189,7 @@ export class Interaction {
     this.attackCd = 0.45;
     const died = g.entities.damageMob(mob, tool?.damage ?? 1, p.pos, 6.5);
     g.audio?.playMob(mob.typeId, died ? "die" : "hurt", mob.pos);
+    g.renderer.particles?.hitBurst(mob.pos, died ? 0xb86a58 : 0xe2d5c0);
     if (died) {
       g.events.emit("criatura_muerta", { mob: mob.typeId });
       if (mob.fertilized)
@@ -266,6 +268,7 @@ export class Interaction {
     }
     if (!g.chunks.applyBlockChange(x, y, z, item.block)) return false;
     g.onBlockPlaced(x, y, z, def);
+    g.renderer.particles?.blockBurst({ x, y, z }, def, "place");
     g.events.emit("bloque_colocado", {
       name: def.name,
       sound: def.sound ?? "stone",
