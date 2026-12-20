@@ -1,0 +1,30 @@
+{
+  "name": "tellura",
+  "version": "1.0.0",
+  "description": "Tellura: juego voxel 3D de exploración y supervivencia en el navegador (Three.js + Vite)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "node --test scripts/*.test.mjs",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "fixtures": "node scripts/make-fixture.mjs"
+  },
+  "keywords": [
+    "voxel",
+    "tellura",
+    "threejs",
+    "webgl"
+  ],
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@tauri-apps/cli-linux-x64-gnu": "^2.13.1",
+    "vite": "^8.4.4"
+  }
+}

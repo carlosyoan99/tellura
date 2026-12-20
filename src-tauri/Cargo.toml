@@ -1,0 +1,25 @@
+[package]
+name = "tellura"
+version = "0.1.0"
+description = "Tellura: juego voxel de exploración y supervivencia"
+edition = "2021"
+rust-version = "1.92"
+publish = false
+
+[lib]
+name = "tellura_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

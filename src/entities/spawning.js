@@ -1,0 +1,115 @@
+// Reglas de aparición de criaturas. Funciones puras: reciben el mundo y un generador aleatorio.
+import { MOB_TYPES, PASSIVE_IDS, HOSTILE_IDS } from "./EntityTypes.js";
+import { layerAt } from "../config.js";
+import { getBlock } from "../blocks/BlockRegistry.js";
+
+const GROUND_OK = new Set(["grass_block", "snow_block"]);
+
+const isSolid = (w, x, y, z) => {
+  const id = w.getBlock(x, y, z);
+  return id !== 0 && getBlock(id).collision;
+};
+const isAir = (w, x, y, z) => w.getBlock(x, y, z) === 0;
+
+/** Luz efectiva (0-15): la luz del cielo se atenúa de noche; la de bloque no. */
+export function effectiveLight(world, x, y, z, daylight) {
+  const p = world.getLight(x, y, z);
+  return Math.max(p & 15, Math.round((p >> 4) * daylight));
+}
+
+export function pickWeighted(items, weightOf, rng) {
+  let total = 0;
+  for (const it of items) total += weightOf(it);
+  if (total <= 0) return null;
+  let r = rng() * total;
+  for (const it of items) {
+    r -= weightOf(it);
+    if (r <= 0) return it;
+  }
+  return items[items.length - 1];
+}
+
+function ring(px, pz, rng, minR, maxR) {
+  const a = rng() * Math.PI * 2,
+    d = minR + rng() * (maxR - minR);
+  return {
+    x: Math.floor(px + Math.cos(a) * d),
+    z: Math.floor(pz + Math.sin(a) * d),
+  };
+}
+
+/** Pacífica: sobre hierba o nieve, a la luz y según el bioma. Devuelve { typeId, x, y, z } o null. */
+export function findPassiveSpawn(world, px, pz, rng, daylight = 1) {
+  const { x, z } = ring(px, pz, rng, 16, 42);
+  if (!world.isLoadedAt(x, z)) return null;
+  const top = world.topSolid(x, z);
+  if (top < 1 || !GROUND_OK.has(getBlock(world.getBlock(x, top, z)).name))
+    return null;
+  if (!isAir(world, x, top + 1, z) || !isAir(world, x, top + 2, z)) return null;
+  if (effectiveLight(world, x, top + 1, z, daylight) < 9) return null;
+  const biome = world.getBiome(x, z);
+  const typeId = pickWeighted(
+    PASSIVE_IDS,
+    (id) => MOB_TYPES[id].weights[biome] ?? 0,
+    rng,
+  );
+  if (!typeId) return null;
+  return { typeId, x: x + 0.5, y: top + 1, z: z + 0.5 };
+}
+
+/**
+ * Hostil: en cuevas oscuras según la capa, o en superficie de noche (solo espora).
+ * Nunca a menos de `minDist` del jugador. Devuelve { typeId, x, y, z } o null.
+ */
+export function findHostileSpawn(
+  world,
+  player,
+  rng,
+  daylight = 1,
+  minDist = 16,
+) {
+  const { x, z } = ring(player.x, player.z, rng, minDist, 40);
+  if (!world.isLoadedAt(x, z)) return null;
+  const top = world.topSolid(x, z);
+  if (top < 4) return null;
+
+  let y;
+  if (rng() < 0.7) {
+    // Subterráneo: cualquier altura bajo la superficie, con espacio libre y suelo firme
+    const hi = Math.max(2, top - 5);
+    const y0 = 2 + Math.floor(rng() * (hi - 1));
+    for (let k = 0; k < 10 && y === undefined; k++) {
+      const yy = y0 + k;
+      if (yy >= top - 3) break;
+      if (
+        isAir(world, x, yy, z) &&
+        isAir(world, x, yy + 1, z) &&
+        isSolid(world, x, yy - 1, z) &&
+        !getBlock(world.getBlock(x, yy - 1, z)).liquid
+      )
+        y = yy;
+    }
+  } else if (
+    top > 0 &&
+    isAir(world, x, top + 1, z) &&
+    isSolid(world, x, top, z)
+  ) {
+    y = top + 1; // superficie
+  }
+  if (y === undefined) return null;
+  if (
+    Math.hypot(x + 0.5 - player.x, (y - player.y) * 1.5, z + 0.5 - player.z) <
+    minDist
+  )
+    return null;
+
+  const layer = layerAt(y).id;
+  const light = effectiveLight(world, x, y, z, daylight);
+  const fits = HOSTILE_IDS.filter((id) => {
+    const s = MOB_TYPES[id].spawn;
+    if (layer === "altos") return s.surfaceNight && light <= s.nightLight;
+    return s.layers.includes(layer) && light <= s.maxLight;
+  });
+  const typeId = pickWeighted(fits, (id) => MOB_TYPES[id].spawn.weight, rng);
+  return typeId ? { typeId, x: x + 0.5, y, z: z + 0.5 } : null;
+}

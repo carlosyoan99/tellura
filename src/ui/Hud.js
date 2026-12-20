@@ -1,0 +1,346 @@
+// HUD y pantallas (mundos, carga, menú, pausa, muerte), todo en DOM.
+import { getItem } from "../items/ItemRegistry.js";
+import { slotEl } from "./slotView.js";
+import { biomes } from "../world/biomes.js";
+import { layerAt, LATIDO_MODES } from "../config.js";
+import { MAX_AIR } from "../survival/Survival.js";
+
+const $ = (id) => document.getElementById(id);
+
+// Iconos de 9×9 dibujados por código (sin archivos externos).
+const HEART = [
+  ".XXX.XXX.",
+  "XHRRXRRRX",
+  "XRRRRRRRX",
+  "XRRRRRRRX",
+  ".XRRRRRX.",
+  "..XRRRX..",
+  "...XRX...",
+  "....X....",
+];
+const MEAT = [
+  ".....XXX.",
+  "....XHBBX",
+  "...XBBBBX",
+  "..XBBBBX.",
+  ".XBBBBX..",
+  "XBBBBX...",
+  "XWBBX....",
+  ".XWX.....",
+];
+const BUBBLE = [
+  "..XXXX...",
+  ".XHHBBX..",
+  "XHBBBBBX.",
+  "XHBBBBBX.",
+  "XBBBBBBX.",
+  "XBBBBBBX.",
+  ".XBBBBX..",
+  "..XXXX...",
+];
+
+function iconURL(rows, colors) {
+  const c = document.createElement("canvas");
+  c.width = 9;
+  c.height = rows.length;
+  const ctx = c.getContext("2d");
+  rows.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (colors[ch]) {
+        ctx.fillStyle = colors[ch];
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }),
+  );
+  return `url(${c.toDataURL()})`;
+}
+
+export class Hud {
+  constructor(game) {
+    this.game = game;
+    this.overlay = $("overlay");
+    this.sub = $("ov-sub");
+    this.bar = $("ov-bar");
+    this.btn = $("ov-btn");
+    this.btnSave = $("ov-save");
+    this.btnNew = $("ov-new");
+    this.debug = $("debug");
+    this.toastEl = $("toast");
+    this.hotbar = $("hotbar");
+    this.form = $("create");
+    this.worlds = $("worlds");
+    this.optName = $("opt-name");
+    this.optSeed = $("opt-seed");
+    this.optHeight = $("opt-height");
+    this.optLatido = $("opt-latido");
+    this.stats = $("stats");
+    this.hearts = $("hearts");
+    this.hunger = $("hunger");
+    this.air = $("air");
+    this.hurtEl = $("hurt");
+    this.deathMsg = "";
+    this._toastTimer = 0;
+    this._debugTimer = 0;
+    this._statsKey = "";
+
+    const root = $("hud").style;
+    root.setProperty(
+      "--heart",
+      iconURL(HEART, { X: "#3a0d0d", R: "#d83a3a", H: "#ff9a9a" }),
+    );
+    root.setProperty(
+      "--heart-empty",
+      iconURL(HEART, { X: "#3a0d0d", R: "#2a1414", H: "#2a1414" }),
+    );
+    root.setProperty(
+      "--meat",
+      iconURL(MEAT, { X: "#3b2410", B: "#c9803a", H: "#e8b06a", W: "#efe6d0" }),
+    );
+    root.setProperty(
+      "--meat-empty",
+      iconURL(MEAT, { X: "#3b2410", B: "#2a2118", H: "#2a2118", W: "#4a4438" }),
+    );
+    root.setProperty(
+      "--bubble",
+      iconURL(BUBBLE, { X: "#1c3a5c", B: "#4aa8e8", H: "#bfe6ff" }),
+    );
+
+    this.form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      game.createWorld({
+        name: this.optName.value,
+        seed: this.optSeed.value.trim(),
+        height: Number(this.optHeight.value),
+        latido: this.optLatido.value,
+      });
+    });
+    this.btn.addEventListener("click", () => game.primaryAction());
+    this.btnSave.addEventListener("click", () => game.saveWorld(true));
+    this.btnNew.addEventListener("click", () => game.exitToMenu());
+    this.overlay.addEventListener("click", (e) => {
+      if (
+        !this.btn.hidden &&
+        e.target === this.overlay &&
+        game.state !== "dead"
+      )
+        game.primaryAction();
+    });
+    this.updateHotbar(false);
+  }
+
+  setLoading(text, fraction = null) {
+    this.sub.textContent = text;
+    this.bar.style.display = fraction === null ? "none" : "";
+    if (fraction !== null)
+      this.bar.firstElementChild.style.width = `${Math.round(fraction * 100)}%`;
+    for (const el of [
+      this.btn,
+      this.btnSave,
+      this.btnNew,
+      this.form,
+      this.worlds,
+    ])
+      el.hidden = true;
+    this.overlay.classList.remove("hide");
+  }
+
+  /** Rellena el formulario de nuevo mundo con las últimas elecciones. */
+  showCreate(prefill = {}) {
+    const s = this.game.settings;
+    this.optName.value = "";
+    this.optSeed.value = prefill.seed ?? "";
+    this.optHeight.value = String(prefill.height ?? s.get("worldHeight"));
+    this.optLatido.value = prefill.latido ?? s.get("latido");
+  }
+
+  /** Lista de mundos guardados con Jugar y Borrar (con confirmación). */
+  showWorlds(list, canSave, where = null) {
+    this.worlds.replaceChildren();
+    if (!canSave) {
+      const n = document.createElement("p");
+      n.className = "note";
+      n.textContent =
+        "Este navegador no permite guardar mundos: la partida se perderá al cerrar.";
+      this.worlds.append(n);
+    }
+    for (const w of list) {
+      const row = document.createElement("div");
+      row.className = "world";
+      const info = document.createElement("div");
+      info.className = "winfo";
+      const name = document.createElement("b");
+      name.textContent = w.name;
+      const meta = document.createElement("span");
+      const when = new Date(w.updatedAt).toLocaleString("es", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+      meta.textContent = `Altura ${w.height} · ${LATIDO_MODES[w.latido] ?? "Explorador"} · ${when}`;
+      info.append(name, meta);
+      const play = document.createElement("button");
+      play.textContent = "Jugar";
+      play.addEventListener("click", () => this.game.loadWorld(w.id));
+      const del = document.createElement("button");
+      del.className = "ghost";
+      del.textContent = "Borrar";
+      let armed = 0;
+      del.addEventListener("click", () => {
+        if (armed) {
+          clearTimeout(armed);
+          this.game.deleteWorld(w.id);
+          return;
+        }
+        del.textContent = "¿Seguro?";
+        armed = setTimeout(() => {
+          armed = 0;
+          del.textContent = "Borrar";
+        }, 3000);
+      });
+      row.append(info, play, del);
+      this.worlds.append(row);
+    }
+    if (where) {
+      const n = document.createElement("p");
+      n.className = "note where";
+      n.textContent = `Mundos guardados en: ${where}`;
+      this.worlds.append(n);
+    }
+    this.worlds.hidden = this.worlds.childElementCount === 0;
+  }
+
+  showDeath(message) {
+    this.deathMsg = message;
+  }
+
+  /** Muestra u oculta el overlay según el estado del juego. */
+  sync() {
+    const s = this.game.state;
+    if (s === "playing" || s === "inventory") {
+      this.overlay.classList.add("hide");
+      return;
+    }
+    this.overlay.classList.remove("hide");
+    const canSave = !!this.game.storage;
+    this.form.hidden = s !== "create";
+    this.worlds.hidden = s !== "create" || this.worlds.childElementCount === 0;
+    if (s === "create") {
+      this.sub.textContent = "Elige un mundo o crea uno nuevo";
+      this.bar.style.display = "none";
+      this.btn.hidden = this.btnSave.hidden = this.btnNew.hidden = true;
+    } else if (s === "dead") {
+      this.sub.textContent = this.deathMsg || "Has muerto.";
+      this.btn.textContent = "Reaparecer";
+      this.bar.style.display = "none";
+      this.btn.hidden = false;
+      this.btnSave.hidden = this.btnNew.hidden = true;
+    } else if (s === "menu" || s === "paused") {
+      this.sub.textContent =
+        s === "menu" ? "Mundo listo. Haz clic para jugar." : "Pausa";
+      this.btn.textContent = s === "menu" ? "Jugar" : "Continuar";
+      this.bar.style.display = "none";
+      this.btn.hidden = false;
+      this.btnSave.hidden = !(s === "paused" && canSave);
+      this.btnNew.hidden = false;
+    }
+  }
+
+  toast(text) {
+    this.toastEl.textContent = text;
+    this.toastEl.classList.add("on");
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(
+      () => this.toastEl.classList.remove("on"),
+      1600,
+    );
+  }
+
+  hurt() {
+    this.hurtEl.classList.add("on");
+    clearTimeout(this._hurtTimer);
+    this._hurtTimer = setTimeout(() => this.hurtEl.classList.remove("on"), 120);
+  }
+
+  updateHotbar(showToast = true) {
+    const it = this.game.interaction;
+    const inv = this.game.inventory;
+    this.hotbar.replaceChildren(
+      ...Array.from({ length: 9 }, (_, i) =>
+        slotEl(inv.slots[i], { selected: i === it.slot, label: i + 1 }),
+      ),
+    );
+    const s = inv.slots[it.slot];
+    if (showToast && s && this.game.state === "playing")
+      this.toast(getItem(s.id)?.name ?? s.id);
+  }
+
+  /** Corazones, hambre y burbujas de aire (solo se redibuja si cambian). */
+  updateStats() {
+    const g = this.game,
+      sv = g.survival;
+    const creative = g.interaction.creative;
+    const air = Math.ceil(sv.air);
+    const key = `${sv.health}|${sv.food}|${air}|${creative}|${g.state}`;
+    if (key === this._statsKey) return;
+    this._statsKey = key;
+    const visible = !creative && g.state !== "create" && g.state !== "loading";
+    this.stats.hidden = !visible;
+    this.air.hidden = !visible || sv.air >= MAX_AIR;
+    if (!visible) return;
+    const icons = (value, full, empty) =>
+      Array.from({ length: 10 }, (_, i) => {
+        const v = value - i * 2;
+        const el = document.createElement("span");
+        el.className = "ic";
+        el.style.backgroundImage = `var(${empty})`;
+        const f = document.createElement("i");
+        f.style.backgroundImage = `var(${full})`;
+        f.style.width = v >= 2 ? "100%" : v === 1 ? "50%" : "0";
+        el.append(f);
+        return el;
+      });
+    this.hearts.replaceChildren(
+      ...icons(sv.health, "--heart", "--heart-empty"),
+    );
+    this.hunger.replaceChildren(...icons(sv.food, "--meat", "--meat-empty"));
+    this.air.replaceChildren(
+      ...Array.from({ length: Math.max(0, air) }, () => {
+        const el = document.createElement("span");
+        el.className = "ic bubble";
+        return el;
+      }),
+    );
+  }
+
+  update(dt) {
+    this.updateStats();
+    if (!this.game.settings.get("showFps")) {
+      this.debug.hidden = true;
+      return;
+    }
+    this._debugTimer -= dt;
+    if (this._debugTimer > 0) return;
+    this._debugTimer = 0.2;
+    const g = this.game,
+      p = g.player,
+      w = g.world,
+      sv = g.survival;
+    const bx = Math.floor(p.pos.x),
+      by = Math.floor(p.pos.y),
+      bz = Math.floor(p.pos.z);
+    const biome = biomes[w.getBiome(bx, bz)]?.name ?? w.getBiome(bx, bz);
+    const light = w.getLight(bx, by, bz);
+    const layer = layerAt(by).name;
+    const ec = g.entities.counts({ x: p.pos.x, z: p.pos.z });
+    this.debug.hidden = false;
+    this.debug.textContent =
+      `Tellura  ${g.fps.toFixed(0)} FPS\n` +
+      `XYZ ${p.pos.x.toFixed(1)} ${p.pos.y.toFixed(1)} ${p.pos.z.toFixed(1)}\n` +
+      `Chunk ${bx >> 4},${bz >> 4}  Bioma ${biome}\n` +
+      `Luz cielo ${light >> 4}  bloque ${light & 15}\n` +
+      `Vida ${sv.health}  Hambre ${sv.food}  Sat ${sv.saturation.toFixed(1)}  Aire ${sv.air.toFixed(1)}\n` +
+      `Capa ${layer}  Altura mundo ${w.height}  Latido ${w.latido}\n` +
+      `Chunks ${g.chunks.loadedCount()} (mallados ${g.chunks.meshedCount()})  RD ${g.settings.get("renderDistance")}  Sin guardar ${w.dirtySave.size}\n` +
+      `Criaturas ${ec.passive} pacíficas / ${ec.hostile} hostiles${g.settings.get("hostiles") ? "" : " (desactivadas)"}  Objetos ${ec.items}\n` +
+      `Semilla ${g.seed}  ${p.flying ? "VUELO " : ""}${g.interaction.creative ? "CREATIVO " : ""}${g.interaction.fastBreak ? "rotura rápida" : "rotura normal"}`;
+  }
+}

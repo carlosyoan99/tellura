@@ -1,0 +1,891 @@
+// Generador procedural del atlas de texturas (16x16 px por tile, pixel-art).
+// Todo se dibuja con canvas 2D: sin imágenes externas.
+import {
+  TEXTURE_NAMES,
+  tileIndex,
+  ATLAS_PX,
+  TILE_PX,
+  ATLAS_COLS,
+} from "./TextureList.js";
+import { mulberry32 } from "../core/MathUtils.js";
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255,
+    g = (n >> 8) & 255,
+    b = n & 255;
+  r = Math.max(0, Math.min(255, Math.round(r * f)));
+  g = Math.max(0, Math.min(255, Math.round(g * f)));
+  b = Math.max(0, Math.min(255, Math.round(b * f)));
+  return `rgb(${r},${g},${b})`;
+}
+
+function rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+/**
+ * Rellena un tile usando una paleta y ruido con semilla.
+ * variant: función opcional (x,y) => factor extra.
+ */
+function fillNoise(ctx, palette, seed, salt = 0) {
+  const rand = mulberry32(seed + salt);
+  const weights = palette.map((p) => p[1]);
+  const total = weights.reduce((a, b) => a + b, 0);
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      let r = rand() * total;
+      let color = palette[0][0];
+      for (const [c, w] of palette) {
+        r -= w;
+        if (r <= 0) {
+          color = c;
+          break;
+        }
+      }
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+}
+
+function rect(ctx, x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+}
+
+function px(ctx, x, y, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, 1, 1);
+}
+
+function blobs(ctx, seed, color, count, size = 3) {
+  const rand = mulberry32(seed);
+  for (let i = 0; i < count; i++) {
+    const cx = Math.floor(rand() * 16);
+    const cy = Math.floor(rand() * 16);
+    const w = 1 + Math.floor(rand() * size);
+    const h = 1 + Math.floor(rand() * size);
+    for (let dy = 0; dy < h; dy++) {
+      for (let dx = 0; dx < w; dx++) {
+        if (rand() < 0.8)
+          px(
+            ctx,
+            (cx + dx) % 16,
+            (cy + dy) % 16,
+            rand() < 0.3 ? shade(color, 1.15) : color,
+          );
+      }
+    }
+  }
+}
+
+/** Patrón de "piedra" reutilizable */
+function stoneBase(ctx, seed) {
+  fillNoise(
+    ctx,
+    [
+      ["#7f7f7f", 5],
+      ["#787878", 3],
+      ["#8a8a8a", 2],
+      ["#707070", 2],
+      ["#848484", 1],
+    ],
+    seed,
+  );
+  // grietas suaves
+  const rand = mulberry32(seed + 77);
+  for (let i = 0; i < 5; i++) {
+    const x = Math.floor(rand() * 16),
+      y = Math.floor(rand() * 16);
+    px(ctx, x, y, "#6b6b6b");
+    px(ctx, (x + 1) % 16, y, "#6b6b6b");
+  }
+}
+
+function dirtBase(ctx, seed) {
+  fillNoise(
+    ctx,
+    [
+      ["#866043", 5],
+      ["#7a563a", 3],
+      ["#93694a", 2],
+      ["#6f4e35", 2],
+      ["#8d6446", 1],
+    ],
+    seed,
+  );
+  const rand = mulberry32(seed + 5);
+  for (let i = 0; i < 10; i++)
+    px(ctx, Math.floor(rand() * 16), Math.floor(rand() * 16), "#5f4129");
+}
+
+function oreTile(ctx, seed, color, highlight, dark) {
+  stoneBase(ctx, seed);
+  const rand = mulberry32(seed + 111);
+  for (let i = 0; i < 5; i++) {
+    const cx = 2 + Math.floor(rand() * 12),
+      cy = 2 + Math.floor(rand() * 12);
+    for (let d = 0; d < 4; d++) {
+      const x = cx + Math.floor(rand() * 3) - 1;
+      const y = cy + Math.floor(rand() * 3) - 1;
+      px(ctx, x, y, rand() < 0.5 ? color : rand() < 0.5 ? highlight : dark);
+    }
+  }
+}
+
+function planksTile(ctx, base, dark, light, seed) {
+  fillNoise(
+    ctx,
+    [
+      [base, 6],
+      [light, 3],
+      [dark, 2],
+      [shade(base, 0.92), 2],
+    ],
+    seed,
+  );
+  for (let y = 0; y < 16; y += 4) {
+    rect(ctx, 0, y, 16, 1, dark);
+    const joint = ((y / 4) * 5 + 3) % 16;
+    rect(ctx, joint, y + 1, 1, 3, shade(dark, 0.9));
+    for (let x = 0; x < 16; x++)
+      if ((x * 7 + y * 3 + seed) % 11 === 0) px(ctx, x, y + 2, light);
+  }
+}
+
+function logSide(ctx, bark, dark, light, seed) {
+  fillNoise(
+    ctx,
+    [
+      [bark, 6],
+      [dark, 3],
+      [light, 2],
+    ],
+    seed,
+  );
+  const rand = mulberry32(seed + 9);
+  for (let x = 0; x < 16; x += 3) {
+    const len = 4 + Math.floor(rand() * 8);
+    const y0 = Math.floor(rand() * 16);
+    for (let d = 0; d < len; d++)
+      px(ctx, x + Math.floor(rand() * 2), (y0 + d) % 16, dark);
+  }
+}
+
+function logTop(ctx, wood, dark, ring, seed) {
+  fillNoise(
+    ctx,
+    [
+      [wood, 5],
+      [shade(wood, 0.9), 3],
+    ],
+    seed,
+  );
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+      if (d > 6.6) {
+        px(ctx, x, y, dark);
+        continue;
+      }
+      if (
+        Math.abs(d - 5) < 0.5 ||
+        Math.abs(d - 3) < 0.5 ||
+        Math.abs(d - 1) < 0.5
+      )
+        px(ctx, x, y, ring);
+    }
+  }
+}
+
+function leavesTile(ctx, seed, holeRate = 0.1) {
+  // gris claro para teñir con el color de follaje del bioma
+  const rand = mulberry32(seed);
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const v = rand();
+      if (v < holeRate) continue;
+      const c = 190 + Math.floor(rand() * 60);
+      ctx.fillStyle = `rgb(${c},${c},${c})`;
+      ctx.fillRect(x, y, 1, 1);
+      if (rand() < 0.25)
+        rect(ctx, x, y, 1, 1, `rgb(${c - 55},${c - 55},${c - 55})`);
+    }
+  }
+}
+
+function crossGrass(ctx, seed) {
+  const rand = mulberry32(seed);
+  for (let x = 1; x < 16; x += 2) {
+    const h = 5 + Math.floor(rand() * 10);
+    for (let i = 0; i < h; i++) {
+      const y = 15 - i;
+      const v = 175 + Math.floor(rand() * 70) - Math.floor(i * 2);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(x + (rand() < 0.25 ? 1 : 0), y, 1, 1);
+    }
+  }
+}
+
+function flowerTile(ctx, col, center) {
+  // tallo
+  rect(ctx, 7, 9, 2, 7, "#3f7f2f");
+  rect(ctx, 6, 11, 1, 3, "#356f28");
+  // pétalos
+  const petals = [
+    [7, 4],
+    [8, 4],
+    [6, 5],
+    [9, 5],
+    [6, 6],
+    [9, 6],
+    [7, 7],
+    [8, 7],
+    [5, 4],
+    [10, 4],
+    [7, 3],
+    [8, 3],
+  ];
+  for (const [x, y] of petals) rect(ctx, x, y, 1, 1, col);
+  rect(ctx, 7, 5, 2, 2, center);
+}
+
+function crackTile(ctx, seed, level) {
+  const rand = mulberry32(seed);
+  const count = level * 7;
+  for (let i = 0; i < count; i++) {
+    let x = 8 + Math.floor((rand() - 0.5) * level * 5);
+    let y = 8 + Math.floor((rand() - 0.5) * level * 5);
+    const len = 2 + Math.floor(rand() * 4);
+    for (let d = 0; d < len; d++) {
+      if (x >= 0 && x < 16 && y >= 0 && y < 16)
+        px(ctx, x, y, "rgba(0,0,0,0.75)");
+      x += Math.floor(rand() * 3) - 1;
+      y += Math.floor(rand() * 3) - 1;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- pintores
+
+const PAINTERS = {
+  stone: (c) => stoneBase(c, 1),
+  dirt: (c) => dirtBase(c, 2),
+  grass_top: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#b9b9b9", 5],
+        ["#a5a5a5", 3],
+        ["#cecece", 3],
+        ["#9a9a9a", 2],
+        ["#dcdcdc", 1],
+      ],
+      3,
+    ),
+  grass_side: (c, seed) => {
+    dirtBase(c, seed);
+    const rand = mulberry32(seed + 44);
+    for (let x = 0; x < 16; x++) {
+      const h = 3 + (rand() < 0.5 ? 1 : 0) + (rand() < 0.25 ? 1 : 0);
+      for (let y = 0; y < h; y++) {
+        const f = 0.82 + rand() * 0.32;
+        px(c, x, y, shade("#5b8f33", f));
+      }
+    }
+  },
+  sand: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#dbd0a0", 5],
+        ["#d4c894", 3],
+        ["#e5dbaa", 2],
+        ["#c9bd88", 1],
+      ],
+      4,
+    ),
+  gravel: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#847f7d", 4],
+        ["#77726f", 3],
+        ["#99938f", 2],
+        ["#625e5c", 2],
+        ["#a8a29e", 1],
+      ],
+      5,
+    ),
+  cobblestone: (c) => {
+    fillNoise(
+      c,
+      [
+        ["#7b7b7b", 5],
+        ["#6f6f6f", 3],
+        ["#8b8b8b", 2],
+        ["#5f5f5f", 2],
+      ],
+      6,
+    );
+    // juntas
+    const lines = [
+      [0, 3, 16, 1],
+      [0, 8, 16, 1],
+      [0, 12, 16, 1],
+      [4, 0, 1, 3],
+      [10, 0, 1, 4],
+      [2, 4, 1, 4],
+      [8, 4, 1, 4],
+      [13, 4, 1, 4],
+      [6, 8, 1, 4],
+      [11, 9, 1, 3],
+      [3, 12, 1, 4],
+      [12, 13, 1, 3],
+    ];
+    for (const [x, y, w, h] of lines) rect(c, x, y, w, h, "#4f4f4f");
+  },
+  bedrock: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#3a3a3a", 5],
+        ["#555", 3],
+        ["#222", 3],
+        ["#6b6b6b", 1],
+        ["#1a1a1a", 2],
+      ],
+      7,
+    ),
+  clay: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#a0a8b2", 5],
+        ["#949da8", 3],
+        ["#b0b8c0", 2],
+        ["#8a929c", 1],
+      ],
+      8,
+    ),
+  sandstone_top: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#e0d8ab", 5],
+        ["#d8cfa0", 3],
+        ["#e8e0b8", 2],
+      ],
+      9,
+    ),
+  sandstone_side: (c) => {
+    fillNoise(
+      c,
+      [
+        ["#dcd2a2", 5],
+        ["#d3c896", 3],
+        ["#e6dcb0", 2],
+      ],
+      10,
+    );
+    rect(c, 0, 3, 16, 1, "#c4b786");
+    rect(c, 0, 9, 16, 1, "#c4b786");
+    rect(c, 0, 14, 16, 1, "#c4b786");
+    const rand = mulberry32(55);
+    for (let i = 0; i < 8; i++)
+      px(c, Math.floor(rand() * 16), Math.floor(rand() * 16), "#b8a878");
+  },
+  sandstone_bottom: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#d1c590", 5],
+        ["#c7bb85", 3],
+        ["#dbd09d", 2],
+      ],
+      11,
+    ),
+  snow: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#f2f7fb", 6],
+        ["#e4edf5", 3],
+        ["#ffffff", 2],
+        ["#d8e3ee", 1],
+      ],
+      12,
+    ),
+  ice: (c) => {
+    fillNoise(
+      c,
+      [
+        ["#9fc4ee", 4],
+        ["#8fb8e8", 3],
+        ["#b4d4f5", 3],
+        ["#7aa7dd", 1],
+      ],
+      13,
+    );
+    for (let i = 0; i < 4; i++)
+      rect(c, (i * 5 + 1) % 16, 2 + i * 3, 3, 1, "rgba(255,255,255,0.55)");
+  },
+  basalto_hueco: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#3d3a48", 5],
+        ["#33303d", 4],
+        ["#4a4658", 2],
+        ["#272530", 2],
+      ],
+      14,
+    ),
+  arena_umbria: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#544032", 5],
+        ["#463428", 4],
+        ["#66503e", 2],
+        ["#3a2a20", 2],
+      ],
+      15,
+    ),
+  piedra_palida: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#dcdca0", 5],
+        ["#d0d092", 3],
+        ["#e8e8b0", 2],
+        ["#c0c080", 1],
+      ],
+      16,
+    ),
+
+  water: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#3a6fd8", 5],
+        ["#3468cc", 3],
+        ["#4a80e8", 2],
+        ["#2e5fc0", 2],
+      ],
+      17,
+    ),
+  lava: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#d9541a", 4],
+        ["#f07a1a", 3],
+        ["#c43a10", 2],
+        ["#ffd23a", 1],
+        ["#ff9c20", 2],
+      ],
+      18,
+    ),
+
+  log_oak_top: (c) => logTop(c, "#b89468", "#6e5232", "#8f6f47", 19),
+  log_oak_side: (c) => logSide(c, "#6b5233", "#4f3c24", "#7c6140", 20),
+  log_birch_top: (c) => logTop(c, "#d6d2b8", "#8f8a70", "#b9b49a", 21),
+  log_birch_side: (c) => {
+    fillNoise(
+      c,
+      [
+        ["#e3e2d6", 7],
+        ["#d6d5c8", 2],
+        ["#efeee4", 1],
+      ],
+      22,
+    );
+    const r = mulberry32(23);
+    for (let i = 0; i < 14; i++) {
+      const x = Math.floor(r() * 16),
+        y = Math.floor(r() * 16);
+      rect(c, x, y, 2 + Math.floor(r() * 2), 1, "#3c3a33");
+    }
+  },
+  log_spruce_top: (c) => logTop(c, "#7a5f3c", "#4f3b25", "#664e30", 24),
+  log_spruce_side: (c) => logSide(c, "#4e3620", "#3a2716", "#5c4228", 25),
+  log_jungle_top: (c) => logTop(c, "#a37c4f", "#654a28", "#8a673f", 26),
+  log_jungle_side: (c) => {
+    fillNoise(
+      c,
+      [
+        ["#6a4c2c", 5],
+        ["#523a20", 3],
+        ["#7e5d38", 2],
+      ],
+      27,
+    );
+    const r = mulberry32(28);
+    for (let i = 0; i < 10; i++)
+      px(c, Math.floor(r() * 16), Math.floor(r() * 16), "#2f4a1f");
+  },
+
+  planks_oak: (c) => planksTile(c, "#b08a54", "#6f532e", "#c29a62", 29),
+  planks_birch: (c) => planksTile(c, "#d3c48e", "#8e7f52", "#e4d6a2", 30),
+  planks_spruce: (c) => planksTile(c, "#7a5a35", "#4c361d", "#8c6a40", 31),
+
+  leaves_oak: (c) => leavesTile(c, 32, 0.1),
+  leaves_birch: (c) => leavesTile(c, 33, 0.14),
+  leaves_spruce: (c) => leavesTile(c, 34, 0.12),
+  leaves_jungle: (c) => leavesTile(c, 35, 0.08),
+
+  coal_ore: (c) => oreTile(c, 36, "#2a2a2a", "#3d3d3d", "#141414"),
+  iron_ore: (c) => oreTile(c, 37, "#d8b090", "#e8c8a8", "#b08060"),
+  gold_ore: (c) => oreTile(c, 38, "#f5d23a", "#ffe870", "#c8a018"),
+  diamond_ore: (c) => oreTile(c, 39, "#5ce0e0", "#a0f5f5", "#35b0b8"),
+  emerald_ore: (c) => oreTile(c, 40, "#3fd35c", "#7ff08f", "#1f9a3a"),
+  veta_lumita: (c) => oreTile(c, 41, "#8a5cff", "#d0b8ff", "#4a2a9a"),
+
+  glass: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    rect(c, 0, 0, 16, 1, rgba("#cfe8f5", 0.85));
+    rect(c, 0, 15, 16, 1, rgba("#cfe8f5", 0.85));
+    rect(c, 0, 0, 1, 16, rgba("#cfe8f5", 0.85));
+    rect(c, 15, 0, 1, 16, rgba("#cfe8f5", 0.85));
+    for (let i = 0; i < 5; i++)
+      px(c, 3 + i, 3 + i * 2, "rgba(255,255,255,0.8)");
+    px(c, 11, 3, "rgba(255,255,255,0.7)");
+    px(c, 12, 4, "rgba(255,255,255,0.7)");
+  },
+  obsidian: (c) => {
+    fillNoise(
+      c,
+      [
+        ["#1c1428", 5],
+        ["#120d1c", 3],
+        ["#2a1e3c", 2],
+        ["#3a2a50", 1],
+      ],
+      42,
+    );
+    blobs(c, 43, "#3a2a50", 4, 2);
+  },
+  bricks: (c) => {
+    rect(c, 0, 0, 16, 16, "#b9a39a");
+    const r = mulberry32(44);
+    for (let row = 0; row < 4; row++) {
+      const y = row * 4;
+      const off = row % 2 === 0 ? 0 : 4;
+      for (let i = -1; i < 3; i++) {
+        const x = i * 8 + off;
+        const f = 0.88 + r() * 0.24;
+        rect(c, (x + 1 + 16) % 16, y + 1, 6, 3, shade("#9c5a47", f));
+      }
+    }
+    rect(c, 0, 0, 16, 1, "#c9b5ab");
+    rect(c, 0, 4, 16, 1, "#c9b5ab");
+    rect(c, 0, 8, 16, 1, "#c9b5ab");
+    rect(c, 0, 12, 16, 1, "#c9b5ab");
+  },
+  stone_bricks: (c) => {
+    stoneBase(c, 45);
+    for (const y of [0, 8]) rect(c, 0, y, 16, 1, "#5a5a5a");
+    rect(c, 0, 4, 16, 1, "#5a5a5a");
+    rect(c, 7, 1, 1, 3, "#5a5a5a");
+    rect(c, 15, 1, 1, 3, "#5a5a5a");
+    rect(c, 3, 5, 1, 3, "#5a5a5a");
+    rect(c, 11, 5, 1, 3, "#5a5a5a");
+    rect(c, 7, 9, 1, 3, "#5a5a5a");
+    rect(c, 15, 9, 1, 3, "#5a5a5a");
+    rect(c, 3, 13, 1, 3, "#5a5a5a");
+    rect(c, 11, 13, 1, 3, "#5a5a5a");
+  },
+  mossy_cobblestone: (c) => {
+    PAINTERS.cobblestone(c);
+    blobs(c, 46, "#4f7a3a", 6, 3);
+    blobs(c, 47, "#628f48", 4, 2);
+  },
+  bookshelf: (c) => {
+    planksTile(c, "#b08a54", "#6f532e", "#c29a62", 29);
+    rect(c, 0, 2, 16, 5, "#3f2c1a");
+    rect(c, 0, 9, 16, 5, "#3f2c1a");
+    const books = [
+      "#a63a3a",
+      "#3a6ea6",
+      "#3a9a5a",
+      "#b8a03a",
+      "#8a4aa0",
+      "#c26a2a",
+      "#d0d0c0",
+    ];
+    const r = mulberry32(48);
+    for (const y of [2, 9]) {
+      let x = 0;
+      while (x < 16) {
+        const w = 1 + Math.floor(r() * 2);
+        const col = books[Math.floor(r() * books.length)];
+        rect(c, x, y + 1, w, 3, col);
+        px(c, x, y + 2, shade(col, 1.3));
+        x += w + (r() < 0.2 ? 1 : 0);
+      }
+    }
+  },
+  wool_white: (c) =>
+    fillNoise(
+      c,
+      [
+        ["#e9ecec", 6],
+        ["#dfe3e3", 3],
+        ["#f4f6f6", 2],
+        ["#d2d8d8", 2],
+      ],
+      49,
+    ),
+  farol_de_cristal: (c) => {
+    fillNoise(
+      c,
+      [
+        ["#58b8c0", 4],
+        ["#8fe0e0", 3],
+        ["#c8fbf5", 2],
+        ["#3a8a96", 2],
+        ["#ffffff", 1],
+      ],
+      50,
+    );
+    blobs(c, 51, "#d8fff8", 5, 3);
+  },
+  crafting_table_top: (c) => {
+    planksTile(c, "#b08a54", "#6f532e", "#c29a62", 29);
+    rect(c, 0, 0, 16, 1, "#5a3f22");
+    rect(c, 0, 15, 16, 1, "#5a3f22");
+    rect(c, 0, 0, 1, 16, "#5a3f22");
+    rect(c, 15, 0, 1, 16, "#5a3f22");
+    for (const p of [5, 10]) {
+      rect(c, p, 2, 1, 12, "#7a5a34");
+      rect(c, 2, p, 12, 1, "#7a5a34");
+    }
+    const r = mulberry32(52);
+    for (let i = 0; i < 10; i++)
+      px(c, 2 + Math.floor(r() * 12), 2 + Math.floor(r() * 12), "#6a4a28");
+  },
+  crafting_table_side: (c) => {
+    planksTile(c, "#b08a54", "#6f532e", "#c29a62", 29);
+    rect(c, 0, 0, 16, 3, "#6f532e");
+    rect(c, 1, 4, 3, 11, "#5a3f22");
+    rect(c, 6, 4, 3, 11, "#5a3f22");
+    rect(c, 11, 4, 3, 11, "#8a6a40");
+    px(c, 12, 5, "#d0d0d0");
+    px(c, 12, 6, "#a0a0a0");
+    rect(c, 1, 4, 12, 1, "#c9c9c9");
+  },
+  furnace_top: (c) => {
+    stoneBase(c, 53);
+    rect(c, 0, 0, 16, 1, "#555");
+    rect(c, 0, 15, 16, 1, "#555");
+    rect(c, 0, 0, 1, 16, "#555");
+    rect(c, 15, 0, 1, 16, "#555");
+    rect(c, 4, 4, 8, 8, "#6b6b6b");
+    rect(c, 5, 5, 6, 6, "#5b5b5b");
+  },
+  furnace_side: (c) => {
+    stoneBase(c, 54);
+    rect(c, 0, 0, 16, 1, "#555");
+    rect(c, 0, 15, 16, 1, "#555");
+    rect(c, 0, 6, 16, 1, "#5e5e5e");
+    rect(c, 0, 7, 16, 1, "#8e8e8e");
+  },
+  furnace_front: (c) => {
+    stoneBase(c, 55);
+    rect(c, 0, 0, 16, 1, "#555");
+    rect(c, 0, 15, 16, 1, "#555");
+    rect(c, 3, 3, 10, 4, "#2a2a2a");
+    rect(c, 4, 4, 8, 2, "#111");
+    rect(c, 4, 10, 8, 4, "#1c1c1c");
+    rect(c, 5, 11, 6, 2, "#0c0c0c");
+  },
+  chest_top: (c) => {
+    planksTile(c, "#a67c3c", "#6a4a20", "#b98e4c", 56);
+    rect(c, 0, 0, 16, 1, "#4a3214");
+    rect(c, 0, 15, 16, 1, "#4a3214");
+    rect(c, 0, 0, 1, 16, "#4a3214");
+    rect(c, 15, 0, 1, 16, "#4a3214");
+  },
+  chest_side: (c) => {
+    planksTile(c, "#a67c3c", "#6a4a20", "#b98e4c", 56);
+    rect(c, 0, 5, 16, 1, "#3a260e");
+    rect(c, 0, 0, 1, 16, "#3a260e");
+    rect(c, 15, 0, 1, 16, "#3a260e");
+    rect(c, 0, 15, 16, 1, "#3a260e");
+  },
+  chest_front: (c) => {
+    PAINTERS.chest_side(c);
+    rect(c, 6, 4, 4, 4, "#d8c060");
+    rect(c, 7, 5, 2, 2, "#8a7430");
+    px(c, 7, 6, "#3a2c10");
+  },
+  torch: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    rect(c, 7, 6, 2, 9, "#7a5a34");
+    rect(c, 7, 6, 1, 9, "#9a7a4a");
+    px(c, 8, 14, "#5a4024");
+    rect(c, 6, 3, 4, 3, "#ffb020");
+    rect(c, 7, 2, 2, 1, "#ffd860");
+    rect(c, 7, 4, 2, 2, "#fff2b0");
+    px(c, 6, 5, "#ff7a10");
+    px(c, 9, 5, "#ff7a10");
+  },
+  tall_grass: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    crossGrass(c, 57);
+  },
+  flower_red: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    flowerTile(c, "#d62a2a", "#f5d030");
+  },
+  flower_yellow: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    flowerTile(c, "#f2d02a", "#b87a10");
+  },
+  dead_bush: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    const r = mulberry32(58);
+    rect(c, 7, 9, 2, 7, "#7a5a34");
+    for (let i = 0; i < 12; i++) {
+      const x = 3 + Math.floor(r() * 10),
+        y = 3 + Math.floor(r() * 9);
+      rect(c, x, y, 1 + Math.floor(r() * 2), 1, "#8a6a40");
+    }
+  },
+  cactus_top: (c) => {
+    fillNoise(
+      c,
+      [
+        ["#3f8a3a", 5],
+        ["#357a30", 3],
+        ["#4f9a4a", 2],
+      ],
+      59,
+    );
+    rect(c, 4, 4, 8, 8, "#4a9645");
+    for (const p of [
+      [3, 7],
+      [7, 3],
+      [8, 12],
+      [12, 8],
+    ])
+      px(c, p[0], p[1], "#d8e0a0");
+  },
+  cactus_side: (c) => {
+    fillNoise(
+      c,
+      [
+        ["#3f8a3a", 5],
+        ["#357a30", 3],
+        ["#4f9a4a", 2],
+      ],
+      60,
+    );
+    for (const x of [3, 8, 12]) rect(c, x, 0, 1, 16, "#2c6628");
+    const r = mulberry32(61);
+    for (let i = 0; i < 16; i++) {
+      const x = 1 + Math.floor(r() * 14),
+        y = Math.floor(r() * 16);
+      px(c, x, y, "#d8e0a0");
+      px(c, (x - 1 + 16) % 16, y, "#262626");
+    }
+  },
+  crack_0: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    crackTile(c, 70, 1);
+  },
+  crack_1: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    crackTile(c, 71, 2);
+  },
+  crack_2: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    crackTile(c, 72, 3);
+  },
+  crack_3: (c) => {
+    c.clearRect(0, 0, 16, 16);
+    crackTile(c, 73, 4);
+  },
+};
+
+/** Dibuja una animación de agua/lava sobre un tile ya ubicado en el atlas. */
+function animateLiquid(ctx, x0, y0, kind, t) {
+  for (let y = 0; y < 16; y++) {
+    for (let x = 0; x < 16; x++) {
+      const wave =
+        Math.sin((x + t * 1.6) * 0.8) * 0.5 +
+        Math.sin((y - t * 1.1) * 0.9) * 0.5 +
+        Math.sin((x + y + t) * 0.4) * 0.35;
+      if (kind === "water") {
+        const v = 0.78 + wave * 0.16;
+        ctx.fillStyle = `rgb(${Math.round(52 * v)},${Math.round(108 * v)},${Math.round(220 * v)})`;
+      } else {
+        const v = 0.85 + wave * 0.25;
+        const hot = Math.max(0, wave - 0.35) * 1.8;
+        ctx.fillStyle = `rgb(${Math.round((214 + 30 * hot) * v)},${Math.round((88 + 90 * hot) * v)},${Math.round((26 + 20 * hot) * v)})`;
+      }
+      ctx.fillRect(x0 + x, y0 + y, 1, 1);
+    }
+  }
+}
+
+/**
+ * Crea el atlas de texturas completo.
+ * Devuelve { canvas, animate(kind, t) }.
+ */
+export function createAtlas() {
+  const canvas = document.createElement("canvas");
+  canvas.width = ATLAS_PX;
+  canvas.height = ATLAS_PX;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  for (const name of TEXTURE_NAMES) {
+    const i = tileIndex(name);
+    const col = i % ATLAS_COLS;
+    const row = Math.floor(i / ATLAS_COLS);
+    ctx.save();
+    ctx.translate(col * TILE_PX, row * TILE_PX);
+    ctx.beginPath();
+    ctx.rect(0, 0, TILE_PX, TILE_PX);
+    ctx.clip();
+    const painter = PAINTERS[name];
+    if (painter) painter(ctx, i + 1);
+    else
+      fillNoise(
+        ctx,
+        [
+          ["#b060b0", 5],
+          ["#904090", 2],
+        ],
+        i + 1,
+      );
+    ctx.restore();
+  }
+
+  const pos = (name) => {
+    const i = tileIndex(name);
+    return [(i % ATLAS_COLS) * TILE_PX, Math.floor(i / ATLAS_COLS) * TILE_PX];
+  };
+
+  function animate(kind, t) {
+    const [x, y] = pos(kind);
+    const saved = ctx.getImageData(x, y, TILE_PX, TILE_PX);
+    animateLiquid(ctx, x, y, kind, t);
+    const after = ctx.getImageData(x, y, TILE_PX, TILE_PX);
+    // Si no cambió nada (t casi igual), evitamos subir textura
+    let changed = false;
+    for (let i = 0; i < saved.data.length; i++) {
+      if (saved.data[i] !== after.data[i]) {
+        changed = true;
+        break;
+      }
+    }
+    return changed;
+  }
+
+  return { canvas, animate };
+}

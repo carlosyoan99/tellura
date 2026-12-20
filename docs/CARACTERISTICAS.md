@@ -1,0 +1,136 @@
+# TELLURA — Características: qué entra, cuándo y cómo
+
+> Versión 0.1 · Propuesta. Clasifica **todas** las ideas de tus documentos y fija reglas medibles para las que entran. Los números son puntos de partida **por equilibrar**. Lo marcado **[D#]** espera decisión en `docs/DECISIONES.md`.
+
+**Regla de entrada** (de tu documento de mejoras): si una mecánica no refuerza «escuchar y reparar», no entra.
+
+## 1. Los siete pilares de identidad
+
+### P1 · Escuchar (tecla Q) — versión 0.2/0.3 **[D5]**
+
+|                    |                                                                                                                                                                                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Qué es**         | Estado temporal de percepción: se sacrifica la acción por información                                                                                                                                                  |
+| **Reglas**         | Máximo 15 s seguidos y 5 s de reutilización. Velocidad ×0,5. El hambre baja ×2. No se puede picar ni atacar. Mantener o alternar (opción de accesibilidad)                                                             |
+| **Qué se percibe** | Vetas a ≤ 24 bloques como pulsos tenues (más brillo cuanto más cerca); vibraciones direccionales de criaturas a ≤ 24; ecos translúcidos en ruinas y cámaras; el Latido se vuelve el sonido más fuerte                  |
+| **Cómo se hace**   | El worker devuelve, junto al mallado, la lista de posiciones de veta de cada chunk. Se dibujan como puntos aditivos sin prueba de profundidad (tope 200). La viñeta es CSS. El coste pasa por `Survival.addExhaustion` |
+| **Aceptación**     | Pruebas de la máquina de estados y del coste; el tope de puntos se respeta; una veta a 20 bloques tras roca se ve y a 30 no                                                                                            |
+
+### P2 · Pulso y Latido mayor — 0.4 **[D3]**
+
+| Capa         | Pulso | Sensación              |
+| ------------ | ----- | ---------------------- |
+| Altos        | 90 s  | Lejano                 |
+| Raíces       | 60 s  | Viento interno         |
+| Mares Huecos | 45 s  | Goteo lento            |
+| Corazón      | 30 s  | Se siente en la cámara |
+
+- **Ventana de pulso:** 4 s en los que las vetas brillan al máximo. Quien pica, coloca o escucha dentro de la ventana obtiene el bonus del catálogo (+25 % de velocidad, 20 % de objeto extra). Fuera de ella no pasa nada: es **opcional**.
+- **Latido mayor:** cada 3 días de juego; rebrote de vetas y criaturas agitadas. En modo Prospector también castiga (ver `docs/DISENO.md`).
+- **Aceptación:** `pulsePhase(tiempo, capa)` es una función pura y determinista; el rebrote ocurre solo en el Latido mayor.
+
+### P3 · Vetas con salud y raíz — 0.4
+
+- Una **veta** es un grupo conexo de bloques con una **raíz**. Su **salud** es lo que queda respecto a su forma original y se ve en el HUD al apuntar.
+- Si queda **al menos un bloque conectado a la raíz**, rebrotará tras el Latido hasta el **80 %** de su forma. Si se arranca la raíz, la veta **muere**: no rebrota y la zona queda sin brillo.
+- **Cómo se hace:** el generador crea cada veta de forma determinista a partir de `(semilla, id de veta)` y marca su raíz. Así la forma original siempre se puede regenerar y el rebrote es un cálculo, no un dato enorme. Solo se guarda el estado por veta (`viva`/`muerta`, último rebrote).
+- **Riesgo:** vetas que cruzan chunks. Se resuelve con un id global por celda de generación. **Primer paso:** hacerlo solo con la lumita de Mares Huecos.
+- **Aceptación:** la forma se regenera idéntica desde la semilla; el rebrote respeta la raíz; una veta muerta nunca rebrota; el guardado conserva su estado.
+
+### P4 · La cuerda es conexión — 0.3
+
+- Se coloca sobre un bloque firme y crea un **anclaje**. Descender es seguro; soltarse pide confirmación (Espacio + Mayús).
+- Si mueres atado, reapareces en el anclaje si está más cerca que tu Faro.
+- Se desgasta (≈ 20 descensos) y se pueden encadenar anclajes.
+- **Aceptación:** el anclaje se guarda con el mundo (como los hornos); la reaparición elige el punto más cercano; el desgaste se cuenta por descenso.
+
+### P5 · Los guardianes se invocan y se rinden — 0.5 **[D2]**
+
+- Se invocan dejando la **ofrenda** en su altar (ver `docs/HISTORIA.md`). Combaten de verdad; al llegar a 0 de vida **se rinden**: quedan quietos, dicen su frase y entregan la Semilla.
+- Después son consultables y su respuesta alimenta el Códice. La frase cambia según cuántas veces se invocó.
+- **Aceptación:** un guardián en rendición no ataca ni puede ser dañado; la Semilla se entrega una sola vez por mundo; el estado se guarda.
+
+### P6 · Los Faros son nodos de Latido — 0.2 (básico) y 0.4
+
+- **0.2:** un Faro es un bloque encendible con una lumita; fija la **reaparición**; comprueba sus **comodidades** (cama, horno, cofre, ≥ 4 fuentes de luz, puerta).
+- **0.4:** a 50 bloques el Pulso se oye más y las vetas rebrotan más deprisa; los Faros encendidos permiten **viaje rápido** entre ellos (Tab mantenido); acumulan «pulso» con el tiempo.
+- **Aceptación:** el Faro se guarda; el viaje rápido solo une Faros encendidos; la reaparición lo usa.
+
+### P7 · El combate no es el centro — 0.3 **[D6]**
+
+Siempre debe existir una salida no violenta. Hoy la IA hostil persigue a 16–20 bloques; el diseño pide otra cosa:
+
+| Criatura         | Hoy                     | Propuesta                                                                             |
+| ---------------- | ----------------------- | ------------------------------------------------------------------------------------- |
+| Espora           | Persigue a 16 y estalla | Solo se acerca si estás a ≤ 8 bloques o la atacas. Al morir fertiliza la veta cercana |
+| Tejedor          | Persigue a 18 y salta   | Patrulla; ataca si te acercas a ≤ 10. Si lo esquivas, deja un hilo recogible          |
+| Espectro de raíz | Persigue a 20 y agota   | Atraído por **tu luz** (antorcha en mano o a ≤ 6 bloques); si no hay luz, se va       |
+
+- **Aceptación:** la velocidad de carrera del jugador supera a la de todo hostil salvo el salto del tejedor; hay una prueba que lo comprueba.
+
+## 2. El Diario del Prospector (tecla J) — hitos en 0.3, encargos en 0.4
+
+- **3 encargos diarios** y **1 semanal** (cada 7 días de juego), elegidos de un pool con `hash(semilla, days)`: mismo mundo, mismos encargos. Los que ya no tienen sentido (p. ej. «capa nueva» con todas visitadas) no se ofrecen.
+- **Hitos permanentes** (una vez por mundo): Cartógrafo, Bestiario, Arquitecto, Veta viva, Sin luz y Códice completo.
+- **Polvo de Veta:** moneda blanda que se canjea en un Altar (mayor o menor). Durante un Latido mayor los encargos dan el doble **[D7]**.
+- **Regla de oro:** los encargos rotan, no caducan con penalización, y ignorar el Diario no cuesta nada.
+- **Pool inicial:** los diez encargos de tu documento más cinco de la crónica sin duplicar (muestreo mineral, sendero de luz, observación natural, cosecha serena y limpieza de grieta).
+
+| Hito            | Condición                           | Recompensa                              |
+| --------------- | ----------------------------------- | --------------------------------------- |
+| Cartógrafo      | 6 biomas y 4 capas                  | Título + 200 polvo                      |
+| Bestiario       | 8 criaturas registradas             | Título + receta cosmética               |
+| Arquitecto      | Faro con todas las comodidades      | Título + estandarte                     |
+| Veta viva       | Presenciar un Latido mayor          | Título + 100 polvo                      |
+| Sin luz         | 50 bloques de caverna sin antorchas | Título + 50 polvo                       |
+| Códice completo | Leer las 5 ruinas                   | Receta del **Yunque de vetas** **[D8]** |
+
+## 3. Ajustes a lo ya implementado
+
+| Sistema                 | Hoy                               | Cambio propuesto                                                                             | Versión |
+| ----------------------- | --------------------------------- | -------------------------------------------------------------------------------------------- | ------- |
+| IA hostil               | Persecución amplia                | Ver P7                                                                                       | 0.3     |
+| Mochila                 | No caduca                         | Caduca a los 3 días solo en dificultad Duro **[D4]**                                         | 0.6     |
+| Lumita                  | y < 16                            | Mares Huecos (diseño original)                                                               | 0.4     |
+| Cobre                   | Solo en el diseño                 | Añadir mineral en Raíces con uso: brújula de veta, farol portátil, cuerda reforzada **[D9]** | 0.3     |
+| Jungla                  | Sus troncos dan tablones de roble | Tablones propios de jungla                                                                   | 0.3     |
+| Rocas profundas         | Registradas sin generar           | Generar `basalto_hueco`, `arena_umbria`, `piedra_palida` por capa                            | 0.4     |
+| Materiales de criaturas | Sin recetas                       | Ofrendas de guardián y mejoras (ver `docs/HISTORIA.md`)                                      | 0.5     |
+| Sonido                  | No hay                            | Web Audio espacial como sistema principal; empezar en 0.3                                    | 0.3–0.6 |
+
+## 4. Resto de ideas (documento de mejoras generales)
+
+| Idea                                                                              | Decisión        | Versión   | Nota                                                     |
+| --------------------------------------------------------------------------------- | --------------- | --------- | -------------------------------------------------------- |
+| Primera hora guionizada                                                           | Adoptada        | 0.2       | Ver `docs/EVENTOS.md`                                    |
+| «Juice»: partículas, sonido y cámara por acción                                   | Adoptada        | 0.3–0.6   | Depende del sistema de sonido                            |
+| HUD mínimo + capa actual + indicador de Pulso                                     | Adoptada        | 0.2 / 0.4 | El Pulso llega con P2                                    |
+| Inventario: buscador, ordenar, libro de recetas                                   | Adoptada        | 0.3       |                                                          |
+| Subtítulos de audio y accesibilidad (daltonismo, movimiento, fotosensibilidad)    | Adoptada        | 0.6       | Regla: solo cambian la percepción                        |
+| Dificultad Calma / Prospector / Duro / Personalizada, independiente del Latido    | Adoptada        | 0.6       | **[D11]**                                                |
+| Bloques de construcción (cercas, puertas, escaleras, losas), camas y carteles     | Adoptada        | 0.2–0.3   | La cama es imprescindible                                |
+| Comodidades del Faro                                                              | Adoptada        | 0.2       | Ver P6                                                   |
+| Plantillas de Faro, pincel de variantes y herramienta de selección                | Diferida        | 0.6+      | Comodidades de construcción                              |
+| Rasgos raros (geodas, árboles antiguos, pozos de veta, cementerios)               | Adoptada        | 0.4–0.6   | Cada uno debe contar o dar algo                          |
+| Biomas de cueva (hongos, lagos termales, raíces petrificadas, salones de cristal) | Adoptada        | 0.4       |                                                          |
+| Clima y fases lunares                                                             | Adoptada        | 0.6       |                                                          |
+| Estaciones                                                                        | **Descartada**  | —         | Fuera de alcance                                         |
+| Exportar/importar mundos `.tellura`                                               | Adoptada        | 0.6       | Aprovecha el guardado en archivos                        |
+| Modo foto y estadísticas del mundo                                                | Adoptada        | 0.6       | Las estadísticas salen del bus de eventos                |
+| Logros opcionales                                                                 | Adoptada        | 0.6       | Como reconocimiento, no obligación                       |
+| Internacionalización y datos externos (JSON)                                      | Diferida        | 1.0+      | Separar textos del código desde ya                       |
+| Mapa diegético en pergamino                                                       | Diferida        | tras 1.0  | Choca con «sin minimapa» salvo que se dibuje al iluminar |
+| Minimapa, misiones con marcador, NPC con misiones, música constante               | **Descartadas** | —         | Contra la identidad                                      |
+| Misiones de facción de los Antiguos despiertos                                    | Diferida        | expansión |                                                          |
+| Dimensiones                                                                       | **Diferidas**   | 1.1–1.4   | **[D1]** Ver `docs/EXPANSION.md`                         |
+
+## 5. Orden de implementación recomendado
+
+1. **Bus de eventos + contador de días + estadísticas.** Sin contenido nuevo, pero lo desbloquea todo (Diario, Director, hitos).
+2. **Faro, cama y cuerda** (cierra 0.2: sobrevivir → construir → guardar → volver).
+3. **Escuchar v1** y el guion de la primera noche.
+4. **Ajuste de la IA hostil** y los primeros encuentros (Zorro guía, Trufero solitario).
+5. **Hitos del Diario** y bestiario.
+6. **Lumita en Mares Huecos, vetas con raíz, Pulso y Latido mayor.**
+7. **Ruinas, Códice, guardianes y Altar.**
+8. Sonido, accesibilidad y pulido.

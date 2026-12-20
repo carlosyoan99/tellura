@@ -1,0 +1,10 @@
+# Dependencias y artefactos de compilación
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Registros y sistema
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,183 @@
+# TELLURA — Documento de diseño
+
+> Versión 0.2 · Decisiones de altura, dimensiones y Latido incorporadas. Todo el contenido (nombre, mundo, criaturas, materiales, arte y sonido) es original de Tellura.
+
+## 1. Identidad
+
+**Tellura** es un juego de exploración y supervivencia en un mundo de bloques, para navegador. El mundo es un organismo antiguo y dormido: bajo la superficie crecen **vetas**, raíces de energía cristalina que laten. Tú eres un **prospector**: bajas, extraes, construyes y decides cuánto despertar al mundo.
+
+**Tono:** aventura tranquila con peligro creciente. Más "expedición" que "apocalipsis": descender, iluminar, volver con el botín, volver a bajar.
+
+**Inspiración (solo ideas generales):** progresión por capas y guardianes de los juegos de aventura 2D, biomas muy marcados y un mundo estilizado de los juegos de aventura y construcción modernos. Ninguna criatura, nombre, objeto ni arte se toma de otros juegos.
+
+### Pilares
+
+1. **Descender es avanzar.** La profundidad es el eje de progresión: cada capa es otro mundo con su mineral, fauna, luz y amenaza.
+2. **La luz es un recurso.** Iluminar es seguridad, orientación y construcción; la oscuridad es riesgo real.
+3. **El mundo late.** Las vetas se encienden, rebrotan y atraen criaturas: el mundo reacciona a lo que haces.
+4. **Construir con propósito.** Tu base (el **Faro**) te da refugio, reaparición y viaje rápido.
+5. **Claridad técnica.** Rendimiento estable en navegador, mundo determinista por semilla y datos íntegros al guardar.
+
+### Fantasía del jugador
+
+"Soy quien baja con una linterna, vuelve con las manos llenas y deja un camino iluminado para el siguiente viaje."
+
+## 2. Estética
+
+- **Arte:** voxel con texturas 16×16 de paleta limitada, generadas por código. Luz cálida de día; sombras violetas de noche; minerales y vetas que brillan en la oscuridad.
+- **Paleta base:** tierras cálidas (ocre, siena), verdes de musgo, violeta de veta, dorado de luz.
+- **UI:** paneles de madera y metal oxidado, fuente pixel, iconos tomados del propio atlas de bloques.
+- **Sonido:** síntesis con Web Audio (sin archivos externos). Cada capa tiene su ambiente: viento y pájaros arriba, goteo y reverb en las cuevas, zumbido grave de vetas en lo profundo. Música escasa y reactiva.
+
+## 3. El mundo
+
+Mundo infinito en horizontal por chunks de 16×16 y generación por semilla. La **altura se elige al crear cada mundo**: **128** (compacto), **192** (equilibrado, por defecto) o **256** (profundo). Siempre hay 66 bloques de cielo sobre el nivel del mar; la altura extra se convierte en **profundidad**, es decir, en más mundo subterráneo.
+
+### Capas verticales
+
+Las tres capas subterráneas se reparten la profundidad bajo el nivel del mar (≈35 % Raíces, 35 % Mares Huecos, 30 % Corazón), así que crecen con la altura del mundo. La base (y=0) es indestructible.
+
+| Capa             | Carácter                                          | Mineral clave              | Amenaza            |
+| ---------------- | ------------------------------------------------- | -------------------------- | ------------------ |
+| **Altos**        | Superficie con biomas, cielo, nubes               | Carbón, hierro             | Noche              |
+| **Raíces**       | Cuevas someras, raíces, musgo                     | Cobre, oro                 | Esporas, Tejedores |
+| **Mares Huecos** | Cavernas con lagos subterráneos, hongos luminosos | **Lumita** (veta lumínica) | Espectros de raíz  |
+| **Corazón**      | Geodas de cristal, magma, vetas densas            | **Telurita**               | Coloso de cuarzo   |
+
+Rangos de altura (y) por tamaño de mundo, tal como los calcula `getLayers()`:
+
+| Capa         | 128    | 192 (por defecto) | 256     |
+| ------------ | ------ | ----------------- | ------- |
+| Altos        | 62–127 | 126–191           | 190–255 |
+| Raíces       | 40–61  | 82–125            | 124–189 |
+| Mares Huecos | 19–39  | 38–81             | 57–123  |
+| Corazón      | 0–18   | 0–37              | 0–56    |
+
+Un mundo de 256 ofrece unos 190 bloques de descenso frente a 62 del de 128: pensado para quien quiera expediciones largas.
+
+### Biomas de superficie
+
+Llanuras, bosques, abedulares, taiga, jungla, desierto, sabana, pantano, montañas, océano y tundra (definidos en `src/world/biomes.js`). Cada bioma cambia terreno, vegetación, clima y fauna.
+
+### Rasgos propios del mundo
+
+- **Vetas:** filones largos de mineral que brillan débilmente y se ven desde lejos en la oscuridad.
+- **Lagos subterráneos:** agua en cavernas profundas, con luz de hongos y criaturas propias.
+- **El Latido:** cada pocos días de juego, una pulsación recorre las vetas: brillan más, las vetas agotadas **rebrotan** poco a poco y las criaturas de cueva se agitan. Hace que los minerales sean renovables y aporta ritmo y riesgo. Se elige un modo al crear el mundo (ver 3.1).
+
+### 3.1 Modos del Latido
+
+|                    | **Explorador**                    | **Prospector**                              |
+| ------------------ | --------------------------------- | ------------------------------------------- |
+| Idea               | El Latido **solo premia**         | El Latido **premia y castiga**              |
+| Vetas              | Brillan y rebrotan                | Brillan y rebrotan más y con mejor botín    |
+| Criaturas de cueva | Se agitan, sin ser más agresivas  | Más numerosas y agresivas durante el Latido |
+| Aviso              | Largo y claro (luz y sonido)      | Corto                                       |
+| Para quién         | Quien quiere explorar y construir | Quien busca riesgo y recompensa             |
+
+Los valores concretos (frecuencia, duración, tasas de rebrote y aparición) se equilibran en la versión 0.4. Más modos podrán valorarse después. El modo se guarda con el mundo.
+
+## 4. Mecánicas principales
+
+### 4.1 Exploración y movimiento
+
+Primera persona, caminar, correr, agacharse, nadar y caer (con daño). Herramientas de exploración: **farol** (luz portátil), **cuerda** (para descender y subir) y **brújula de veta** (apunta al filón más cercano de un mineral).
+
+### 4.2 Minería y construcción
+
+Romper y colocar bloques con herramientas que cuentan: cada herramienta tiene nivel, velocidad y durabilidad. Los bloques tienen dureza, herramienta adecuada, sonido, luz y comportamiento (arena y grava caen, el agua fluye).
+
+### 4.3 Inventario y fabricación
+
+Barra rápida de 9 casillas, inventario completo, arrastrar y dividir pilas. Fabricación 2×2 en mano y **estaciones**: banco de trabajo (3×3), horno, yunque de vetas (mejorar y reparar herramientas). Detalle y recetas en `docs/OBJETOS-Y-RECETAS.md`.
+
+### 4.4 Supervivencia
+
+Vida, hambre, saturación, regeneración, muerte con reaparición en el último **Faro** (o en el punto de inicio si no hay ninguno). Al morir se deja una **mochila** con el inventario en el lugar de la muerte (hoy se conserva el inventario; la mochila llega con los objetos sueltos). Reglas actuales en `docs/SUPERVIVENCIA-Y-GUARDADO.md`.
+
+### 4.5 Criaturas
+
+**Pacíficas** (comida, lana, materiales): **Lanudo** (cuadrúpedo de lana), **Trufero** (busca trufas bajo tierra), **Pico** (ave que pone huevos), **Zorro de cuarzo** (tímido, deja fragmentos).
+**De cueva neutrales:** **Fanal** (medusa flotante que ilumina), **Cangrejo lacustre** (en lagos subterráneos).
+**Hostiles:** **Espora** (se acerca y estalla), **Tejedor** (araña de cueva que teje trampas), **Espectro de raíz** (aparece en la oscuridad), **Gólem de musgo** (jefe de superficie).
+
+Las criaturas tienen IA propia (vagar, huir, perseguir, atacar), animaciones por partes de caja y _drops_. Aparecen y desaparecen según luz, capa y distancia. Reglas actuales y cifras en `docs/CRIATURAS.md`; el Gólem de musgo, el Fanal y el Cangrejo lacustre llegan con las capas.
+
+### 4.6 Guardianes (jefes)
+
+1. **Gólem de musgo** (Raíces): protege la primera Semilla de Vena.
+2. **Tejedora madre** (Mares Huecos): segunda Semilla.
+3. **Coloso de cuarzo** (Corazón): tercera Semilla.
+
+Cada guardián se invoca en una **cámara** con altar propio y entrega una **Semilla de Vena**, además de materiales de la siguiente era de herramientas.
+
+### 4.7 Progresión de herramientas
+
+Madera → Piedra → Hierro → **Lumita** → **Telurita**. Cada nivel abre la siguiente capa y mejora a la vez minería, daño y durabilidad.
+
+## 5. Objetivos del jugador
+
+### Inmediatos (primeras 1–2 horas)
+
+- Sobrevivir la primera noche y construir un refugio.
+- Fabricar herramientas de madera y piedra, y cocinar.
+- Encender tu primer **Faro** (punto de reaparición y de viaje rápido).
+
+### A medio plazo
+
+- Descender por capas: Raíces → Mares Huecos → Corazón.
+- Derrotar a los tres guardianes y reunir las tres **Semillas de Vena**.
+- Mejorar el equipo hasta Lumita y Telurita.
+- Iluminar y conectar tus Faros con una red de caminos y cuerdas.
+
+### Objetivo final: **Despertar el Corazón**
+
+Llevar las tres Semillas de Vena al **Altar del Latido**, en el fondo del mundo, y activarlo. El mundo "despierta": cambia el cielo, las vetas de todo el mapa brillan y se abre el **modo abierto**: sin objetivo, con eventos de Latido más intensos y desafíos opcionales.
+
+### Objetivos opcionales (diario del prospector)
+
+- **Cartógrafo:** explorar N biomas y capas.
+- **Bestiario:** descubrir y registrar todas las criaturas.
+- **Arquitecto:** construir y mantener un Faro con ciertas comodidades.
+- **Veta viva:** presenciar y aprovechar un Latido completo.
+- **Sin luz:** cruzar una caverna sin antorchas.
+
+## 6. Alcance por versión
+
+| Versión                      | Objetivo              | Incluye                                                                  |
+| ---------------------------- | --------------------- | ------------------------------------------------------------------------ |
+| **0.1 Prototipo** (actual)   | Mundo jugable         | Chunks, biomas, luz, física, romper/colocar, ciclo día/noche             |
+| **0.2 Supervivencia básica** | Primer ciclo de juego | Inventario, fabricación, herramientas con niveles, vida/hambre, guardado |
+| **0.3 Criaturas**            | Mundo vivo            | Fauna pacífica, hostiles, drops, aparición por luz y capa                |
+| **0.4 Capas**                | Progresión            | Capas verticales, Lumita, Latido, Faros, primer guardián                 |
+| **0.5 Contenido**            | Final del juego       | Guardianes 2 y 3, Altar del Latido, diario de logros                     |
+| **1.0**                      | Pulido                | Sonido y música, balance, rendimiento, accesibilidad                     |
+
+## 7. Fuera de alcance (por ahora)
+
+Multijugador, mods, circuitos complejos, _crafting_ de vehículos y cualquier recurso que no se genere por código. Las **dimensiones adicionales** (otros reinos accesibles desde el mundo) quedan como **extensión futura**, posterior a la 1.0: la arquitectura las admite, pero no son prioridad.
+
+## 8. Decisiones
+
+**Tomadas**
+
+- **Altura del mundo:** elegible al crear el mundo entre 128, 192 y 256, por defecto 192.
+- **Dimensiones:** solo capas verticales por ahora; las dimensiones adicionales son una extensión futura.
+- **Latido:** dos modos (Explorador y Prospector); otros se valorarán más adelante.
+- **Nombres de bloques:** los restos heredados se sustituyeron por bloques propios (`basalto_hueco`, `arena_umbria`, `piedra_palida`, `veta_lumita`, `farol_de_cristal`).
+
+**Abiertas**
+
+- **D5 · Guardado:** ¿un solo mundo o varios con selector? (la altura y el modo del Latido se guardan con cada mundo).
+
+## 9. Documentos ampliados
+
+La narrativa, los eventos y las características detalladas viven en documentos propios:
+
+- `docs/HISTORIA.md`: canon narrativo, libro de revelaciones, guardianes y ruinas.
+- `docs/EVENTOS.md`: catálogo de eventos y Director de Eventos.
+- `docs/CARACTERISTICAS.md`: pilares de identidad, Diario del Prospector y backlog por versión.
+- `docs/DECISIONES.md`: decisiones pendientes y cerradas.
+- `docs/EXPANSION.md`: arco de dimensiones posterior a la 1.0.
+
+Cuando haya conflicto, mandan estos documentos sobre lo escrito arriba, que se mantiene como resumen.

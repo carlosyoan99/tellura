@@ -1,0 +1,242 @@
+// Interacción del jugador con el mundo: apuntar, romper, colocar y usar bloques.
+import { REACH } from "../config.js";
+import { raycastVoxel } from "../physics/Raycast.js";
+import { getBlock } from "../blocks/BlockRegistry.js";
+import { getItem } from "../items/ItemRegistry.js";
+import { harvestInfo, rollBonusDrops } from "../items/harvest.js";
+
+// Bloques que el modo creativo de pruebas reparte en la barra rápida.
+export const CREATIVE_KIT = [
+  "grass_block",
+  "dirt",
+  "stone",
+  "cobblestone",
+  "sand",
+  "log_oak",
+  "planks_oak",
+  "glass",
+  "torch",
+];
+
+export class Interaction {
+  constructor(game) {
+    this.game = game;
+    this.slot = 0;
+    this.target = null;
+    this.breaking = null;
+    this.progress = 0;
+    this.creative = false; // pruebas: rotura instantánea, bloques infinitos, sin desgaste
+    this.fastBreak = false; // pruebas: rotura rápida sin ser creativo
+    this.placeCooldown = 0;
+    this.eatCooldown = 0;
+    this.attackCd = 0;
+  }
+
+  get inv() {
+    return this.game.inventory;
+  }
+  get selectedStack() {
+    return this.inv.slots[this.slot];
+  }
+
+  select(i) {
+    this.slot = ((i % 9) + 9) % 9;
+    this.game.hud.updateHotbar();
+  }
+
+  update(dt) {
+    const g = this.game,
+      p = g.player,
+      inp = g.input,
+      r = g.renderer;
+    this._tryEat(dt);
+    this.attackCd = Math.max(0, this.attackCd - dt);
+    const origin = p.eyePos(),
+      dir = p.lookDir();
+    const hit = raycastVoxel(g.world, origin, dir, REACH);
+    const eh = g.entities.raycast(origin, dir, REACH);
+    if (eh && (!hit || eh.distance < hit.distance)) {
+      // Una criatura está antes que cualquier bloque: se ataca en lugar de picar
+      this.target = null;
+      r.highlight.visible = false;
+      this._stopBreaking();
+      if (inp.buttons.has(0) && this.attackCd <= 0) this._attack(eh.mob);
+      return;
+    }
+    this.target = hit;
+    if (!hit) {
+      r.highlight.visible = false;
+      this._stopBreaking();
+      return;
+    }
+    r.highlight.visible = true;
+    r.highlight.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+
+    // Romper (mantener clic izquierdo)
+    if (inp.buttons.has(0)) {
+      const same =
+        this.breaking &&
+        this.breaking.x === hit.x &&
+        this.breaking.y === hit.y &&
+        this.breaking.z === hit.z;
+      if (!same) {
+        this.breaking = { x: hit.x, y: hit.y, z: hit.z };
+        this.progress = 0;
+      }
+      const def = getBlock(hit.id);
+      const info = harvestInfo(def, this.selectedStack);
+      const total = this.creative || this.fastBreak ? 0.2 : info.time;
+      if (total !== Infinity) {
+        this.progress += dt / total;
+        if (this.progress >= 1) {
+          this._finishBreak(hit, def, info);
+        } else {
+          r.crackMesh.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+          r.setCrackStage(Math.floor(this.progress * 4));
+        }
+      }
+    } else {
+      this._stopBreaking();
+    }
+
+    // Colocar o usar (clic derecho, con enfriamiento)
+    this.placeCooldown = Math.max(0, this.placeCooldown - dt);
+    if (inp.buttons.has(2) && this.placeCooldown === 0) {
+      const def = getBlock(hit.id);
+      if (def.interact && !inp.down("KeyC")) {
+        this.placeCooldown = 0.5;
+        this._interact(def, hit);
+      } else if (this.tryPlace(hit)) {
+        this.placeCooldown = 0.22;
+      }
+    }
+  }
+
+  _finishBreak(hit, def, info) {
+    const g = this.game;
+    // El contenido de un horno o cofre pasa al inventario al romperlo
+    const ent = g.blockEntities.remove(hit.x, hit.y, hit.z);
+    g.chunks.applyBlockChange(hit.x, hit.y, hit.z, 0);
+    const at = [hit.x + 0.5, hit.y + 0.5, hit.z + 0.5];
+    let full = false;
+    if (ent) for (const s of ent.slots) if (s) full = this._give(s, at) || full;
+    if (!this.creative) {
+      if (info.canHarvest) {
+        const drops = [];
+        if (def.drops && getItem(def.drops)) drops.push(def.drops);
+        drops.push(...rollBonusDrops(def));
+        for (const id of drops)
+          if (getItem(id)) full = this._give({ id, count: 1 }, at) || full;
+      }
+      if (info.usesTool && this.inv.useTool(this.slot))
+        g.hud.toast("Se rompió la herramienta");
+      g.survival.addExhaustion(0.005);
+    }
+    if (full) g.hud.toast("Inventario lleno: el objeto cae al suelo");
+    this._stopBreaking();
+  }
+
+  /** Da un objeto al inventario; lo que no cabe cae al suelo. Devuelve true si algo cayó. */
+  _give(stack, at) {
+    const left = this.inv.add(stack.id, stack.count, stack.dur);
+    if (left <= 0) return false;
+    this.game.entities.spawnItem(
+      { ...stack, count: left },
+      at[0],
+      at[1],
+      at[2],
+    );
+    return true;
+  }
+
+  /** Golpe cuerpo a cuerpo: el daño depende de la herramienta que sostienes. */
+  _attack(mob) {
+    const g = this.game,
+      p = g.player;
+    const stack = this.selectedStack;
+    const tool = stack ? getItem(stack.id)?.tool : null;
+    this.attackCd = 0.45;
+    g.entities.damageMob(mob, tool?.damage ?? 1, p.pos, 6.5);
+    if (!this.creative) {
+      if (tool) {
+        const wear = tool.type === "sword" ? 1 : 2;
+        for (let k = 0; k < wear; k++)
+          if (this.inv.useTool(this.slot)) {
+            g.hud.toast("Se rompió la herramienta");
+            break;
+          }
+      }
+      g.survival.addExhaustion(0.1);
+    }
+  }
+
+  _interact(def, hit) {
+    const g = this.game;
+    if (def.interact === "banco_de_trabajo") g.openInventory(3);
+    else if (def.interact === "furnace" || def.interact === "chest") {
+      g.openContainer(
+        g.blockEntities.getOrCreate(hit.x, hit.y, hit.z, def.interact),
+      );
+    }
+  }
+
+  /** Clic derecho con comida en la mano. */
+  _tryEat(dt) {
+    this.eatCooldown = Math.max(0, this.eatCooldown - dt);
+    if (this.eatCooldown > 0 || !this.game.input.buttons.has(2)) return;
+    const stack = this.selectedStack;
+    const food = stack && getItem(stack.id)?.food;
+    if (!food) return;
+    this.eatCooldown = 0.8;
+    if (this.game.survival.eat(food)) {
+      if (!this.creative) this.inv.take(this.slot, 1);
+    } else this.game.hud.toast("No tienes hambre");
+  }
+
+  _stopBreaking() {
+    this.breaking = null;
+    this.progress = 0;
+    this.game.renderer.setCrackStage(-1);
+  }
+
+  tryPlace(hit) {
+    const g = this.game,
+      p = g.player;
+    const stack = this.selectedStack;
+    const item = stack ? getItem(stack.id) : null;
+    if (!item || item.block == null) return false;
+    const x = hit.x + hit.nx,
+      y = hit.y + hit.ny,
+      z = hit.z + hit.nz;
+    if (!getBlock(g.world.getBlock(x, y, z)).replaceable) return false;
+    const def = getBlock(item.block);
+    if (def.collision !== false) {
+      const hw = p.width / 2;
+      const overlaps =
+        x < p.pos.x + hw &&
+        x + 1 > p.pos.x - hw &&
+        y < p.pos.y + p.height &&
+        y + 1 > p.pos.y &&
+        z < p.pos.z + hw &&
+        z + 1 > p.pos.z - hw;
+      if (overlaps) return false;
+    }
+    if (!g.chunks.applyBlockChange(x, y, z, item.block)) return false;
+    if (!this.creative) this.inv.take(this.slot, 1);
+    return true;
+  }
+
+  /** Clic central: en creativo copia el bloque; si no, selecciona uno igual de la barra rápida. */
+  pick() {
+    if (!this.target) return;
+    const name = getBlock(this.target.id).name;
+    if (!getItem(name)) return;
+    if (this.creative) {
+      this.inv.slots[this.slot] = this.inv.newStack(name, 64);
+      this.inv._changed();
+      return;
+    }
+    const i = this.inv.slots.slice(0, 9).findIndex((s) => s && s.id === name);
+    if (i >= 0) this.select(i);
+  }
+}

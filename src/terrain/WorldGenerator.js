@@ -1,0 +1,684 @@
+// Generador procedural del Overworld. Funciones deterministas: el mismo
+// resultado se obtiene en cualquier hilo a partir de la semilla.
+import { CHUNK_SIZE, WORLD_HEIGHT, SEA_LEVEL } from "../config.js";
+import { Noise } from "../core/Noise.js";
+import {
+  clamp,
+  lerp,
+  smoothstep,
+  hash2,
+  hash3,
+  mulberry32,
+} from "../core/MathUtils.js";
+import { BIOME, pickBiome } from "../world/biomes.js";
+import { blockByName } from "../blocks/BlockRegistry.js";
+
+const CS = CHUNK_SIZE;
+const idx = (x, y, z) => (y << 8) | (z << 4) | x;
+
+export class WorldGenerator {
+  constructor(seed, dimension = "overworld") {
+    this.seed = seed >>> 0;
+    // Reservado para la extensión de dimensiones; hoy solo existe el mundo principal.
+    if (dimension !== "overworld")
+      throw new Error(`Dimensión no soportada: ${dimension}`);
+    this.dimension = dimension;
+    // Ruidos independientes derivados de la semilla
+    this.nCont = new Noise(this.seed ^ 0x1234567);
+    this.nHills = new Noise(this.seed ^ 0x2a3b4c);
+    this.nMount = new Noise(this.seed ^ 0x3c4d5e);
+    this.nRidge = new Noise(this.seed ^ 0x4d5e6f);
+    this.nTemp = new Noise(this.seed ^ 0x5e6f70);
+    this.nHumid = new Noise(this.seed ^ 0x6f7081);
+    this.nVariant = new Noise(this.seed ^ 0x708192);
+    this.nRiver = new Noise(this.seed ^ 0x8192a3);
+    this.nCave1 = new Noise(this.seed ^ 0x92a3b4);
+    this.nCave2 = new Noise(this.seed ^ 0xa3b4c5);
+    this.nOre = new Noise(this.seed ^ 0xb4c5d6);
+    this.nDetail = new Noise(this.seed ^ 0xc5d6e7);
+    this._heightCache = new Map();
+    this.cacheLimit = 4096;
+  }
+
+  /** Altura de la superficie (bloque sólido más alto) en coordenadas de mundo. */
+  heightAt(wx, wz) {
+    const H = WORLD_HEIGHT;
+    const key = (wx + 1048576) * 2097152 + (wz + 1048576);
+    const cached = this._heightCache.get(key);
+    if (cached !== undefined) return cached;
+
+    const cont = this.nCont.fbm2(wx / 520, wz / 520, 3); // -1..1
+    const hills = this.nHills.fbm2(wx / 96, wz / 96, 4);
+    const detail = this.nDetail.fbm2(wx / 26, wz / 26, 2);
+    let h = SEA_LEVEL + 2 + cont * 22 + hills * 11 + detail * 2.2;
+
+    // Montañas: máscara suave + crestas
+    const maskN = this.nMount.fbm2(wx / 360 + 31.7, wz / 360 - 17.3, 2);
+    const mask = smoothstep(clamp((maskN - 0.02) * 3.2, 0, 1));
+    if (mask > 0.001) {
+      const ridge = this.nRidge.ridged2(wx / 150, wz / 150, 4);
+      h += mask * (ridge * 52 - 8);
+    }
+    // Continentes oceánicos más planos
+    if (cont < -0.35)
+      h = lerp(h, SEA_LEVEL - 8 + hills * 3, clamp((-0.35 - cont) * 3, 0, 1));
+
+    // Ríos
+    const rn = this.nRiver.fbm2(wx / 240 + 11.3, wz / 240 - 7.7, 2);
+    const river = 1 - Math.abs(rn);
+    if (river > 0.965)
+      h = lerp(h, SEA_LEVEL - 2, clamp((river - 0.965) / 0.03, 0, 1));
+
+    h = clamp(Math.floor(h), 4, H - 12);
+    if (this._heightCache.size > this.cacheLimit) this._heightCache.clear();
+    this._heightCache.set(key, h);
+    return h;
+  }
+
+  biomeAt(wx, wz) {
+    const h = this.heightAt(wx, wz);
+    const temp =
+      this.nTemp.fbm2(wx / 480 + 100, wz / 480 - 100, 2) * 2.1 +
+      this.nDetail.noise2(wx / 70, wz / 70) * 0.15;
+    const humid =
+      this.nHumid.fbm2(wx / 440 - 55, wz / 440 + 42, 2) * 2.1 +
+      this.nDetail.noise2(wx / 60 + 13, wz / 60 - 9) * 0.15;
+    const variant = this.nVariant.fbm2(wx / 300 + 7, wz / 300 + 3, 2) * 2.5;
+    const rn = this.nRiver.fbm2(wx / 240 + 11.3, wz / 240 - 7.7, 2);
+    const river = 1 - Math.abs(rn);
+    return pickBiome(temp, humid, h, SEA_LEVEL, river, variant);
+  }
+
+  /** Genera un chunk completo. Devuelve { blocks, heights, biomes }. */
+  generateChunk(cx, cz) {
+    const H = WORLD_HEIGHT;
+
+    const blocks = new Uint8Array(CS * CS * H);
+    const heights = new Uint8Array(CS * CS);
+    const biomes = new Uint8Array(CS * CS);
+    const baseX = cx * CS;
+    const baseZ = cz * CS;
+
+    const B = {
+      air: 0,
+      stone: blockByName("stone").id,
+      bedrock: blockByName("bedrock").id,
+      dirt: blockByName("dirt").id,
+      grass: blockByName("grass_block").id,
+      sand: blockByName("sand").id,
+      gravel: blockByName("gravel").id,
+      clay: blockByName("clay").id,
+      sandstone: blockByName("sandstone").id,
+      snow: blockByName("snow_block").id,
+      water: blockByName("water").id,
+      lava: blockByName("lava").id,
+      ice: blockByName("ice").id,
+      coal: blockByName("coal_ore").id,
+      iron: blockByName("iron_ore").id,
+      gold: blockByName("gold_ore").id,
+      diamond: blockByName("diamond_ore").id,
+      emerald: blockByName("emerald_ore").id,
+      lumita: blockByName("veta_lumita").id,
+      cactus: blockByName("cactus").id,
+      grassPlant: blockByName("tall_grass").id,
+      flowerRed: blockByName("flower_red").id,
+      flowerYellow: blockByName("flower_yellow").id,
+      deadBush: blockByName("dead_bush").id,
+    };
+
+    // 1. Columna base
+    for (let z = 0; z < CS; z++) {
+      for (let x = 0; x < CS; x++) {
+        const wx = baseX + x;
+        const wz = baseZ + z;
+        const h = this.heightAt(wx, wz);
+        const biomeId = this.biomeAt(wx, wz);
+        const ci = z * CS + x;
+        heights[ci] = h;
+        biomes[ci] = biomeId;
+        const b = this._biomeInfo(biomeId, B);
+
+        const underwater = h < SEA_LEVEL;
+        const top = underwater
+          ? h < SEA_LEVEL - 8
+            ? b.underwater
+            : B.sand
+          : b.surface;
+        for (let y = 0; y <= h; y++) {
+          let id = B.stone;
+          if (y === 0) id = B.bedrock;
+          else if (y <= 3 && hash3(wx, y, wz, this.seed) < 0.55 - y * 0.15)
+            id = B.bedrock;
+          else if (y === h) id = top;
+          else if (y >= h - 3)
+            id = underwater
+              ? biomeId === BIOME.DESERT
+                ? B.sand
+                : b.filler
+              : b.filler;
+          blocks[idx(x, y, z)] = id;
+        }
+        // Relleno de agua / hielo hasta el nivel del mar
+        for (let y = h + 1; y <= SEA_LEVEL; y++) blocks[idx(x, y, z)] = B.water;
+        if (underwater && biomeId === BIOME.SNOWY_TUNDRA && SEA_LEVEL - h < 3) {
+          blocks[idx(x, SEA_LEVEL, z)] = B.ice;
+        }
+      }
+    }
+
+    // 2. Cuevas (rejilla gruesa interpolada)
+    this._carveCaves(blocks, baseX, baseZ, B);
+    // 3. Minerales
+    this._placeOres(blocks, baseX, baseZ, B, biomes, heights);
+    // 4. Árboles y cactus (con margen para hojas que cruzan el borde)
+    this._placeTrees(blocks, heights, biomes, baseX, baseZ, B);
+    // 5. Vegetación baja
+    for (let z = 0; z < CS; z++) {
+      for (let x = 0; x < CS; x++) {
+        const wx = baseX + x,
+          wz = baseZ + z;
+        const ci = z * CS + x;
+        const h = heights[ci];
+        if (h + 1 >= H - 1) continue;
+        if (Math.abs(wx) < 8 && Math.abs(wz) < 8) continue; // claro de aparición
+        const above = blocks[idx(x, h + 1, z)];
+        if (above !== 0 || h < SEA_LEVEL) continue;
+        const surf = blocks[idx(x, h, z)];
+        const biomeId = biomes[ci];
+        const bi = this._biomeInfo(biomeId, B);
+        const r = hash2(wx, wz, this.seed ^ 0x55aa);
+        if (surf === B.grass) {
+          if (r < bi.flowerChance) {
+            const flower =
+              hash2(wx, wz, this.seed ^ 0x77cc) < 0.5
+                ? B.flowerYellow
+                : B.flowerRed;
+            blocks[idx(x, h + 1, z)] = flower;
+          } else if (r < bi.flowerChance + bi.grassChance) {
+            blocks[idx(x, h + 1, z)] = B.grassPlant;
+          }
+        } else if (surf === B.sand && biomeId === BIOME.DESERT) {
+          if (r < bi.cactusChance) {
+            const ch = 1 + Math.floor(hash2(wx, wz, this.seed ^ 0x99ee) * 3);
+            for (let k = 1; k <= ch; k++)
+              if (h + k < H) blocks[idx(x, h + k, z)] = B.cactus;
+          } else if (r < bi.cactusChance + 0.01) {
+            blocks[idx(x, h + 1, z)] = B.deadBush;
+          }
+        }
+      }
+    }
+
+    return { blocks, heights, biomes };
+  }
+
+  _biomeInfo(biomeId, B) {
+    // Importación diferida para evitar ciclos de inicialización
+    if (!this._biomeTable) {
+      // eslint-disable-next-line global-require
+      this._biomeTable = BIOME_INFO;
+    }
+    const info = this._biomeTable[biomeId];
+    return {
+      ...info,
+      surface: B[info.surfaceKey] ?? B.grass,
+      filler: B[info.fillerKey] ?? B.dirt,
+      underwater: B[info.underwaterKey] ?? B.gravel,
+    };
+  }
+
+  _carveCaves(blocks, baseX, baseZ, B) {
+    const H = WORLD_HEIGHT;
+    // Rejilla 5 x 5 x (Y/4+1) con interpolación trilineal
+    const GX = 5,
+      GZ = 5,
+      GY = H / 4 + 1; // y = 0,4,...,128
+    const grid1 = new Float32Array(GX * GZ * GY);
+    const grid2 = new Float32Array(GX * GZ * GY);
+    for (let gy = 0; gy < GY; gy++) {
+      for (let gz = 0; gz < GZ; gz++) {
+        for (let gx = 0; gx < GX; gx++) {
+          const wx = baseX + gx * 4,
+            wy = gy * 4,
+            wz = baseZ + gz * 4;
+          const g = (gy * GZ + gz) * GX + gx;
+          grid1[g] = this.nCave1.fbm3(wx / 38, wy / 26, wz / 38, 2);
+          grid2[g] = this.nCave2.fbm3(
+            wx / 38 + 9.1,
+            wy / 26 - 4.2,
+            wz / 38 + 2.7,
+            2,
+          );
+        }
+      }
+    }
+    for (let z = 0; z < CS; z++) {
+      const gz0 = z >> 2;
+      const tz = (z & 3) / 4;
+      for (let x = 0; x < CS; x++) {
+        const gx0 = x >> 2;
+        const tx = (x & 3) / 4;
+        const ci = z * CS + x;
+        for (let y = 4; y < H - 8; y++) {
+          // No excavar cerca de la superficie para evitar huecos raros
+          // (se consulta el bloque real: si es agua no se toca)
+          const cur = blocks[idx(x, y, z)];
+          if (
+            cur !== B.stone &&
+            cur !== B.dirt &&
+            cur !== B.gravel &&
+            cur !== B.sand
+          )
+            continue;
+          const gy0 = y >> 2;
+          const ty = (y & 3) / 4;
+          const g000 = (gy0 * GZ + gz0) * GX + gx0;
+          const g100 = g000 + 1;
+          const g010 = g000 + GX;
+          const g110 = g010 + 1;
+          const g001 = g000 + GX * GZ;
+          const g101 = g001 + 1;
+          const g011 = g001 + GX;
+          const g111 = g011 + 1;
+          // Interpolación de grid1
+          const c00 = lerp(grid1[g000], grid1[g100], tx);
+          const c10 = lerp(grid1[g010], grid1[g110], tx);
+          const c01 = lerp(grid1[g001], grid1[g101], tx);
+          const c11 = lerp(grid1[g011], grid1[g111], tx);
+          const n1 = lerp(lerp(c00, c10, tz), lerp(c01, c11, tz), ty);
+          if (n1 > 0.34 || n1 < -0.44) continue;
+          const d00 = lerp(grid2[g000], grid2[g100], tx);
+          const d10 = lerp(grid2[g010], grid2[g110], tx);
+          const d01 = lerp(grid2[g001], grid2[g101], tx);
+          const d11 = lerp(grid2[g011], grid2[g111], tx);
+          const n2 = lerp(lerp(d00, d10, tz), lerp(d01, d11, tz), ty);
+          // "espagueti": intersección de dos campos cercanos a un umbral
+          const tunnel = Math.abs(n1 - 0.12) + Math.abs(n2 + 0.05) < 0.085;
+          const cavern = n1 * n1 + n2 * n2 < 0.022 && y < SEA_LEVEL - 14;
+          const nearSurface = y > SEA_LEVEL + 38;
+          if (!nearSurface && (tunnel || cavern)) {
+            // Evitar abrir bajo el agua del océano
+            blocks[idx(x, y, z)] = y <= 9 ? B.lava : 0;
+          }
+        }
+      }
+    }
+  }
+
+  _placeOres(blocks, baseX, baseZ, B, biomes, heights) {
+    const n = this.nOre;
+    const seed = this.seed;
+    for (let z = 0; z < CS; z++) {
+      for (let x = 0; x < CS; x++) {
+        const wx = baseX + x,
+          wz = baseZ + z;
+        const ci = z * CS + x;
+        const surface = heights[ci];
+        const biomeId = biomes[ci];
+        const maxY = Math.min(surface - 1, SEA_LEVEL + 38);
+        for (let y = 1; y <= maxY; y++) {
+          if (blocks[idx(x, y, z)] !== B.stone) continue;
+          // Puerta barata por hash antes de evaluar ruido
+          const gate = hash3(wx, y, wz, seed ^ 0x0f0f);
+          if (gate > 0.35) continue;
+          if (y < 16 && gate > 0.3) {
+            const v = n.noise3(wx * 0.19, y * 0.19, wz * 0.19);
+            if (v > 0.3) {
+              blocks[idx(x, y, z)] = gate < 0.05 ? B.diamond : B.lumita;
+              continue;
+            }
+          }
+          if (y < SEA_LEVEL - 30 && gate > 0.27) {
+            const v = n.noise3(wx * 0.2 + 50, y * 0.2, wz * 0.2 - 20);
+            if (v > 0.3) {
+              blocks[idx(x, y, z)] = B.gold;
+              continue;
+            }
+          }
+          if (y < SEA_LEVEL + 2 && gate > 0.22) {
+            const v = n.noise3(wx * 0.21 - 30, y * 0.21 + 7, wz * 0.21 + 11);
+            if (v > 0.27) {
+              blocks[idx(x, y, z)] = B.iron;
+              continue;
+            }
+          }
+          if (y < SEA_LEVEL + 30 && gate > 0.2) {
+            const v = n.noise3(wx * 0.17 + 90, y * 0.17 - 40, wz * 0.17 + 33);
+            if (v > 0.25) {
+              blocks[idx(x, y, z)] = B.coal;
+              continue;
+            }
+          }
+          if (
+            biomeId === BIOME.MOUNTAINS &&
+            y > 10 &&
+            y < SEA_LEVEL + 2 &&
+            gate > 0.28
+          ) {
+            const v = n.noise3(wx * 0.24 + 17, y * 0.24, wz * 0.24 - 65);
+            if (v > 0.33) blocks[idx(x, y, z)] = B.emerald;
+          }
+        }
+      }
+    }
+  }
+
+  _placeTrees(blocks, heights, biomes, baseX, baseZ, B) {
+    const H = WORLD_HEIGHT;
+    const margin = 2;
+    for (let wz = baseZ - margin; wz < baseZ + CS + margin; wz++) {
+      for (let wx = baseX - margin; wx < baseX + CS + margin; wx++) {
+        if (Math.abs(wx) < 12 && Math.abs(wz) < 12) continue; // claro de aparición
+        const h = this.heightAt(wx, wz);
+        if (h <= SEA_LEVEL + 1 || h > H - 14) continue;
+        const biomeId = this.biomeAt(wx, wz);
+        const bi = this._biomeInfo(biomeId, B);
+        if (!bi.treeKey || !bi.treeChance) continue;
+        const r = hash2(wx, wz, this.seed ^ 0x1234);
+        // Bosques más densos en grupos
+        const density =
+          0.6 + 0.8 * (this.nDetail.noise2(wx / 28, wz / 28) + 0.5);
+        if (r > bi.treeChance * density) continue;
+        // Evitar árboles junto a otros demasiado pegados
+        const r2 = hash2(wx, wz, this.seed ^ 0x4321);
+        if (r2 < 0.35) continue;
+        this._buildTree(
+          blocks,
+          wx,
+          h,
+          wz,
+          bi.treeKind,
+          bi.treeKey,
+          baseX,
+          baseZ,
+          B,
+        );
+      }
+    }
+  }
+
+  _setIfInChunk(blocks, wx, wy, wz, baseX, baseZ, id, onlyAir = true) {
+    const H = WORLD_HEIGHT;
+    const x = wx - baseX,
+      z = wz - baseZ;
+    if (x < 0 || x >= CS || z < 0 || z >= CS || wy < 0 || wy >= H) return;
+    const i = idx(x, wy, z);
+    if (onlyAir && blocks[i] !== 0) return;
+    blocks[i] = id;
+  }
+
+  _buildTree(blocks, wx, groundY, wz, kind, key, baseX, baseZ, B) {
+    const seed = this.seed;
+    const rand = mulberry32(((wx * 73856093) ^ (wz * 19349663) ^ seed) >>> 0);
+    const logId = blockByName(key).id;
+    const leafKey =
+      {
+        oak: "leaves_oak",
+        birch: "leaves_birch",
+        spruce: "leaves_spruce",
+        jungle: "leaves_jungle",
+        swamp_oak: "leaves_oak",
+        acacia: "leaves_oak",
+      }[kind] ?? "leaves_oak";
+    const leafId = blockByName(leafKey).id;
+    const setLog = (x, y, z) =>
+      this._setIfInChunk(blocks, x, y, z, baseX, baseZ, logId, false);
+    const setLeaf = (x, y, z) =>
+      this._setIfInChunk(blocks, x, y, z, baseX, baseZ, leafId, true);
+
+    if (
+      kind === "oak" ||
+      kind === "birch" ||
+      kind === "swamp_oak" ||
+      kind === "acacia"
+    ) {
+      const trunkH =
+        kind === "birch"
+          ? 5 + Math.floor(rand() * 3)
+          : kind === "swamp_oak"
+            ? 5 + Math.floor(rand() * 2)
+            : kind === "acacia"
+              ? 4 + Math.floor(rand() * 2)
+              : 4 + Math.floor(rand() * 3);
+      for (let i = 1; i <= trunkH; i++) setLog(wx, groundY + i, wz);
+      const top = groundY + trunkH;
+      if (kind === "swamp_oak" || kind === "acacia") {
+        // copa ancha y plana
+        for (let dy = -1; dy <= 1; dy++) {
+          const rad = dy === 0 ? 3 : 2;
+          for (let dz = -rad; dz <= rad; dz++)
+            for (let dx = -rad; dx <= rad; dx++) {
+              if (
+                Math.abs(dx) === rad &&
+                Math.abs(dz) === rad &&
+                (dy !== 0 || rand() < 0.6)
+              )
+                continue;
+              if (dy === 1 && Math.abs(dx) + Math.abs(dz) > 2) continue;
+              setLeaf(wx + dx, top + dy, wz + dz);
+            }
+        }
+        setLeaf(wx, top + 2, wz);
+      } else {
+        // copa clásica en dos capas + cúpula
+        for (let dy = -2; dy <= 1; dy++) {
+          const rad = dy >= 0 ? 1 : 2;
+          for (let dz = -rad; dz <= rad; dz++)
+            for (let dx = -rad; dx <= rad; dx++) {
+              if (Math.abs(dx) === rad && Math.abs(dz) === rad) {
+                if (dy === 0 && rand() < 0.5) continue;
+                if (dy === -2 && rand() < 0.4) continue;
+              }
+              if (dy === -2 && Math.abs(dx) + Math.abs(dz) > 2) continue;
+              setLeaf(wx + dx, top + dy, wz + dz);
+            }
+        }
+      }
+    } else if (kind === "spruce" || kind === "jungle") {
+      const trunkH =
+        kind === "jungle"
+          ? 8 + Math.floor(rand() * 4)
+          : 6 + Math.floor(rand() * 4);
+      for (let i = 1; i <= trunkH; i++) setLog(wx, groundY + i, wz);
+      const top = groundY + trunkH;
+      if (kind === "spruce") {
+        for (let layer = 0; layer < 7; layer++) {
+          const y = top + 1 - layer;
+          if (y < groundY + 2) break;
+          let rad =
+            layer === 0
+              ? 0
+              : layer === 1
+                ? 1
+                : layer === 2
+                  ? 1
+                  : layer === 3
+                    ? 2
+                    : layer === 4
+                      ? 2
+                      : 3;
+          if (layer > 4) rad = 2;
+          for (let dz = -rad; dz <= rad; dz++)
+            for (let dx = -rad; dx <= rad; dx++) {
+              if (Math.abs(dx) + Math.abs(dz) > rad + 1) continue;
+              if (
+                Math.abs(dx) === rad &&
+                Math.abs(dz) === rad &&
+                rad > 1 &&
+                rand() < 0.6
+              )
+                continue;
+              setLeaf(wx + dx, y, wz + dz);
+            }
+        }
+      } else {
+        // jungla: copa ancha
+        for (let dy = -1; dy <= 1; dy++) {
+          const rad = dy === 0 ? 3 : 2;
+          for (let dz = -rad; dz <= rad; dz++)
+            for (let dx = -rad; dx <= rad; dx++) {
+              if (Math.abs(dx) === rad && Math.abs(dz) === rad) continue;
+              setLeaf(wx + dx, top + dy, wz + dz);
+            }
+        }
+        setLeaf(wx, top + 2, wz);
+        setLeaf(wx + 1, top + 2, wz);
+      }
+    }
+  }
+}
+
+// Tabla de mapeo bioma → bloques (se resuelve una vez por generador)
+const BIOME_INFO = (() => {
+  const m = [
+    // OCEAN
+    {
+      surfaceKey: "sand",
+      fillerKey: "sand",
+      underwaterKey: "gravel",
+      treeKey: null,
+      treeKind: null,
+      treeChance: 0,
+      grassChance: 0.02,
+      flowerChance: 0,
+    },
+    // BEACH
+    {
+      surfaceKey: "sand",
+      fillerKey: "sand",
+      underwaterKey: "sand",
+      treeKey: null,
+      treeKind: null,
+      treeChance: 0,
+      grassChance: 0.02,
+      flowerChance: 0,
+    },
+    // PLAINS
+    {
+      surfaceKey: "grass",
+      fillerKey: "dirt",
+      underwaterKey: "gravel",
+      treeKey: "log_oak",
+      treeKind: "oak",
+      treeChance: 0.004,
+      grassChance: 0.22,
+      flowerChance: 0.035,
+    },
+    // FOREST
+    {
+      surfaceKey: "grass",
+      fillerKey: "dirt",
+      underwaterKey: "gravel",
+      treeKey: "log_oak",
+      treeKind: "oak",
+      treeChance: 0.055,
+      grassChance: 0.14,
+      flowerChance: 0.015,
+    },
+    // BIRCH_FOREST
+    {
+      surfaceKey: "grass",
+      fillerKey: "dirt",
+      underwaterKey: "gravel",
+      treeKey: "log_birch",
+      treeKind: "birch",
+      treeChance: 0.055,
+      grassChance: 0.12,
+      flowerChance: 0.01,
+    },
+    // TAIGA
+    {
+      surfaceKey: "grass",
+      fillerKey: "dirt",
+      underwaterKey: "gravel",
+      treeKey: "log_spruce",
+      treeKind: "spruce",
+      treeChance: 0.05,
+      grassChance: 0.08,
+      flowerChance: 0,
+    },
+    // JUNGLE
+    {
+      surfaceKey: "grass",
+      fillerKey: "dirt",
+      underwaterKey: "gravel",
+      treeKey: "log_jungle",
+      treeKind: "jungle",
+      treeChance: 0.09,
+      grassChance: 0.3,
+      flowerChance: 0.01,
+    },
+    // DESERT
+    {
+      surfaceKey: "sand",
+      fillerKey: "sand",
+      underwaterKey: "sand",
+      treeKey: null,
+      treeKind: null,
+      treeChance: 0,
+      grassChance: 0,
+      flowerChance: 0,
+    },
+    // SAVANNA
+    {
+      surfaceKey: "grass",
+      fillerKey: "dirt",
+      underwaterKey: "gravel",
+      treeKey: "log_oak",
+      treeKind: "acacia",
+      treeChance: 0.008,
+      grassChance: 0.25,
+      flowerChance: 0,
+    },
+    // SWAMP
+    {
+      surfaceKey: "grass",
+      fillerKey: "dirt",
+      underwaterKey: "clay",
+      treeKey: "log_oak",
+      treeKind: "swamp_oak",
+      treeChance: 0.02,
+      grassChance: 0.1,
+      flowerChance: 0,
+    },
+    // MOUNTAINS
+    {
+      surfaceKey: "stone",
+      fillerKey: "stone",
+      underwaterKey: "gravel",
+      treeKey: "log_spruce",
+      treeKind: "spruce",
+      treeChance: 0.006,
+      grassChance: 0.02,
+      flowerChance: 0,
+    },
+    // SNOWY_TUNDRA
+    {
+      surfaceKey: "snow",
+      fillerKey: "dirt",
+      underwaterKey: "gravel",
+      treeKey: "log_spruce",
+      treeKind: "spruce",
+      treeChance: 0.004,
+      grassChance: 0,
+      flowerChance: 0,
+    },
+    // RIVER
+    {
+      surfaceKey: "sand",
+      fillerKey: "sand",
+      underwaterKey: "gravel",
+      treeKey: null,
+      treeKind: null,
+      treeChance: 0,
+      grassChance: 0.01,
+      flowerChance: 0,
+    },
+  ];
+  return m;
+})();
+
+/** Semilla legible para mostrar en la interfaz. */
+export function formatSeed(seed) {
+  return String(seed >>> 0);
+}

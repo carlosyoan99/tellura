@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tellura</title>
+    <link rel="stylesheet" href="/src/ui/hud.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="hud">
+      <div id="crosshair"></div>
+      <div id="debug" hidden></div>
+      <div id="toast"></div>
+      <div id="stats">
+        <div id="hearts"></div>
+        <div id="hunger"></div>
+      </div>
+      <div id="air"></div>
+      <div id="hotbar"></div>
+      <div id="hurt"></div>
+    </div>
+    <div id="inv" class="hide">
+      <div class="inv-panel">
+        <h2 id="inv-title">Inventario</h2>
+        <div id="inv-craft">
+          <div id="craft-grid"></div>
+          <span class="arrow">→</span>
+          <div id="craft-result"></div>
+        </div>
+        <div id="inv-cont" hidden></div>
+        <div id="inv-main"></div>
+        <div id="inv-hotbar"></div>
+        <p class="inv-help">
+          Clic izq.: coger/soltar · Clic der.: mitad/una · Mayús+clic: mover o
+          fabricar todo
+        </p>
+      </div>
+      <div id="cursor-stack"></div>
+    </div>
+    <div id="overlay">
+      <div class="panel">
+        <h1>TELLURA</h1>
+        <p class="sub" id="ov-sub">Iniciando…</p>
+        <div class="bar" id="ov-bar"><i></i></div>
+        <div id="worlds" hidden></div>
+        <form id="create" hidden>
+          <label
+            >Nombre del mundo
+            <input
+              id="opt-name"
+              type="text"
+              maxlength="40"
+              placeholder="Mundo nuevo"
+              autocomplete="off"
+            />
+          </label>
+          <label
+            >Semilla
+            <input
+              id="opt-seed"
+              type="text"
+              maxlength="32"
+              placeholder="aleatoria"
+              autocomplete="off"
+            />
+          </label>
+          <label
+            >Altura del mundo
+            <select id="opt-height">
+              <option value="128">128 · compacto</option>
+              <option value="192" selected>192 · equilibrado</option>
+              <option value="256">256 · profundo</option>
+            </select>
+          </label>
+          <label
+            >Latido
+            <select id="opt-latido">
+              <option value="explorador">
+                Explorador · el Latido solo premia
+              </option>
+              <option value="prospector">Prospector · premia y castiga</option>
+            </select>
+          </label>
+          <button type="submit">Crear mundo</button>
+        </form>
+        <button id="ov-btn" hidden>Jugar</button>
+        <button id="ov-save" class="ghost" hidden>Guardar</button>
+        <button id="ov-new" class="ghost" hidden>Salir al menú</button>
+        <ul class="keys">
+          <li>
+            <b>WASD</b> mover · <b>Espacio</b> saltar · <b>Shift</b> correr ·
+            <b>C</b> agacharse
+          </li>
+          <li>
+            <b>Clic izq.</b> romper · <b>Clic der.</b> colocar ·
+            <b>Rueda / 1-9</b> casilla
+          </li>
+          <li>
+            <b>E</b> inventario · <b>Clic der.</b> en banco, horno o cofre ·
+            <b>Clic der.</b> con comida: comer
+          </li>
+          <li>
+            <b>G</b> modo creativo (pruebas) · El mundo se guarda solo cada 30 s
+            y al pausar
+          </li>
+          <li>
+            <b>F</b> volar · <b>T</b> hora · <b>B</b> rotura rápida · <b>R</b> a
+            superficie
+          </li>
+          <li>
+            <b>- / =</b> distancia de render · <b>F3</b> depuración ·
+            <b>F11</b> pantalla completa · <b>H</b> hostiles sí/no
+          </li>
+        </ul>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
