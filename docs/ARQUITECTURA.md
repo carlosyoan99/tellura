@@ -23,7 +23,7 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 | `survival/`    | Vida, hambre, saturación, aire y muerte (lógica pura)                                                  |
 | `entities/`    | Criaturas (datos, IA, aparición), objetos sueltos y gestor de entidades; lógica pura sin Three.js      |
 | `persistence/` | Almacenes (archivos vía Tauri, IndexedDB y memoria), formato binario y serialización con validación    |
-| `workers/`     | `WorkerPool` y `chunkWorker` (generación y meshing fuera del hilo principal)                           |
+| `workers/`     | `WorkerPool` y `chunkWorker` (generación, luz local y meshing fuera del hilo principal)                |
 | `engine/`      | `Game`: crea sistemas, gestiona estados y el bucle                                                     |
 | `ui/`          | `Hud`, `InventoryUI`, vista de casillas y estilos                                                      |
 | `src-tauri/`   | Contenedor de escritorio en Rust: comandos de guardado (`store.rs`), configuración, permisos e iconos  |
@@ -33,8 +33,8 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 ## Flujo de un chunk
 
 1. `ChunkManager.update()` decide qué chunks faltan según la posición y la distancia de render.
-2. Un worker los **genera** (`WorldGenerator`) y devuelve bloques, alturas y biomas (buffers transferidos).
-3. En el hilo principal se **calcula la luz** (`computeChunkLight`).
+2. Un worker los **genera** (`WorldGenerator`) y calcula la **luz local** (`computeLocalLight`: cielo, emisores y BFS interno); devuelve bloques, luz, alturas y biomas (buffers transferidos).
+3. En el hilo principal se **intercambian los bordes** de luz con vecinos cargados (`propagateChunkBorders`); si el chunk tiene ediciones guardadas, se recalcula la luz completa (`computeChunkLight`).
 4. Cuando el chunk y sus 8 vecinos están iluminados, un worker lo **malla** (`meshChunk`).
 5. `Renderer.createChunkMeshes` crea las `BufferGeometry` (capa sólida y capa de agua).
 6. Al alejarse, el chunk se descarga y, si estaba modificado, se guarda una copia.
@@ -43,7 +43,7 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 
 - **Chunk:** 16×16×H en `Uint8Array` (H = 128, 192 o 256), índice `y*256 + z*16 + x` (máximo 65 535, cabe sin cambios para H=256). Las alturas de columna también caben en un byte. La luz va empaquetada en un byte (cielo en los 4 bits altos, bloque en los bajos).
 - **IDs de bloque:** se asignan por **orden de registro** y se comparten con los workers. **Nunca reordenar `blocks.js`; solo añadir al final** (si no, los mundos guardados se corrompen).
-- **Meshing:** caras visibles con _smooth lighting_ y AO horneados por vértice. El shader recibe `aLight = (cielo, bloque, ao)` y el uniform `uDay`, así el ciclo día/noche no obliga a re-mallar.
+- **Meshing:** caras visibles con _smooth lighting_ y AO horneados por vértice. El shader recibe `aLight = (cielo, bloque, ao)`, los uniforms `uDay`/`uTime` y la luz portátil `uHeld`/`uHeldPos` (antorcha/farol en mano), así el ciclo día/noche no obliga a re-mallar.
 - **Agua:** capa Three.js 1 (la cámara la habilita); material transparente con onda.
 - **Física:** AABB por ejes (X, Y, Z) con sub-pasos.
 - **Determinismo:** misma semilla, mismo mundo (cubierto por pruebas).
@@ -82,7 +82,7 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 - **Fuente única:** `config.js` exporta `WORLD_HEIGHT`, `SEA_LEVEL`, `SNOW_LINE` y `CHUNK_VOLUME` como **enlaces vivos** (`export let`). `setWorldHeight(h)` los actualiza y valida que `h` sea 128, 192 o 256.
 - **Nivel del mar:** `SEA_LEVEL = WORLD_HEIGHT - 66`: 62, 126 y 190. Todo lo vertical del generador (relieve base, océanos, cuevas, minerales, umbrales de montaña en `pickBiome`) se mide desde el nivel del mar; con 128 el resultado es idéntico al original.
 - **Minerales:** carbón, hierro y oro dependen de la profundidad bajo el mar; diamante y **Lumita** (`veta_lumita`) se mantienen en y<16, cerca de la base. Pendiente: llevar la Lumita a la capa Mares Huecos, como indica el diseño.
-- **Workers:** el mensaje `init` incluye `height`; cada worker llama a `setWorldHeight` antes de crear el generador. El generador lee `WORLD_HEIGHT` al generar (no al importar), por eso un cambio de mundo no deja valores antiguos.
+- **Workers:** el mensaje `init` incluye `height`; cada worker llama a `setWorldHeight` antes de crear el generador. El generador y `computeLocalLight` leen `WORLD_HEIGHT` al ejecutar (no al importar), por eso un cambio de mundo no deja valores antiguos.
 - **Cambio de mundo:** `ChunkManager.setWorld(seed, dimension, modifiedData, height)` vacía los chunks, aplica la nueva altura y reinicia los workers.
 - **Capas:** `getLayers()` y `layerAt(y)` calculan las capas del diseño (Altos, Raíces, Mares Huecos, Corazón) a partir de la altura actual.
 - **Persistencia:** `height`, `seed` y `latido` se guardan en los metadatos de cada mundo y se validan al cargar (`src/persistence/serialize.js` y `docs/SUPERVIVENCIA-Y-GUARDADO.md`); la altura no se puede cambiar en un mundo ya creado.

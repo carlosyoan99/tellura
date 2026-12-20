@@ -19,27 +19,51 @@ const withBlk = (v, b) => (v & 0xf0) | b;
 
 /** Propagación global a través de chunks cargados. seeds = [x,y,z,x,y,z,...] */
 export function propagateLight(world, seeds) {
-  let head = 0;
-  while (head < seeds.length) {
-    const x = seeds[head++],
-      y = seeds[head++],
-      z = seeds[head++];
+  // Cola con referencia de chunk y coordenadas locales: evita resolver
+  // claves de chunk en cada paso del BFS (es el bucle más caliente).
+  const qC = [],
+    qX = [],
+    qY = [],
+    qZ = [];
+  for (let i = 0; i < seeds.length; i += 3) {
+    const x = seeds[i],
+      y = seeds[i + 1],
+      z = seeds[i + 2];
     if (y < 0 || y >= H) continue;
-    const chunk = world.getChunkAt(x >> 4, z >> 4);
-    if (!chunk) continue;
-    const li = (y << 8) | ((z & 15) << 4) | (x & 15);
+    const c = world.getChunkAt(x >> 4, z >> 4);
+    if (!c) continue;
+    qC.push(c);
+    qX.push(x & 15);
+    qY.push(y);
+    qZ.push(z & 15);
+  }
+  let head = 0;
+  while (head < qC.length) {
+    const chunk = qC[head],
+      lx = qX[head],
+      y = qY[head],
+      lz = qZ[head];
+    head++;
+    const li = (y << 8) | (lz << 4) | lx;
     const v = chunk.light[li];
     const sky = v >> 4;
     const blk = v & 15;
     if (sky === 0 && blk === 0) continue;
     for (let d = 0; d < 6; d++) {
-      const nx = x + DIRS[d][0],
-        ny = y + DIRS[d][1],
-        nz = z + DIRS[d][2];
+      const ny = y + DIRS[d][1];
       if (ny < 0 || ny >= H) continue;
-      const nchunk = world.getChunkAt(nx >> 4, nz >> 4);
-      if (!nchunk) continue;
-      const nli = (ny << 8) | ((nz & 15) << 4) | (nx & 15);
+      let nlx = lx + DIRS[d][0],
+        nlz = lz + DIRS[d][2];
+      let nchunk = chunk;
+      if (nlx < 0 || nlx > 15 || nlz < 0 || nlz > 15) {
+        const ncx = chunk.cx + (nlx < 0 ? -1 : nlx > 15 ? 1 : 0);
+        const ncz = chunk.cz + (nlz < 0 ? -1 : nlz > 15 ? 1 : 0);
+        nchunk = world.getChunkAt(ncx, ncz);
+        if (!nchunk) continue;
+        nlx = (nlx + 16) & 15;
+        nlz = (nlz + 16) & 15;
+      }
+      const nli = (ny << 8) | (nlz << 4) | nlx;
       const nid = nchunk.blocks[nli];
       const def = getBlock(nid);
       const op = def.lightOpacity;
@@ -62,28 +86,19 @@ export function propagateLight(world, seeds) {
           changed = true;
         }
       }
-      if (changed) seeds.push(nx, ny, nz);
+      if (changed) {
+        qC.push(nchunk);
+        qX.push(nlx);
+        qY.push(ny);
+        qZ.push(nlz);
+      }
     }
   }
 }
 
 /** BFS local dentro de un chunk recién generado (rápido, sin lookups globales). */
-function localBfs(chunk) {
+function localBfs(chunk, qx, qy, qz) {
   const { blocks, light } = chunk;
-  // Semillas: todas las celdas con luz no nula
-  const qx = [],
-    qy = [],
-    qz = [];
-  for (let i = 0; i < light.length; i++) {
-    if (light[i] !== 0) {
-      const x = i & 15,
-        z = (i >> 4) & 15,
-        y = i >> 8;
-      qx.push(x);
-      qy.push(y);
-      qz.push(z);
-    }
-  }
   let head = 0;
   while (head < qx.length) {
     const x = qx[head],
@@ -94,6 +109,7 @@ function localBfs(chunk) {
     const v = light[i];
     const sky = v >> 4,
       blk = v & 15;
+    if (sky === 0 && blk === 0) continue;
     for (let d = 0; d < 6; d++) {
       const nx = x + DIRS[d][0],
         ny = y + DIRS[d][1],
@@ -129,11 +145,10 @@ function localBfs(chunk) {
   }
 }
 
-/** Calcula la luz de un chunk desde cero y la propaga a los vecinos cargados. */
-export function computeChunkLight(world, chunk) {
-  const { blocks, light } = chunk;
-  chunk.light = light || new Uint8Array(blocks.length);
-  light.fill(0);
+/** Calcula la luz local de un chunk (cielo, emisores y BFS interno).
+ *  No toca vecinos: apta para ejecutarse en el worker de chunks. */
+export function computeLocalLight(blocks) {
+  const light = new Uint8Array(blocks.length);
 
   // 1. Luz del cielo por columna
   for (let z = 0; z < 16; z++) {
@@ -150,47 +165,117 @@ export function computeChunkLight(world, chunk) {
     }
   }
 
-  // 2. Emisores de luz de bloque
+  // 2. Emisores de luz de bloque y semillas de BFS local
+  const qx = [],
+    qy = [],
+    qz = [];
   for (let i = 0; i < blocks.length; i++) {
     const def = getBlock(blocks[i]);
-    if (def.light > 0) light[i] = withBlk(light[i], def.light);
+    if (def.light > 0) {
+      light[i] = withBlk(light[i], def.light);
+      qx.push(i & 15);
+      qy.push(i >> 8);
+      qz.push((i >> 4) & 15);
+    }
   }
 
-  // 3. BFS local
-  localBfs(chunk);
-
-  // 4. Propagar a/desde vecinos cargados
-  const baseX = chunk.cx * 16,
-    baseZ = chunk.cz * 16;
-  const seeds = [];
-  for (let i = 0; i < light.length; i++) {
-    if (light[i] !== 0)
-      seeds.push(baseX + (i & 15), i >> 8, baseZ + ((i >> 4) & 15));
-  }
-  // Bordes de vecinos cargados (para que su luz entre en este chunk)
-  for (let dz = -1; dz <= 1; dz++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      if (dx === 0 && dz === 0) continue;
-      const n = world.getChunkAt(chunk.cx + dx, chunk.cz + dz);
-      if (!n) continue;
-      // Sólo la franja fronteriza que mira hacia este chunk
-      const xs = dx === -1 ? [15] : dx === 1 ? [0] : null;
-      const zs = dz === -1 ? [15] : dz === 1 ? [0] : null;
-      for (let z = 0; z < 16; z++) {
-        for (let x = 0; x < 16; x++) {
-          if (xs && !xs.includes(x)) continue;
-          if (zs && !zs.includes(z)) continue;
-          if (!xs && !zs) continue;
-          for (let y = 0; y < H; y++) {
-            const i = (y << 8) | (z << 4) | x;
-            if (n.light[i] !== 0) seeds.push(n.cx * 16 + x, y, n.cz * 16 + z);
+  // 3. Sembrar solo los bordes donde la luz del cielo puede difundirse
+  //    lateralmente (diferencia > 1); el resto de columnas ya es uniforme.
+  for (let z = 0; z < 16; z++) {
+    for (let x = 0; x < 16; x++) {
+      if (x < 15) {
+        for (let y = 0; y < H; y++) {
+          const i = (y << 8) | (z << 4) | x;
+          const a = light[i] >> 4,
+            b = light[i + 1] >> 4;
+          if (a > b + 1) {
+            qx.push(x);
+            qy.push(y);
+            qz.push(z);
+          } else if (b > a + 1) {
+            qx.push(x + 1);
+            qy.push(y);
+            qz.push(z);
+          }
+        }
+      }
+      if (z < 15) {
+        for (let y = 0; y < H; y++) {
+          const i = (y << 8) | (z << 4) | x;
+          const a = light[i] >> 4,
+            b = light[i + 16] >> 4;
+          if (a > b + 1) {
+            qx.push(x);
+            qy.push(y);
+            qz.push(z);
+          } else if (b > a + 1) {
+            qx.push(x);
+            qy.push(y);
+            qz.push(z + 1);
           }
         }
       }
     }
   }
+
+  localBfs({ blocks, light }, qx, qy, qz);
+  return light;
+}
+
+/** Empuja la luz del chunk contra sus vecinos cargados (intercambio de bordes). */
+export function propagateChunkBorders(world, chunk) {
+  const { light } = chunk;
+  const baseX = chunk.cx * 16,
+    baseZ = chunk.cz * 16;
+  const seeds = [];
+  const sides = [
+    [1, 0, 15],
+    [-1, 0, 0],
+    [0, 1, 15],
+    [0, -1, 0],
+  ];
+  for (const [dx, dz, edge] of sides) {
+    const n = world.getChunkAt(chunk.cx + dx, chunk.cz + dz);
+    if (!n) continue;
+    for (let t = 0; t < 16; t++) {
+      const x = dx === 0 ? t : edge,
+        z = dz === 0 ? t : edge;
+      const nlx = dx === 1 ? 0 : dx === -1 ? 15 : x;
+      const nlz = dz === 1 ? 0 : dz === -1 ? 15 : z;
+      const ox = baseX + x,
+        oz = baseZ + z;
+      const nwx = n.cx * 16 + nlx,
+        nwz = n.cz * 16 + nlz;
+      for (let y = 0; y < H; y++) {
+        const i = (y << 8) | (z << 4) | x;
+        const ni = (y << 8) | (nlz << 4) | nlx;
+        // Un bloque opaco no deja pasar luz: no hace falta sembrar el par.
+        if (getBlock(n.blocks[ni]).lightOpacity >= 15) continue;
+        const lv = light[i],
+          nv = n.light[ni];
+        // Solo sembrar si la diferencia supera la pérdida mínima de 1.
+        const aSky = lv >> 4,
+          bSky = nv >> 4;
+        if (aSky > bSky + 1) seeds.push(ox, y, oz);
+        else if (bSky > aSky + 1) seeds.push(nwx, y, nwz);
+        const aBlk = lv & 15,
+          bBlk = nv & 15;
+        if (aBlk > bBlk + 1) seeds.push(ox, y, oz);
+        else if (bBlk > aBlk + 1) seeds.push(nwx, y, nwz);
+      }
+    }
+  }
   propagateLight(world, seeds);
   world.markChunkDirty(chunk);
+}
+
+/** Calcula la luz de un chunk desde cero y la propaga a los vecinos cargados. */
+export function computeChunkLight(world, chunk) {
+  const light = computeLocalLight(chunk.blocks);
+  if (chunk.light && chunk.light.length === light.length)
+    chunk.light.set(light);
+  else chunk.light = light;
+  propagateChunkBorders(world, chunk);
 }
 
 /**

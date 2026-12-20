@@ -179,6 +179,8 @@ export class Renderer {
     }
     u.uDay.value = sky.daylight;
     u.uTime.value = time;
+    u.uHeld.value = Math.max(0, Math.min(1, Number(opts.heldLight) || 0));
+    u.uHeldPos.value.copy(cam.position);
 
     this.renderer.render(this.scene, cam);
   }

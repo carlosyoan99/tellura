@@ -6,6 +6,7 @@ import {
   MAX_HEALTH,
   MAX_FOOD,
   MAX_AIR,
+  darknessRate,
 } from "../src/survival/Survival.js";
 import { harvestInfo, rollBonusDrops } from "../src/items/harvest.js";
 import { blockByName } from "../src/blocks/BlockRegistry.js";
@@ -219,4 +220,29 @@ test("contenedores: reparto de pilas y gestor por posición", () => {
   assert.equal(be.get(1, 2, 3), a);
   assert.equal(be.remove(1, 2, 3), a);
   assert.equal(be.get(1, 2, 3), null);
+});
+
+test("supervivencia: capas profundas aceleran la penumbra y la luz en mano protege", () => {
+  // La penumbra crece con la profundidad.
+  assert.ok(darknessRate("corazon") > darknessRate("mares"));
+  assert.ok(darknessRate("mares") > darknessRate("raices"));
+  assert.ok(darknessRate("raices") > darknessRate("altos"));
+  assert.equal(darknessRate("altos"), 0.7);
+
+  // Simular 30 s a oscuras en Raíces frente a Corazón: el Corazón daña antes.
+  const shallow = new Survival();
+  const deep = new Survival();
+  for (let i = 0; i < 30; i++) {
+    shallow.update(1, { x: 0, z: 0, light: 0, darkMul: 1 });
+    deep.update(1, { x: 0, z: 0, light: 0, darkMul: 1.9 });
+  }
+  assert.ok(shallow.health < 20);
+  assert.ok(deep.health < shallow.health);
+
+  // Llevar luz en mano evita por completo el daño de penumbra.
+  const lit = new Survival();
+  for (let i = 0; i < 60; i++)
+    lit.update(1, { x: 0, z: 0, light: 14, darkMul: 1.9 });
+  assert.equal(lit.health, 20);
+  assert.equal(lit.darkTimer, 0);
 });

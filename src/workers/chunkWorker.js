@@ -3,6 +3,7 @@ import "../blocks/blocks.js";
 import { setWorldHeight } from "../config.js";
 import { WorldGenerator } from "../terrain/WorldGenerator.js";
 import { meshChunk } from "../rendering/Mesher.js";
+import { computeLocalLight } from "../lighting/LightEngine.js";
 
 let generator = null;
 
@@ -18,6 +19,7 @@ self.onmessage = (e) => {
     if (msg.type === "generate") {
       if (!generator) throw new Error("Worker sin inicializar");
       const r = generator.generateChunk(msg.cx, msg.cz);
+      const light = computeLocalLight(r.blocks);
       self.postMessage(
         {
           type: "generated",
@@ -25,11 +27,18 @@ self.onmessage = (e) => {
           cx: msg.cx,
           cz: msg.cz,
           blocks: r.blocks,
+          light,
           heights: r.heights,
           biomes: r.biomes,
           veins: r.veins,
         },
-        [r.blocks.buffer, r.heights.buffer, r.biomes.buffer, r.veins.buffer],
+        [
+          r.blocks.buffer,
+          light.buffer,
+          r.heights.buffer,
+          r.biomes.buffer,
+          r.veins.buffer,
+        ],
       );
       return;
     }

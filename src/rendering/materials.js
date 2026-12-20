@@ -19,6 +19,7 @@ const VERT = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vLight;
   varying vec3 vTint;
+  varying vec3 vWorldPos;
   varying float vFogDepth;
   uniform float uTime;
   uniform float uWave;
@@ -30,6 +31,7 @@ const VERT = /* glsl */ `
     if (uWave > 0.0) {
       pos.y += sin(pos.x * 0.8 + pos.z * 0.65 + uTime * 1.9) * 0.035;
     }
+    vWorldPos = (modelMatrix * vec4(pos, 1.0)).xyz;
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     vFogDepth = -mv.z;
     gl_Position = projectionMatrix * mv;
@@ -46,9 +48,12 @@ const FRAG = /* glsl */ `
   uniform float uAlphaTest;
   uniform float uOpacity;
   uniform float uWaterTint;
+  uniform float uHeld;
+  uniform vec3 uHeldPos;
   varying vec2 vUv;
   varying vec3 vLight;
   varying vec3 vTint;
+  varying vec3 vWorldPos;
   varying float vFogDepth;
 
   void main() {
@@ -71,6 +76,15 @@ const FRAG = /* glsl */ `
     // Ambiente mínimo: la oscuridad sigue siendo peligrosa, pero no negra plana.
     lightCol = max(lightCol, vec3(0.028, 0.03, 0.04));
 
+    // Luz portátil (antorcha/farol en mano): halo cálido con parpadeo suave.
+    if (uHeld > 0.0) {
+      float d = length(vWorldPos - uHeldPos);
+      float att = clamp(1.0 - d / 7.5, 0.0, 1.0);
+      att *= att;
+      float flick = 0.88 + 0.12 * sin(uTime * 9.0 + sin(uTime * 5.3));
+      lightCol += vec3(1.0, 0.74, 0.42) * att * uHeld * flick;
+    }
+
     vec3 col = tex.rgb * vTint;
     if (uWaterTint > 0.5) col = mix(col, vec3(0.12, 0.36, 0.75), 0.45);
     vec3 lit = col * lightCol * shade;
@@ -90,6 +104,8 @@ export function createChunkMaterials(atlasTexture) {
     uFogColor: { value: new THREE.Color(0.7, 0.82, 1.0) },
     uFogNear: { value: 60.0 },
     uFogFar: { value: 110.0 },
+    uHeld: { value: 0.0 },
+    uHeldPos: { value: new THREE.Vector3() },
   };
 
   const solid = new THREE.ShaderMaterial({

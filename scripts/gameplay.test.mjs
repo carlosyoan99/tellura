@@ -31,6 +31,11 @@ import {
 import { RECIPES } from "../src/crafting/recipes.js";
 import { getItem } from "../src/items/ItemRegistry.js";
 import { TEXTURE_NAMES } from "../src/textures/TextureList.js";
+import {
+  heldLightOf,
+  survivalLight,
+  hasNearbyLight,
+} from "../src/gameplay/light.js";
 
 function flatWorld(range = 1) {
   const w = new World();
@@ -303,4 +308,26 @@ test("recetas y objetos nuevos: cobre, jungla, Faro, cama, puerta y cuerdas", ()
     "anclaje_cuerda",
   ])
     assert.ok(TEXTURE_NAMES.includes(tex), `falta textura ${tex}`);
+});
+
+test("luz portátil: antorcha/farol y luz efectiva de penumbra", () => {
+  assert.equal(heldLightOf(getItem("torch")), 14);
+  assert.equal(heldLightOf(getItem("farol_portatil")), 14);
+  assert.equal(heldLightOf(getItem("luz_fanal")), 12);
+  assert.equal(heldLightOf(getItem("dirt")), 0);
+  assert.equal(heldLightOf(null), 0);
+
+  // Noche en superficie: el cielo abierto nunca cae en penumbra peligrosa.
+  assert.ok(survivalLight(0xf0, 0.2, 0) >= 4);
+  // Cueva sin luz ni objeto: oscuridad total.
+  assert.equal(survivalLight(0x00, 1, 0), 0);
+  // La luz en mano salva de la penumbra aunque la cueva esté a oscuras.
+  assert.equal(survivalLight(0x00, 1, heldLightOf(getItem("torch"))), 14);
+  // Luz de bloque se conserva.
+  assert.equal(survivalLight(0x08, 1, 0), 8);
+
+  const w = flatWorld(0);
+  w.setBlock(4, 10, 4, blockByName("torch").id);
+  assert.equal(hasNearbyLight(w, { x: 4, y: 10, z: 4 }, 2), true);
+  assert.equal(hasNearbyLight(w, { x: 4, y: 20, z: 4 }, 2), false);
 });

@@ -18,7 +18,11 @@ import { JournalUI } from "../ui/JournalUI.js";
 import { AudioEngine } from "../audio/AudioEngine.js";
 import { Inventory } from "../inventory/Inventory.js";
 import { BlockEntities } from "../inventory/Containers.js";
-import { Survival, DEATH_MESSAGES } from "../survival/Survival.js";
+import {
+  Survival,
+  DEATH_MESSAGES,
+  darknessRate,
+} from "../survival/Survival.js";
 import { openStorage } from "../persistence/Storage.js";
 import {
   buildRecord,
@@ -48,7 +52,11 @@ import {
   ROPE_SAFE_FALL_SPEED,
 } from "../gameplay/ropes.js";
 import { nearVeins } from "../gameplay/veins.js";
-import { hasNearbyLight } from "../gameplay/light.js";
+import {
+  hasNearbyLight,
+  heldLightOf,
+  survivalLight,
+} from "../gameplay/light.js";
 import {
   ListenMachine,
   collectListenPoints,
@@ -109,6 +117,7 @@ export class Game {
     this.listenRenderer = new ListenRenderer(this.renderer.scene);
     this.listen = new ListenMachine();
     this._listenPressed = false;
+    this._heldLight = 0;
     this._entCtx = null;
     this.input = new Input(this.canvas);
     this.player = new Player(this);
@@ -493,7 +502,8 @@ export class Game {
     c.hostiles = this.settings.get("hostiles");
     c.latido = this.world.latido;
     const stack = this.inventory.slots[this.interaction.slot];
-    const held = stack ? (getItem(stack.id)?.heldLight ?? 0) : 0;
+    const held = stack ? heldLightOf(getItem(stack.id)) : 0;
+    this._heldLight = held;
     c.heldLight = held;
     // Antorcha/farol en la mano o luz colocada a ≤ 6 bloques de Runa
     c.playerLight = held > 0 || hasNearbyLight(this.world, p.pos, 6);
@@ -1204,6 +1214,7 @@ export class Game {
       this.renderer.render(dt, this.time, {
         underwater: false,
         renderDistance: rd,
+        heldLight: 0,
       });
       return;
     }
@@ -1252,9 +1263,13 @@ export class Game {
           const rawLight = this.world.isLoadedAt(bx, bz)
             ? this.world.getLight(bx, by, bz)
             : 15;
-          const light = Math.max(
-            rawLight & 15,
-            Math.round((rawLight >> 4) * (this.renderer.sky.daylight ?? 1)),
+          const heldStack = this.inventory.slots[this.interaction.slot];
+          const held = heldStack ? heldLightOf(getItem(heldStack.id)) : 0;
+          this._heldLight = held;
+          const light = survivalLight(
+            rawLight,
+            this.renderer.sky.daylight ?? 1,
+            held,
           );
           this.survival.update(dt, {
             x: p.pos.x,
@@ -1264,12 +1279,17 @@ export class Game {
             inWater: p.inWater,
             exhaustionMul: this.listen.hungerMultiplier,
             light,
+            darkMul: darknessRate(layerAt(by).id),
           });
           if (light <= 1 && !this.interaction.creative) {
             this._darkWarn = (this._darkWarn ?? 0) + dt;
             if (this._darkWarn >= 4) {
               this._darkWarn = 0;
-              this.hud.toast("La penumbra te consume. Busca luz.");
+              this.hud.toast(
+                held > 0
+                  ? "La penumbra te consume. Acerca la luz."
+                  : "La penumbra te consume. Busca luz.",
+              );
             }
           } else if (light <= 3 && !this.interaction.creative) {
             this._darkWarn = (this._darkWarn ?? 0) + dt;
@@ -1315,10 +1335,22 @@ export class Game {
       world: this.world,
       daylight: this.renderer.sky.daylight,
       camera: this.renderer.camera,
+      heldLight:
+        this.state === "playing" ||
+        this.state === "inventory" ||
+        this.state === "journal"
+          ? Math.min(1, this._heldLight / 12)
+          : 0,
     });
     this.renderer.render(dt, this.time, {
       underwater: p.submerged,
       renderDistance: rd,
+      heldLight:
+        this.state === "playing" ||
+        this.state === "inventory" ||
+        this.state === "journal"
+          ? Math.min(1, this._heldLight / 12)
+          : 0,
     });
     this.hud.update(dt);
   }

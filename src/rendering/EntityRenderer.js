@@ -198,8 +198,20 @@ export class EntityRenderer {
       Math.floor(m.pos.z),
       env.daylight,
     );
+    let lit = light / 15;
+    const held = Math.max(0, Math.min(1, Number(env.heldLight) || 0));
+    if (held > 0) {
+      const cam = env.camera.position;
+      const d = Math.hypot(
+        m.pos.x - cam.x,
+        m.pos.y + m.height / 2 - cam.y,
+        m.pos.z - cam.z,
+      );
+      const near = Math.max(0, 1 - d / 8);
+      lit = Math.max(lit, near * near * held);
+    }
     const biolum = Number(model.biolum) || 0;
-    const b = model.glow ? 1 : Math.max(biolum, 0.22 + 0.78 * (light / 15));
+    const b = model.glow ? 1 : Math.max(biolum, 0.22 + 0.78 * lit);
     const hurt = m.hurtTimer > 0 ? Math.min(1, m.hurtTimer / 0.25) : 0;
     const fusePulse =
       model.swell && m.fuse > 0 && Math.sin(m.fuse * 24) > 0 ? 0.35 : 0;

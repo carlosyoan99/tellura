@@ -19,3 +19,25 @@ export function hasNearbyLight(world, pos, radius = 6) {
       }
   return false;
 }
+
+/** Luz (0..15) que aporta un objeto sostenido en la mano (antorcha, farol…). */
+export function heldLightOf(item) {
+  const v = Number(item?.heldLight) || 0;
+  return Math.max(0, Math.min(15, Math.round(v)));
+}
+
+/**
+ * Luz efectiva para la penumbra a partir de la luz cruda del mundo
+ * (nibble alto cielo, bajo bloque), la luz del día y la luz en mano.
+ * Bajo cielo abierto de noche nunca baja del umbral seguro (4).
+ */
+export function survivalLight(raw, daylight = 1, held = 0) {
+  const v = raw | 0;
+  const block = v & 15;
+  const skyRaw = v >> 4;
+  const day = Math.max(0.15, Math.min(1, Number(daylight) || 1));
+  let sky = Math.round(skyRaw * day);
+  if (skyRaw >= 10) sky = Math.max(sky, 4);
+  const h = Math.max(0, Math.min(15, Math.round(Number(held) || 0)));
+  return Math.max(block, sky, h);
+}

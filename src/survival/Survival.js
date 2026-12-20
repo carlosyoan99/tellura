@@ -14,6 +14,18 @@ export const DEATH_MESSAGES = {
   generic: "Has muerto.",
 };
 
+/** La penumbra es más agresiva cuanto más profundo es el mundo. */
+export const DARKNESS_BY_LAYER = {
+  altos: 0.7,
+  raices: 1,
+  mares: 1.4,
+  corazon: 1.9,
+};
+
+export function darknessRate(layerId) {
+  return DARKNESS_BY_LAYER[layerId] ?? 1;
+}
+
 export class Survival {
   /** opts: { isCreative(): bool, onHurt(), onDeath(source) } */
   constructor(opts = {}) {
@@ -122,14 +134,15 @@ export class Survival {
     const light = Number(c.light);
     const dark = Number.isFinite(light) && light <= 1;
     const dim = Number.isFinite(light) && light > 1 && light <= 3;
+    const darkMul = Math.max(0.1, Math.min(4, Number(c.darkMul) || 1));
     if (dark) {
-      this.darkTimer += dt;
+      this.darkTimer += dt * darkMul;
       if (this.darkTimer >= 4) {
         this.darkTimer = 0;
         this.damage(1, "darkness");
       }
     } else if (dim) {
-      this.darkTimer += dt * 0.45;
+      this.darkTimer += dt * 0.45 * darkMul;
       if (this.darkTimer >= 8) {
         this.darkTimer = 0;
         this.damage(1, "darkness");

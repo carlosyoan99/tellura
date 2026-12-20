@@ -27,6 +27,16 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 
 ## Hecho recientemente
 
+### 0.7 La forma (en curso)
+
+- Menú por pestañas (Mundos, Crear mundo, Configuración, Ayuda, Acerca de) y pulido de HUD.
+- Nubes con volumen y tinte de atardecer; iluminación más contrastada; animación de criaturas pulida.
+- Penumbra peligrosa por capas y luz en mano (antorcha/farol) que ilumina alrededor y protege.
+- Partículas procedurales al romper/colocar bloques y golpear criaturas.
+- **Rendimiento de luz:** cálculo local movido al worker de chunks y propagación de bordes optimizada (ver más abajo).
+
+### 0.2–0.3 (cerradas salvo pulido visual)
+
 - Fase 6 de 0.3: motor de audio Web Audio 100 % procedural (`src/audio/Synth.js`, `Mix.js`, `AudioEngine.js`), integrado en jugador, interacción, criaturas, Faro/cama/cuerda, Escuchar y eventos del bus; volumen y música reactiva en ajustes.
 - Fase 5 de 0.3: Diario del Prospector (J), encargos deterministas, hitos y bestiario (`src/story/Journal.js`, `src/ui/JournalUI.js`).
 - Fase 4 de 0.3: IA no obligatoria, Fanal y Cangrejo.
@@ -36,12 +46,14 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - Altura de mundo variable (128, 192 por defecto, 256), con pantalla de creación de mundo (semilla, altura y modo del Latido) y capas verticales calculadas.
 - Generador y umbrales de bioma medidos desde el nivel del mar; pruebas para los tres tamaños.
 
+### Fases base
+
 - Fase 6: inventario, recetas, herramientas con niveles y modo de pruebas (tecla G).
 - Fases 7 y 11: supervivencia, horno y cofre, y guardado de mundos con validación de integridad.
 - Fase 8: criaturas, combate, objetos sueltos y mochila al morir.
 - Envoltorio de escritorio con Tauri v2 y guardado de mundos en archivos con escritura atómica.
 - Limpieza de nombres de bloques propios (`veta_lumita`, `farol_de_cristal`, `banco_de_trabajo`...).
-- Revisión documental completa (ver `docs/REVISION.md`): nombre de **Runa**, prehistoria/historia/futuros (`docs/CRONICA.md`), misiones y objetivos (`docs/MISIONES-Y-OBJETIVOS.md`), contrato de características y decisiones D1–D12 cerradas.
+- Revisión documental completa (ver `docs/REVISION.md`): nombre de **Runa**, prehistoria/historia y futuros (`docs/CRONICA.md`), misiones y objetivos (`docs/MISIONES-Y-OBJETIVOS.md`), contrato de características y decisiones D1–D12 cerradas.
 
 ## Siguiente bloque de trabajo
 
@@ -54,7 +66,8 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 
 ## Faltantes / implementado a medias (auditoría rápida)
 
-- **0.3 visual (Fase 7):** falta juice completo (partículas de rotura/golpe, sacudida opcional, mejor feedback de colocar/romper/comer) y más identidad visual en juego.
+- **0.3 visual (Fase 7):** partículas de rotura/colocación/golpe hechas; falta sacudida opcional de cámara (con reduced-motion), feedback de comer/daño y más identidad visual en juego.
+- **Luz:** cálculo local hecho en el worker (`computeLocalLight`); bordes en hilo principal (~0,3 ms mediana, ~5 ms p95). Medición en navegador pendiente por el autor.
 - **Sonido:** base procedural hecha (0.3); falta mezcla fina por bioma/profundidad, más variantes, subtítulos/accesibilidad y ajustes avanzados (0.6/0.9).
 - **Encuentros del Director:** anunciados y registrados, pero sin mecánicas completas de seguimiento/comida/guía/recompensa (Trufo, Zorro guía, Fanal perdida).
 - **Mundo vivo:** sin partículas, sin cría/reproducción, sin clima/luna, sin fluidos dinámicos completos.
@@ -84,4 +97,12 @@ Cada nombre es un criterio de cierre: la versión se da por terminada cuando su 
 
 ## Criterio de cierre de fase
 
-Cada fase se cierra solo si: `npm test` pasa, `npm run build` compila sin errores, se revisa en navegador sin errores de consola, el rendimiento es estable y no se rompe nada de las fases anteriores.
+Cada fase se cierra solo si: `npm test` y `npm run prettier:check` pasan (agente), la revisión en navegador/Tauri la confirma el autor, el rendimiento es estable y no se rompe nada de las fases anteriores. **`npm run build` lo ejecuta el autor** cuando corresponde; el agente no compila ni empaqueta salvo petición explícita.
+
+## Decisiones técnicas abiertas (auditoría externa)
+
+- **Rendimiento de luz:** corregido el grueso en 0.7; queda medir FPS/tirones en navegador real y decidir si hacen falta más optimizaciones (presupuesto objetivo ≤ 4 ms por chunk en hilo principal).
+- **Greedy meshing, oclusión, LOD y sombras dinámicas:** no implementados. Decidir si se descartan por identidad/rendimiento o se planifican si el autor ve FPS bajos; no bloquear 0.4–0.5 por esto.
+- **Android/táctil:** no hay controles táctiles en el código actual (solo desbloqueo de audio). O se descarta Android para 0.10 o se planifica como trabajo grande (controles, UI táctil, ciclo de vida Tauri) antes de la CI.
+- **Tauri:** probar en un equipo real antes de montar CI de releases.
+- **Orden de versiones:** la auditoría propone 0.4/0.5 antes de 0.8/0.9/0.10 y renumerar por orden de ejecución. Pendiente de decisión del autor; hasta entonces se mantiene la numeración actual.

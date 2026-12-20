@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { CHUNK_SIZE, WORLD_HEIGHT, setWorldHeight } from "../config.js";
 import {
   computeChunkLight,
+  propagateChunkBorders,
   relightAfterChange,
 } from "../lighting/LightEngine.js";
 import { gatherNeighbors } from "../rendering/Mesher.js";
@@ -188,7 +189,12 @@ export class ChunkManager {
       !modifiedApplied && msg.veins
         ? msg.veins
         : computeChunkVeins(chunk.blocks);
-    computeChunkLight(this.world, chunk);
+    if (!modifiedApplied && msg.light) {
+      chunk.light = msg.light;
+      propagateChunkBorders(this.world, chunk);
+    } else {
+      computeChunkLight(this.world, chunk);
+    }
     chunk.state = "lit";
     chunk.dirtyMesh = true;
     chunk.meshVersion++;
