@@ -10,6 +10,7 @@ import {
 import { MOB_TYPES } from "../entities/EntityTypes.js";
 import { INV_SIZE, stackMax } from "../inventory/Inventory.js";
 import { createEntity, CHEST_SLOTS } from "../inventory/Containers.js";
+import { sanitizeStory } from "../story/Story.js";
 
 export const SAVE_VERSION = 1;
 
@@ -170,6 +171,7 @@ export function buildRecord(src) {
     inventory: src.inventory,
     blockEntities: src.blockEntities,
     entities: src.entities ?? { mobs: [], items: [] },
+    story: src.story ?? null,
   };
 }
 
@@ -180,11 +182,13 @@ export function validateRecord(rec) {
   if (!WORLD_HEIGHTS.includes(rec.height)) return null;
   if (!Number.isFinite(rec.seed)) return null;
   const p = rec.player ?? {};
+  const latido = rec.latido in LATIDO_MODES ? rec.latido : "explorador";
   return {
     ...rec,
     name: String(rec.name ?? "Mundo").slice(0, 40),
-    latido: rec.latido in LATIDO_MODES ? rec.latido : "explorador",
+    latido,
     entities: sanitizeEntities(rec.entities), // los guardados antiguos no tienen entidades
+    story: sanitizeStory(rec.story, latido), // aditivo: los guardados antiguos no tienen story
     time: finite(rec.time),
     spawn: {
       x: finite(rec.spawn?.x),

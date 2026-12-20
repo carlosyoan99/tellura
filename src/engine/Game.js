@@ -30,6 +30,20 @@ import {
 } from "../persistence/serialize.js";
 import { setIconAtlas } from "../items/ItemIcons.js";
 import { getBlock, isSolid } from "../blocks/BlockRegistry.js";
+import { EventBus } from "../story/EventBus.js";
+import {
+  DaysClock,
+  dayFraction,
+  isNight,
+  nextDawn,
+} from "../story/DaysClock.js";
+import {
+  createStory,
+  serializeStory,
+  sanitizeStory,
+  applyStoryEvent,
+} from "../story/Story.js";
+import { EventDirector } from "../story/EventDirector.js";
 import {
   DAY_LENGTH,
   AUTOSAVE_SECONDS,
@@ -40,6 +54,7 @@ import {
   DEFAULT_WORLD_HEIGHT,
   LATIDO_MODES,
   DEFAULT_LATIDO,
+  layerAt,
 } from "../config.js";
 
 const TIME_PRESETS = [
@@ -95,6 +110,14 @@ export class Game {
     this._spawn = null;
     this._needSurfaceCheck = false;
     this._lastSpaceTap = 0;
+    this.events = new EventBus();
+    this.story = createStory(DEFAULT_LATIDO);
+    this.clock = new DaysClock(1);
+    this.director = new EventDirector(0);
+    this._layerSeen = null;
+    this._biomeSeen = null;
+    this._storyTick = 0;
+    this._bindStory();
     this._bindInput();
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) this.saveWorld();
@@ -231,6 +254,17 @@ export class Game {
     p.flying = !!rec?.player.flying;
     this.interaction.creative = false;
     this.interaction.fastBreak = false;
+    const latidoActual = latido in LATIDO_MODES ? latido : DEFAULT_LATIDO;
+    this.story = rec?.story
+      ? sanitizeStory(rec.story, latidoActual)
+      : createStory(latidoActual);
+    this.story.decisions.latido = latidoActual;
+    this._layerSeen = null;
+    this._biomeSeen = null;
+    this._storyTick = 0;
+    this.director.setSeed(seed);
+    this.director.reset();
+    this.events.clear();
     if (rec) {
       restoreBlockEntities(this.blockEntities, rec.blockEntities);
       this.entities.restore(rec.entities);
@@ -251,6 +285,7 @@ export class Game {
       this._resume = null;
       this._loadTarget = { x: 0, z: 0 };
     }
+    this.clock.reset(this.story.days, this.time);
     this.timePreset = 1;
     this.hud.updateHotbar(false);
     this._autoAcc = 0;
@@ -309,6 +344,10 @@ export class Game {
       inventory: serializeInventory(inv, this.interaction.slot, extra),
       blockEntities: serializeBlockEntities(this.blockEntities),
       entities: serializeEntities(this.entities, { x: p.pos.x, z: p.pos.z }),
+      story: (() => {
+        this.story.days = this.clock.days;
+        return serializeStory(this.story);
+      })(),
     });
   }
 
@@ -428,6 +467,83 @@ export class Game {
   primaryAction() {
     if (this.state === "dead") this.respawn();
     else this.input.requestLock();
+  }
+
+  // ---------------------------------------------------------------- historia
+  _bindStory() {
+    this.events.on("*", (evt) => applyStoryEvent(this.story, evt));
+    this.events.on("director:event", (evt) => {
+      if (evt.text) this.hud.toast(evt.text);
+    });
+    this.events.on("veta_vista", () => {
+      this.story.flags.veta_vista = true;
+    });
+    this.events.on("escuchar_inicio", () => {
+      this.story.flags.escuchado = true;
+    });
+    this.events.on("amanecer", (evt) => {
+      this.hud.toast(`Amanece · Día ${evt.day}`);
+    });
+  }
+
+  /** Reloj de días, capas/biomas vistos, Director y bestiario. */
+  _updateStory(dt, p) {
+    const bx = Math.floor(p.pos.x),
+      by = Math.floor(p.pos.y),
+      bz = Math.floor(p.pos.z);
+    const dawn = this.clock.update(dt, this.time, DAY_LENGTH);
+    this.story.days = this.clock.days;
+    if (dawn) this.events.emit("amanecer", { day: this.story.days });
+
+    const layer = layerAt(by).id;
+    if (layer !== this._layerSeen) {
+      this._layerSeen = layer;
+      this.events.emit("capa_vista", { layer });
+    }
+    if (this.world.isLoadedAt(bx, bz)) {
+      const biome = this.world.getBiome(bx, bz);
+      if (biome !== this._biomeSeen) {
+        this._biomeSeen = biome;
+        this.events.emit("bioma_visto", { biome });
+      }
+    }
+    const rawLight = this.world.getLight(bx, by, bz);
+    const daylight = this.renderer.sky.daylight ?? 1;
+    const light = Math.max(
+      rawLight & 15,
+      Math.round((rawLight >> 4) * daylight),
+    );
+    const snap = {
+      seed: this.seed,
+      day: this.story.days,
+      time: this.time,
+      dayLength: DAY_LENGTH,
+      timeFrac: dayFraction(this.time, DAY_LENGTH),
+      night: isNight(this.time, DAY_LENGTH),
+      layer,
+      biome: this._biomeSeen ?? 2,
+      light,
+      flags: this.story.flags,
+    };
+    const fired = this.director.update(dt, snap, this.story);
+    for (const ev of fired) {
+      this.events.emit("director:event", ev);
+      if (ev.type === "encuentro") this.events.emit("encuentro_evento", ev);
+    }
+
+    this._storyTick += dt;
+    if (this._storyTick >= 0.5) {
+      this._storyTick = 0;
+      const known = this.story.stats.criaturas;
+      const seen = new Set();
+      for (const m of this.entities.mobs) {
+        if (m.dead || seen.has(m.typeId)) continue;
+        if (Math.hypot(m.pos.x - p.pos.x, m.pos.z - p.pos.z) > 28) continue;
+        seen.add(m.typeId);
+        if (!known[m.typeId])
+          this.events.emit("criatura_vista", { mob: m.typeId });
+      }
+    }
   }
 
   // ---------------------------------------------------------------- entrada
@@ -678,6 +794,7 @@ export class Game {
           this.interaction.update(dt);
           this._updateEntities(dt);
           this.time += dt;
+          this._updateStory(dt, p);
         }
       } else if (this.state === "inventory") {
         this.invUI.tick(dt);

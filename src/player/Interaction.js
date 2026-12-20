@@ -1,5 +1,5 @@
 // Interacción del jugador con el mundo: apuntar, romper, colocar y usar bloques.
-import { REACH } from "../config.js";
+import { REACH, SEA_LEVEL } from "../config.js";
 import { raycastVoxel } from "../physics/Raycast.js";
 import { getBlock } from "../blocks/BlockRegistry.js";
 import { getItem } from "../items/ItemRegistry.js";
@@ -71,6 +71,9 @@ export class Interaction {
     }
     r.highlight.visible = true;
     r.highlight.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
+    const hitDef = getBlock(hit.id);
+    if (hitDef.vein && !g.story?.flags.veta_vista)
+      g.events.emit("veta_vista", { name: hitDef.name });
 
     // Romper (mantener clic izquierdo)
     if (inp.buttons.has(0)) {
@@ -116,7 +119,17 @@ export class Interaction {
     const g = this.game;
     // El contenido de un horno o cofre pasa al inventario al romperlo
     const ent = g.blockEntities.remove(hit.x, hit.y, hit.z);
+    const lightHere = g.world.getLight(hit.x, hit.y, hit.z);
     g.chunks.applyBlockChange(hit.x, hit.y, hit.z, 0);
+    g.events.emit("bloque_roto", {
+      name: def.name,
+      ore: !!def.vein,
+      x: hit.x,
+      y: hit.y,
+      z: hit.z,
+      underground: hit.y < SEA_LEVEL,
+      lit: (lightHere & 15) > 0,
+    });
     const at = [hit.x + 0.5, hit.y + 0.5, hit.z + 0.5];
     let full = false;
     if (ent) for (const s of ent.slots) if (s) full = this._give(s, at) || full;
@@ -156,7 +169,8 @@ export class Interaction {
     const stack = this.selectedStack;
     const tool = stack ? getItem(stack.id)?.tool : null;
     this.attackCd = 0.45;
-    g.entities.damageMob(mob, tool?.damage ?? 1, p.pos, 6.5);
+    const died = g.entities.damageMob(mob, tool?.damage ?? 1, p.pos, 6.5);
+    if (died) g.events.emit("criatura_muerta", { mob: mob.typeId });
     if (!this.creative) {
       if (tool) {
         const wear = tool.type === "sword" ? 1 : 2;
@@ -222,6 +236,13 @@ export class Interaction {
       if (overlaps) return false;
     }
     if (!g.chunks.applyBlockChange(x, y, z, item.block)) return false;
+    g.events.emit("bloque_colocado", {
+      name: def.name,
+      x,
+      y,
+      z,
+      underground: y < SEA_LEVEL,
+    });
     if (!this.creative) this.inv.take(this.slot, 1);
     return true;
   }

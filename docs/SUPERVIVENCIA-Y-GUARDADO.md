@@ -45,7 +45,7 @@ Estado: fases 7 y 11. Lo descrito funciona en el juego salvo lo marcado como pen
 ## Guardado
 
 - **Dónde:** IndexedDB del navegador (base `tellura`). Varios mundos, cada uno con nombre.
-- **Qué se guarda:** semilla, altura, modo del Latido, hora del día, posición y orientación, vida, hambre, inventario (con objetos en el cursor o la cuadrícula), hornos y cofres con su estado, punto de inicio, criaturas pacíficas, objetos sueltos y mochilas, y **solo los chunks modificados**.
+- **Qué se guarda:** semilla, altura, modo del Latido, hora del día, posición y orientación, vida, hambre, inventario (con objetos en el cursor o la cuadrícula), hornos y cofres con su estado, punto de inicio, criaturas pacíficas, objetos sueltos y mochilas, **el estado narrativo `story`** (días, estadísticas, Faros, cuerdas, Diario) y **solo los chunks modificados**.
 - **Cuándo:** al crear un mundo, cada 30 s (`AUTOSAVE_SECONDS` en `src/config.js`), al pausar, al ocultar la pestaña, al morir, y con el botón **Guardar** de la pausa. **Salir al menú** guarda antes de salir.
 - **Pantalla de mundos:** al iniciar aparece la lista con **Jugar** y **Borrar** (pide confirmación) y el formulario de nuevo mundo, que ahora admite nombre.
 

@@ -121,7 +121,7 @@ Determinismo (misma semilla y día, mismos eventos), enfriamientos, un solo encu
 
 ## 6. Hitos de implementación
 
-1. Bus de eventos, contador de días y estadísticas (sin contenido nuevo; desbloquea todo lo demás).
+1. ✅ Bus de eventos, contador de días y estadísticas (`src/story/EventBus.js`, `DaysClock.js`, `Story.js`, `EventDirector.js`; el reloj ignora la tecla T y `story` se guarda y sanea).
 2. Pulso por capa y Latido mayor, con sus ventanas.
 3. Estructuras y ruinas, con el Códice.
 4. Encuentros (empezando por Zorro guía y Trufero solitario, que reutilizan criaturas existentes).

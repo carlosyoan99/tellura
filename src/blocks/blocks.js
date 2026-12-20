@@ -182,6 +182,7 @@ block("leaves_jungle", {
 
 // --- Minerales ---
 block("coal_ore", {
+  vein: true,
   hardness: 3,
   tool: "pickaxe",
   minTier: 1,
@@ -189,6 +190,7 @@ block("coal_ore", {
   sound: "stone",
 });
 block("iron_ore", {
+  vein: true,
   hardness: 3,
   tool: "pickaxe",
   minTier: 2,
@@ -196,6 +198,7 @@ block("iron_ore", {
   sound: "stone",
 });
 block("gold_ore", {
+  vein: true,
   hardness: 3,
   tool: "pickaxe",
   minTier: 3,
@@ -203,6 +206,7 @@ block("gold_ore", {
   sound: "stone",
 });
 block("diamond_ore", {
+  vein: true,
   hardness: 3,
   tool: "pickaxe",
   minTier: 3,
@@ -210,6 +214,7 @@ block("diamond_ore", {
   sound: "stone",
 });
 block("emerald_ore", {
+  vein: true,
   hardness: 3,
   tool: "pickaxe",
   minTier: 3,
@@ -217,6 +222,7 @@ block("emerald_ore", {
   sound: "stone",
 });
 block("veta_lumita", {
+  vein: true,
   light: 6,
   hardness: 3,
   tool: "pickaxe",
