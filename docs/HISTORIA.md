@@ -14,17 +14,17 @@ _Solo para la expansión (post-1.0):_ los Antiguos eran una diáspora venida de 
 
 Qué sabe el jugador, dónde y cómo lo descubre. La columna «Estado» evita que un texto futuro contradiga al anterior.
 
-| #   | Verdad                                           | Cómo se descubre en el juego base     | Estado                                          |
-| --- | ------------------------------------------------ | ------------------------------------- | ----------------------------------------------- |
-| 1   | Hubo prospectores antes que tú                   | Ruinas 1 y 2 (Altos)                  | Explícita                                       |
-| 2   | La piedra tiene un ritmo que se puede escuchar   | Ruina 2 y la mecánica Escuchar        | Explícita                                       |
-| 3   | Alguien halló el Corazón y se quedó en el umbral | Ruina 3 y el Gólem de musgo           | Sugerida                                        |
-| 4   | El Corazón se forzó y su ritmo se partió en tres | Ruina 5 y el Coloso de cuarzo         | Explícita                                       |
-| 5   | Los guardianes fueron Antiguos                   | Frases de los guardianes y las ruinas | Sugerida (se confirma en la expansión)          |
-| 6   | Las vetas podrían guardar memoria                | Ecos al Escuchar cerca de ruinas      | Ambigua: **nunca se confirma** en el juego base |
-| 7   | El Latido es el esfuerzo de los dormidos         | Línea final del Altar                 | Sugerida                                        |
-| 8   | La brújula perteneció a otro prospector          | Ruina 5                               | Explícita                                       |
-| 9   | De dónde vinieron los Antiguos                   | Nada                                  | Reservada para la expansión                     |
+| #   | Verdad                                           | Cómo se descubre en el juego base     | Estado                                                           |
+| --- | ------------------------------------------------ | ------------------------------------- | ---------------------------------------------------------------- |
+| 1   | Hubo prospectores antes que tú                   | Ruinas 1 y 2 (Altos)                  | Explícita                                                        |
+| 2   | La piedra tiene un ritmo que se puede escuchar   | Ruina 2 y la mecánica Escuchar        | Explícita                                                        |
+| 3   | Alguien halló el Corazón y se quedó en el umbral | Ruina 3 y el Gólem de musgo           | Sugerida                                                         |
+| 4   | El Corazón se forzó y su ritmo se partió en tres | Ruina 5 y el Coloso de cuarzo         | Explícita                                                        |
+| 5   | Los guardianes fueron Antiguos                   | Frases de los guardianes y las ruinas | Sugerida (se confirma en la expansión)                           |
+| 6   | Las vetas podrían guardar memoria                | Ecos al Escuchar cerca de ruinas      | Ambigua: **nunca se confirma** en el juego base                  |
+| 7   | El Latido es el esfuerzo de los dormidos         | Línea final del Altar                 | Sugerida                                                         |
+| 8   | La brújula perteneció a otro prospector          | Ruina 5                               | Explícita                                                        |
+| 9   | De dónde vinieron los Antiguos                   | Nada                                  | Reservada para la expansión                                      |
 | 10  | Quién eres tú                                    | Nada                                  | Deliberadamente abierta (el nombre **Runa** no revela su origen) |
 
 ## 3. Los tres actos y sus guardianes

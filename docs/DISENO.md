@@ -153,16 +153,16 @@ El detalle de campaña, encuentros, encargos diarios/semanales e hitos está en
 
 ## 6. Alcance por versión
 
-| Versión                    | Objetivo              | Incluye                                                                                                                                                         | Estado      |
-| -------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| **0.1 La primera noche**   | Prototipo jugable     | Chunks, biomas, luz, física, romper/colocar, día/noche, inventario, crafteo, supervivencia, criaturas y guardado (fases 1–8 y 11)                                | ✅          |
-| **0.2 El Faro**            | Primer ciclo de juego | Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos                                                        | 🟡          |
-| **0.3 Los que laten**      | Mundo vivo            | IA no obligatoria, Fanal y Cangrejo, encuentros, hitos del Diario y bestiario, cobre, tablones de jungla y base de sonido                                       | 🟡          |
-| **0.4 Las capas**          | Progresión            | Lumita en Mares Huecos, Telurita y rocas profundas, Pulso por capa y Latido mayor, vetas con raíz, Faros como nodos, ruinas y Códice, Altar menor y Polvo de Veta | ⬜          |
-| **0.5 El Corazón**         | Final del juego       | Tres guardianes, Altar del Latido, final, modo abierto y Yunque de vetas                                                                                        | ⬜          |
-| **0.6 La escucha**         | Pulido amplio         | Sonido completo, accesibilidad, dificultad (D11), clima y luna, exportar mundos (D12), modo foto, rendimiento con altura 256 y escritorio empaquetado            | ⬜          |
-| **1.0 Tellura**            | Pulido y lanzamiento  | Cierre de todas las fases anteriores                                                                                                                            | ⬜          |
-| **1.1–1.4 Más Tellura**    | Expansión (D1)        | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                        | ⬜ diferido |
+| Versión                  | Objetivo              | Incluye                                                                                                                                                           | Estado      |
+| ------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| **0.1 La primera noche** | Prototipo jugable     | Chunks, biomas, luz, física, romper/colocar, día/noche, inventario, crafteo, supervivencia, criaturas y guardado (fases 1–8 y 11)                                 | ✅          |
+| **0.2 El Faro**          | Primer ciclo de juego | Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos                                                          | 🟡          |
+| **0.3 Los que laten**    | Mundo vivo            | IA no obligatoria, Fanal y Cangrejo, encuentros, hitos del Diario y bestiario, cobre, tablones de jungla y base de sonido                                         | 🟡          |
+| **0.4 Las capas**        | Progresión            | Lumita en Mares Huecos, Telurita y rocas profundas, Pulso por capa y Latido mayor, vetas con raíz, Faros como nodos, ruinas y Códice, Altar menor y Polvo de Veta | ⬜          |
+| **0.5 El Corazón**       | Final del juego       | Tres guardianes, Altar del Latido, final, modo abierto y Yunque de vetas                                                                                          | ⬜          |
+| **0.6 La escucha**       | Pulido amplio         | Sonido completo, accesibilidad, dificultad (D11), clima y luna, exportar mundos (D12), modo foto, rendimiento con altura 256 y escritorio empaquetado             | ⬜          |
+| **1.0 Tellura**          | Pulido y lanzamiento  | Cierre de todas las fases anteriores                                                                                                                              | ⬜          |
+| **1.1–1.4 Más Tellura**  | Expansión (D1)        | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                          | ⬜ diferido |
 
 > La tabla de `docs/HOJA-DE-RUTA.md` es la fuente de verdad del estado de cada
 > versión; esta tabla resume el alcance.

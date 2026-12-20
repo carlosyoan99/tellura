@@ -4,28 +4,28 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 
 ## Mapa de módulos (`src/`)
 
-| Carpeta      | Responsabilidad                                                                                       |
-| ------------ | ----------------------------------------------------------------------------------------------------- |
-| `config.js`  | Constantes globales (tamaño de chunk, altura, física, tiempo, nombre de Runa, autoguardado)            |
-| `core/`      | PRNG y utilidades matemáticas, ruido, entrada (teclado/ratón/Pointer Lock), ajustes                    |
-| `blocks/`    | Registro de bloques con ID numérico estable (`blocks.js` los define)                                  |
-| `items/`     | Registro de objetos (bloques, materiales, herramientas), iconos y reglas de recolección               |
-| `textures/`  | Lista de texturas y generador procedural del atlas 256×256                                            |
-| `world/`     | `Chunk`, `World`, `ChunkManager`, biomas                                                              |
-| `terrain/`   | `WorldGenerator`: relieve, biomas, cuevas, agua, minerales, árboles                                   |
-| `lighting/`  | Motor de luz (cielo + bloque, propagación por colas)                                                  |
-| `rendering/` | `Renderer`, `Mesher`, materiales (shaders), `Sky` y `EntityRenderer` (modelos de cajas con animación)  |
-| `physics/`   | Colisión AABB contra vóxeles y raycast DDA                                                            |
-| `player/`    | `Player` (controlador FPS) e `Interaction` (apuntar, romper, colocar)                                 |
-| `inventory/` | Inventario de 36 casillas, cursor y cuadrícula de fabricación, y contenedores (horno y cofre), sin DOM |
-| `crafting/`  | Recetas con forma y sin forma, y su comprobación                                                      |
-| `survival/`  | Vida, hambre, saturación, aire y muerte (lógica pura)                                                 |
-| `entities/`  | Criaturas (datos, IA, aparición), objetos sueltos y gestor de entidades; lógica pura sin Three.js     |
-| `persistence/` | Almacenes (archivos vía Tauri, IndexedDB y memoria), formato binario y serialización con validación   |
-| `workers/`   | `WorkerPool` y `chunkWorker` (generación y meshing fuera del hilo principal)                          |
-| `engine/`    | `Game`: crea sistemas, gestiona estados y el bucle                                                    |
-| `ui/`        | `Hud`, `InventoryUI`, vista de casillas y estilos                                                     |
-| `src-tauri/` | Contenedor de escritorio en Rust: comandos de guardado (`store.rs`), configuración, permisos e iconos  |
+| Carpeta        | Responsabilidad                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------ |
+| `config.js`    | Constantes globales (tamaño de chunk, altura, física, tiempo, nombre de Runa, autoguardado)            |
+| `core/`        | PRNG y utilidades matemáticas, ruido, entrada (teclado/ratón/Pointer Lock), ajustes                    |
+| `blocks/`      | Registro de bloques con ID numérico estable (`blocks.js` los define)                                   |
+| `items/`       | Registro de objetos (bloques, materiales, herramientas), iconos y reglas de recolección                |
+| `textures/`    | Lista de texturas y generador procedural del atlas 256×256                                             |
+| `world/`       | `Chunk`, `World`, `ChunkManager`, biomas                                                               |
+| `terrain/`     | `WorldGenerator`: relieve, biomas, cuevas, agua, minerales, árboles                                    |
+| `lighting/`    | Motor de luz (cielo + bloque, propagación por colas)                                                   |
+| `rendering/`   | `Renderer`, `Mesher`, materiales (shaders), `Sky` y `EntityRenderer` (modelos de cajas con animación)  |
+| `physics/`     | Colisión AABB contra vóxeles y raycast DDA                                                             |
+| `player/`      | `Player` (controlador FPS) e `Interaction` (apuntar, romper, colocar)                                  |
+| `inventory/`   | Inventario de 36 casillas, cursor y cuadrícula de fabricación, y contenedores (horno y cofre), sin DOM |
+| `crafting/`    | Recetas con forma y sin forma, y su comprobación                                                       |
+| `survival/`    | Vida, hambre, saturación, aire y muerte (lógica pura)                                                  |
+| `entities/`    | Criaturas (datos, IA, aparición), objetos sueltos y gestor de entidades; lógica pura sin Three.js      |
+| `persistence/` | Almacenes (archivos vía Tauri, IndexedDB y memoria), formato binario y serialización con validación    |
+| `workers/`     | `WorkerPool` y `chunkWorker` (generación y meshing fuera del hilo principal)                           |
+| `engine/`      | `Game`: crea sistemas, gestiona estados y el bucle                                                     |
+| `ui/`          | `Hud`, `InventoryUI`, vista de casillas y estilos                                                      |
+| `src-tauri/`   | Contenedor de escritorio en Rust: comandos de guardado (`store.rs`), configuración, permisos e iconos  |
 
 Carpeta prevista: `audio/` (aún no existe; ver `docs/HOJA-DE-RUTA.md`).
 

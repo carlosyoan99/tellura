@@ -31,18 +31,18 @@ Cada material tiene pico, hacha, pala y espada. El daño en combate está en `do
 
 Las etiquetas `#planks` y `#logs` admiten cualquier madera. Las recetas con forma admiten el espejo horizontal y pueden ir en cualquier posición de la cuadrícula.
 
-| Resultado        | Receta                                       | Cuadrícula |
-| ---------------- | -------------------------------------------- | ---------- |
+| Resultado        | Receta                                                                      | Cuadrícula |
+| ---------------- | --------------------------------------------------------------------------- | ---------- |
 | 4 tablones       | 1 tronco (de su especie; la jungla da roble de forma provisional hasta 0.3) | 2×2        |
-| 4 palos          | 2 tablones, uno sobre otro                   | 2×2        |
-| Banco de trabajo | 4 tablones en cuadrado                       | 2×2        |
-| 4 antorchas      | carbón sobre palo                            | 2×2        |
-| Pico             | 3 material arriba + 2 palos en vertical      | 3×3        |
-| Hacha            | 2+1 de material y 2 palos                    | 3×3        |
-| Pala             | 1 material y 2 palos                         | 3×3        |
-| Espada           | 2 material y 1 palo                          | 3×3        |
-| Horno            | 8 adoquines en anillo                        | 3×3        |
-| Cofre            | 8 tablones en anillo                         | 3×3        |
+| 4 palos          | 2 tablones, uno sobre otro                                                  | 2×2        |
+| Banco de trabajo | 4 tablones en cuadrado                                                      | 2×2        |
+| 4 antorchas      | carbón sobre palo                                                           | 2×2        |
+| Pico             | 3 material arriba + 2 palos en vertical                                     | 3×3        |
+| Hacha            | 2+1 de material y 2 palos                                                   | 3×3        |
+| Pala             | 1 material y 2 palos                                                        | 3×3        |
+| Espada           | 2 material y 1 palo                                                         | 3×3        |
+| Horno            | 8 adoquines en anillo                                                       | 3×3        |
+| Cofre            | 8 tablones en anillo                                                        | 3×3        |
 
 Material de herramientas: tablones (madera), adoquín (piedra), lingote de hierro (hierro, que se obtiene fundiendo mineral en el horno).
 

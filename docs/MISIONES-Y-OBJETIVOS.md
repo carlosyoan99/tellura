@@ -30,47 +30,47 @@ antes de tiempo, aunque el diseño recomienda el orden de profundidad.
 
 ### Acto 0 · El primer latido (Altos)
 
-| ID | Objetivo | Condición de cierre | Cómo se sugiere | Bloquea |
-| --- | --- | --- | --- | --- |
-| `M0.1` | Sobrevivir la primera noche | Amanecer del día 2 con vida | Evento «Primera noche» (`docs/EVENTOS.md` §3) | No |
-| `M0.2` | Aprender a escuchar | Usar **Q** por primera vez (≥ 1 s efectivo) | Icono una sola vez si pasan 3 s ante una veta | No |
-| `M0.3` | Primer refugio y primer Faro | Encender un Faro (lumita + estructura de Faro) | Eco del Latido a 50 bloques | No |
-| `M0.4` | Herramientas para bajar | Tener un pico de piedra (o superior) y un horno | Recetas 2×2 / 3×3 | No |
+| ID     | Objetivo                     | Condición de cierre                             | Cómo se sugiere                               | Bloquea |
+| ------ | ---------------------------- | ----------------------------------------------- | --------------------------------------------- | ------- |
+| `M0.1` | Sobrevivir la primera noche  | Amanecer del día 2 con vida                     | Evento «Primera noche» (`docs/EVENTOS.md` §3) | No      |
+| `M0.2` | Aprender a escuchar          | Usar **Q** por primera vez (≥ 1 s efectivo)     | Icono una sola vez si pasan 3 s ante una veta | No      |
+| `M0.3` | Primer refugio y primer Faro | Encender un Faro (lumita + estructura de Faro)  | Eco del Latido a 50 bloques                   | No      |
+| `M0.4` | Herramientas para bajar      | Tener un pico de piedra (o superior) y un horno | Recetas 2×2 / 3×3                             | No      |
 
 ### Acto I · La tierra recuerda (Raíces)
 
-| ID | Objetivo | Condición de cierre | Cómo se sugiere | Bloquea |
-| --- | --- | --- | --- | --- |
-| `M1.1` | Leer la Ruina 3 (La grieta del musgo) | `ruinsRead` incluye 3 | Brújula vibra al acercarse | No |
-| `M1.2` | Reunir la ofrenda del Gólem | 1 farol de cristal + 6 polvo de espora en inventario | Frase de la Ruina 3 y Diario | No |
-| `M1.3` | Invocar y escuchar al Gólem de musgo | Dejar la ofrenda en su altar; el Gólem se rinde | La cámara se abre en Raíces | No |
-| `M1.4` | Obtener la Semilla de Vena I | Semilla I entregada (una sola vez por mundo) | Frase de rendición del Gólem | No |
+| ID     | Objetivo                              | Condición de cierre                                  | Cómo se sugiere              | Bloquea |
+| ------ | ------------------------------------- | ---------------------------------------------------- | ---------------------------- | ------- |
+| `M1.1` | Leer la Ruina 3 (La grieta del musgo) | `ruinsRead` incluye 3                                | Brújula vibra al acercarse   | No      |
+| `M1.2` | Reunir la ofrenda del Gólem           | 1 farol de cristal + 6 polvo de espora en inventario | Frase de la Ruina 3 y Diario | No      |
+| `M1.3` | Invocar y escuchar al Gólem de musgo  | Dejar la ofrenda en su altar; el Gólem se rinde      | La cámara se abre en Raíces  | No      |
+| `M1.4` | Obtener la Semilla de Vena I          | Semilla I entregada (una sola vez por mundo)         | Frase de rendición del Gólem | No      |
 
 ### Acto II · El sueño del agua (Mares Huecos)
 
-| ID | Objetivo | Condición de cierre | Cómo se sugiere | Bloquea |
-| --- | --- | --- | --- | --- |
-| `M2.1` | Leer la Ruina 4 (El embarcadero) | `ruinsRead` incluye 4 | Brújula y Embarcadero del eco | No |
-| `M2.2` | Reunir la ofrenda de la Tejedora | 8 hilo + 1 lumita en inventario | Ruina 4 y Diario | No |
-| `M2.3` | Invocar y escuchar a la Tejedora madre | Dejar la ofrenda en su altar; se rinde | Cámara en Mares Huecos | No |
-| `M2.4` | Obtener la Semilla de Vena II | Semilla II entregada | Frase de rendición | No |
+| ID     | Objetivo                               | Condición de cierre                    | Cómo se sugiere               | Bloquea |
+| ------ | -------------------------------------- | -------------------------------------- | ----------------------------- | ------- |
+| `M2.1` | Leer la Ruina 4 (El embarcadero)       | `ruinsRead` incluye 4                  | Brújula y Embarcadero del eco | No      |
+| `M2.2` | Reunir la ofrenda de la Tejedora       | 8 hilo + 1 lumita en inventario        | Ruina 4 y Diario              | No      |
+| `M2.3` | Invocar y escuchar a la Tejedora madre | Dejar la ofrenda en su altar; se rinde | Cámara en Mares Huecos        | No      |
+| `M2.4` | Obtener la Semilla de Vena II          | Semilla II entregada                   | Frase de rendición            | No      |
 
 ### Acto III · El fuego del núcleo (Corazón)
 
-| ID | Objetivo | Condición de cierre | Cómo se sugiere | Bloquea |
-| --- | --- | --- | --- | --- |
-| `M3.1` | Leer la Ruina 5 (La última lámpara) | `ruinsRead` incluye 5 | Brújula en el Corazón | No |
-| `M3.2` | Reunir la ofrenda del Coloso | 4 fragmento de cuarzo + 3 esencia de raíz + 1 telurita | Ruina 5 y Diario | No |
-| `M3.3` | Invocar y escuchar al Coloso de cuarzo | Dejar la ofrenda en su altar; se rinde | Cámara en el Corazón | No |
-| `M3.4` | Obtener la Semilla de Vena III | Semilla III entregada | Frase de rendición | No |
+| ID     | Objetivo                               | Condición de cierre                                    | Cómo se sugiere       | Bloquea |
+| ------ | -------------------------------------- | ------------------------------------------------------ | --------------------- | ------- |
+| `M3.1` | Leer la Ruina 5 (La última lámpara)    | `ruinsRead` incluye 5                                  | Brújula en el Corazón | No      |
+| `M3.2` | Reunir la ofrenda del Coloso           | 4 fragmento de cuarzo + 3 esencia de raíz + 1 telurita | Ruina 5 y Diario      | No      |
+| `M3.3` | Invocar y escuchar al Coloso de cuarzo | Dejar la ofrenda en su altar; se rinde                 | Cámara en el Corazón  | No      |
+| `M3.4` | Obtener la Semilla de Vena III         | Semilla III entregada                                  | Frase de rendición    | No      |
 
 ### Final · El Altar del Latido
 
-| ID | Objetivo | Condición de cierre | Cómo se sugiere | Bloquea |
-| --- | --- | --- | --- | --- |
-| `MF.1` | Llevar las tres Semillas al Altar | Las tres Semillas colocadas | El Altar del Latido en el fondo del mundo | Sí (es el cierre) |
-| `MF.2` | Presenciar el recuerdo del Corazón | Silencio de 0,5 s → pulso más lento y profundo → cielo cálido/violeta → línea final | Evento «Altar del Latido» | — |
-| `MF.3` | Abrir el modo abierto | `story.flags.ending = true` | Crónica de Runa en el Diario | — |
+| ID     | Objetivo                           | Condición de cierre                                                                 | Cómo se sugiere                           | Bloquea           |
+| ------ | ---------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------- | ----------------- |
+| `MF.1` | Llevar las tres Semillas al Altar  | Las tres Semillas colocadas                                                         | El Altar del Latido en el fondo del mundo | Sí (es el cierre) |
+| `MF.2` | Presenciar el recuerdo del Corazón | Silencio de 0,5 s → pulso más lento y profundo → cielo cálido/violeta → línea final | Evento «Altar del Latido»                 | —                 |
+| `MF.3` | Abrir el modo abierto              | `story.flags.ending = true`                                                         | Crónica de Runa en el Diario              | —                 |
 
 ## 3. Guardianes: invocación y rendición
 
@@ -87,14 +87,14 @@ antes de tiempo, aunque el diseño recomienda el orden de profundidad.
 No son misiones con marcador: se descubren por el mundo y no dan penalización.
 Recompensa: conocimiento, recurso o calma (`docs/EVENTOS.md` §2.D).
 
-| Encuentro | Condición | Objetivo | Recompensa |
-| --- | --- | --- | --- |
-| **Trufero solitario («Trufo»)** | Noche, cerca del Faro, sin manada | Darle de comer y seguirlo un día | Minerales raros, calma, entrada en el Diario |
-| **Zorro de cuarzo guía** | Zorro que huye de ti | Seguirlo ~30 s sin correr o dejarle comida | Nido de cuarzo / geoda y fragmento de memoria |
-| **Fanal perdida** | Cueva somera, lejos de lagos | Iluminarla con antorchas a 3 bloques | Luz de fanal y guía a su lago |
-| **La linterna que no se apagó** | Bosque o abedular; cofre cubierto de musgo | Seguir el sendero a la caverna iluminada | Materiales para farol portátil / cuerda reforzada |
-| **Vigilia del primer pulso** | Tras agotar una veta | Esperar con el farol a que llegue el Latido y verla rebrotar | Adorno para el Faro |
-| **Eco del Corazón** | Corazón, quieto un rato | Seguir el Latido más lento hasta un Altar menor | Pista del siguiente guardián |
+| Encuentro                       | Condición                                  | Objetivo                                                     | Recompensa                                        |
+| ------------------------------- | ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------- |
+| **Trufero solitario («Trufo»)** | Noche, cerca del Faro, sin manada          | Darle de comer y seguirlo un día                             | Minerales raros, calma, entrada en el Diario      |
+| **Zorro de cuarzo guía**        | Zorro que huye de ti                       | Seguirlo ~30 s sin correr o dejarle comida                   | Nido de cuarzo / geoda y fragmento de memoria     |
+| **Fanal perdida**               | Cueva somera, lejos de lagos               | Iluminarla con antorchas a 3 bloques                         | Luz de fanal y guía a su lago                     |
+| **La linterna que no se apagó** | Bosque o abedular; cofre cubierto de musgo | Seguir el sendero a la caverna iluminada                     | Materiales para farol portátil / cuerda reforzada |
+| **Vigilia del primer pulso**    | Tras agotar una veta                       | Esperar con el farol a que llegue el Latido y verla rebrotar | Adorno para el Faro                               |
+| **Eco del Corazón**             | Corazón, quieto un rato                    | Seguir el Latido más lento hasta un Altar menor              | Pista del siguiente guardián                      |
 
 ## 5. El Diario del Prospector (tecla J)
 
@@ -109,34 +109,34 @@ Recompensa: conocimiento, recurso o calma (`docs/EVENTOS.md` §2.D).
 
 #### Pool inicial de encargos (15)
 
-| # | Encargo | Tipo | Objetivo verificable | Desde |
-| --- | --- | --- | --- | --- |
-| 1 | **Muestra mineral** | Diario | Romper 16 bloques de mineral o veta | 0.3 |
-| 2 | **Leña y lumbre** | Diario | Talar 4 troncos y fabricar 8 palos | 0.3 |
-| 3 | **Cosecha serena** | Diario | Recoger 6 manzanas | 0.3 |
-| 4 | **Sendero de luz** | Diario | Colocar 8 antorchas nuevas en una cueva (bajo el nivel del mar) | 0.3 |
-| 5 | **Observación natural** | Diario | Avistar 3 tipos distintos de criatura | 0.3 |
-| 6 | **Descenso sereno** | Diario | Visitar una capa distinta a la última visitada | 0.3 |
-| 7 | **Escucha atenta** | Diario | Acumular 10 s de Escuchar (Q) | 0.3 |
-| 8 | **Manos hábiles** | Diario | Fabricar una herramienta de piedra o superior | 0.3 |
-| 9 | **Hogar cálido** | Diario | Colocar un horno y un cofre | 0.3 |
-| 10 | **Ofrenda al Altar** | Diario | Canjear 20 Polvo de Veta en un Altar | 0.4 |
-| 11 | **Cartografía** | Semanal | Visitar 3 biomas distintos | 0.3 |
-| 12 | **Expedición vertical** | Semanal | Visitar una capa nueva | 0.3 |
-| 13 | **Gran obra** | Semanal | Añadir una comodidad a un Faro | 0.2 |
-| 14 | **Bestiario** | Semanal | Registrar una criatura nueva en el bestiario | 0.3 |
-| 15 | **Vigilia** | Semanal | Presenciar un Pulso o un Latido mayor | 0.4 |
+| #   | Encargo                 | Tipo    | Objetivo verificable                                            | Desde |
+| --- | ----------------------- | ------- | --------------------------------------------------------------- | ----- |
+| 1   | **Muestra mineral**     | Diario  | Romper 16 bloques de mineral o veta                             | 0.3   |
+| 2   | **Leña y lumbre**       | Diario  | Talar 4 troncos y fabricar 8 palos                              | 0.3   |
+| 3   | **Cosecha serena**      | Diario  | Recoger 6 manzanas                                              | 0.3   |
+| 4   | **Sendero de luz**      | Diario  | Colocar 8 antorchas nuevas en una cueva (bajo el nivel del mar) | 0.3   |
+| 5   | **Observación natural** | Diario  | Avistar 3 tipos distintos de criatura                           | 0.3   |
+| 6   | **Descenso sereno**     | Diario  | Visitar una capa distinta a la última visitada                  | 0.3   |
+| 7   | **Escucha atenta**      | Diario  | Acumular 10 s de Escuchar (Q)                                   | 0.3   |
+| 8   | **Manos hábiles**       | Diario  | Fabricar una herramienta de piedra o superior                   | 0.3   |
+| 9   | **Hogar cálido**        | Diario  | Colocar un horno y un cofre                                     | 0.3   |
+| 10  | **Ofrenda al Altar**    | Diario  | Canjear 20 Polvo de Veta en un Altar                            | 0.4   |
+| 11  | **Cartografía**         | Semanal | Visitar 3 biomas distintos                                      | 0.3   |
+| 12  | **Expedición vertical** | Semanal | Visitar una capa nueva                                          | 0.3   |
+| 13  | **Gran obra**           | Semanal | Añadir una comodidad a un Faro                                  | 0.2   |
+| 14  | **Bestiario**           | Semanal | Registrar una criatura nueva en el bestiario                    | 0.3   |
+| 15  | **Vigilia**             | Semanal | Presenciar un Pulso o un Latido mayor                           | 0.4   |
 
 ### 5.2 Hitos permanentes (una vez por mundo)
 
-| Hito | Condición | Recompensa |
-| --- | --- | --- |
-| **Cartógrafo** | 6 biomas y 4 capas | Título + 200 Polvo de Veta |
-| **Bestiario** | 8 criaturas registradas | Título + receta cosmética |
-| **Arquitecto** | Faro con todas las comodidades | Título + estandarte |
-| **Veta viva** | Presenciar un Latido mayor | Título + 100 Polvo de Veta |
-| **Sin luz** | 50 bloques de caverna sin antorchas | Título + 50 Polvo de Veta |
-| **Códice completo** | Leer las 5 ruinas | Receta del **Yunque de vetas** (D8) |
+| Hito                | Condición                           | Recompensa                          |
+| ------------------- | ----------------------------------- | ----------------------------------- |
+| **Cartógrafo**      | 6 biomas y 4 capas                  | Título + 200 Polvo de Veta          |
+| **Bestiario**       | 8 criaturas registradas             | Título + receta cosmética           |
+| **Arquitecto**      | Faro con todas las comodidades      | Título + estandarte                 |
+| **Veta viva**       | Presenciar un Latido mayor          | Título + 100 Polvo de Veta          |
+| **Sin luz**         | 50 bloques de caverna sin antorchas | Título + 50 Polvo de Veta           |
+| **Códice completo** | Leer las 5 ruinas                   | Receta del **Yunque de vetas** (D8) |
 
 ## 6. Recompensas y progresión
 
@@ -177,7 +177,7 @@ story: {
 - **Reglas de cálculo:** los contadores son acumulativos y deterministas; el
   epílogo se recalcula al abrir el modo abierto y se congela en el guardado.
   Cambiar de opinión antes del Altar cambia el futuro; después, solo la expansión
-  puede añadir la elección de *La Durmiente*.
+  puede añadir la elección de _La Durmiente_.
 
 ## 8. Pruebas de aceptación previstas
 

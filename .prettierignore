@@ -1,0 +1,13 @@
+# Artefactos y dependencias
+node_modules
+dist
+coverage
+src-tauri/target
+src-tauri/gen
+
+# Cerraduras y binarios
+package-lock.json
+*.min.*
+
+# Recursos generados o de terceros
+assets

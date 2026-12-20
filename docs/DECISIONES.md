@@ -5,20 +5,20 @@
 > puntos de partida: se afinan jugando sin cambiar la decisión. Cualquier
 > cambio posterior debe quedar registrado aquí y en el control de versiones.
 
-| #    | Decisión                        | Resolución adoptada                                                                                                                                 | Versión     |
-| ---- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| **D1** | Cuándo llegan las dimensiones   | **Expansión posterior a la 1.0** (1.1–1.4). El juego base solo siembra los ganchos de `docs/HISTORIA.md` §6.                                        | 1.1–1.4     |
-| **D2** | Guardianes                      | **Combatir, rendirse, hablar y quedarse.** No mueren; al agotarse se rinden, entregan su Semilla y quedan consultables.                             | 0.5         |
-| **D3** | El Latido                       | **Dos escalas:** Pulso continuo por capa (90/60/45/30 s) y **Latido mayor** cada 3 días (rebrote y criaturas agitadas).                              | 0.4         |
-| **D4** | Mochila al morir                | **No caduca** en Calma y Prospector; **caduca a los 3 días solo en dificultad Duro**.                                                               | 0.6         |
-| **D5** | Coste de Escuchar               | Valores iniciales: **15 s máx., 5 s de pausa, velocidad ×0,5, hambre ×2**; no se pica ni ataca mientras se escucha.                                | 0.2/0.3     |
-| **D6** | IA hostil                       | **Ajustarla:** espora curiosa (≤ 8 bloques o atacas), tejedor patrullero (≤ 10), espectro atraído por la luz del jugador. Siempre hay salida no violenta. | 0.3         |
-| **D7** | Polvo de Veta                   | **Moneda blanda canjeable** en altares para cosméticos, comodidades y mejoras de brújula; nunca vende salto de capas.                               | 0.4         |
-| **D8** | Recompensa del Códice completo | **Receta del Yunque de vetas**; la brújula se mejora aparte con Polvo de Veta.                                                                      | 0.4/0.5     |
-| **D9** | Cobre                           | **Añadirlo con uso real:** brújula de veta, farol portátil y cuerda reforzada.                                                                      | 0.3         |
-| **D10** | Estaciones del año             | **Descartadas** (fuera de alcance e identidad).                                                                                                      | —           |
-| **D11** | Dificultad general              | **Calma / Prospector / Duro / Personalizada**, independiente del modo de Latido (Explorador / Prospector).                                          | 0.6         |
-| **D12** | Exportar e importar mundos      | Archivo `.tellura`; aprovecha el guardado en archivos de escritorio.                                                                                | 0.6         |
+| #       | Decisión                       | Resolución adoptada                                                                                                                                       | Versión |
+| ------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| **D1**  | Cuándo llegan las dimensiones  | **Expansión posterior a la 1.0** (1.1–1.4). El juego base solo siembra los ganchos de `docs/HISTORIA.md` §6.                                              | 1.1–1.4 |
+| **D2**  | Guardianes                     | **Combatir, rendirse, hablar y quedarse.** No mueren; al agotarse se rinden, entregan su Semilla y quedan consultables.                                   | 0.5     |
+| **D3**  | El Latido                      | **Dos escalas:** Pulso continuo por capa (90/60/45/30 s) y **Latido mayor** cada 3 días (rebrote y criaturas agitadas).                                   | 0.4     |
+| **D4**  | Mochila al morir               | **No caduca** en Calma y Prospector; **caduca a los 3 días solo en dificultad Duro**.                                                                     | 0.6     |
+| **D5**  | Coste de Escuchar              | Valores iniciales: **15 s máx., 5 s de pausa, velocidad ×0,5, hambre ×2**; no se pica ni ataca mientras se escucha.                                       | 0.2/0.3 |
+| **D6**  | IA hostil                      | **Ajustarla:** espora curiosa (≤ 8 bloques o atacas), tejedor patrullero (≤ 10), espectro atraído por la luz del jugador. Siempre hay salida no violenta. | 0.3     |
+| **D7**  | Polvo de Veta                  | **Moneda blanda canjeable** en altares para cosméticos, comodidades y mejoras de brújula; nunca vende salto de capas.                                     | 0.4     |
+| **D8**  | Recompensa del Códice completo | **Receta del Yunque de vetas**; la brújula se mejora aparte con Polvo de Veta.                                                                            | 0.4/0.5 |
+| **D9**  | Cobre                          | **Añadirlo con uso real:** brújula de veta, farol portátil y cuerda reforzada.                                                                            | 0.3     |
+| **D10** | Estaciones del año             | **Descartadas** (fuera de alcance e identidad).                                                                                                           | —       |
+| **D11** | Dificultad general             | **Calma / Prospector / Duro / Personalizada**, independiente del modo de Latido (Explorador / Prospector).                                                | 0.6     |
+| **D12** | Exportar e importar mundos     | Archivo `.tellura`; aprovecha el guardado en archivos de escritorio.                                                                                      | 0.6     |
 
 ## Decisiones ya cerradas (anteriores)
 

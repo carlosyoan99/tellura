@@ -24,12 +24,12 @@
 
 ### B. Campaña
 
-| Evento                     | Disparador                   | Qué ocurre                                                                           |
-| -------------------------- | ---------------------------- | ------------------------------------------------------------------------------------ |
-| **Primera noche**          | Primer anochecer del mundo   | Guion de la sección 3                                                                |
-| **Primer Faro**            | Encender un Faro             | Eco del Latido a 50 bloques: las vetas cercanas pulsan una vez; punto de reaparición |
-| **Lectura de ruina**       | Acercarse a una ruina        | Vibra la brújula y se añade el fragmento al Códice                                   |
-| **Invocación de guardián** | Dejar la ofrenda en su altar | Música tensa con el Latido como percusión; combate; rendición, frase y Semilla       |
+| Evento                     | Disparador                   | Qué ocurre                                                                                                                                                                                       |
+| -------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Primera noche**          | Primer anochecer del mundo   | Guion de la sección 3                                                                                                                                                                            |
+| **Primer Faro**            | Encender un Faro             | Eco del Latido a 50 bloques: las vetas cercanas pulsan una vez; punto de reaparición                                                                                                             |
+| **Lectura de ruina**       | Acercarse a una ruina        | Vibra la brújula y se añade el fragmento al Códice                                                                                                                                               |
+| **Invocación de guardián** | Dejar la ofrenda en su altar | Música tensa con el Latido como percusión; combate; rendición, frase y Semilla                                                                                                                   |
 | **Altar del Latido**       | Tres Semillas colocadas      | Silencio de 0,5 s, vetas iluminadas, cielo nuevo, línea final y modo abierto. El epílogo de Runa se elige por `story.decisions` (ver `docs/CRONICA.md` §5) y se muestra en la Crónica del Diario |
 
 ### C. Estructuras fijas (se generan con el mundo)

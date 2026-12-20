@@ -11,7 +11,9 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "fixtures": "node scripts/make-fixture.mjs"
+    "fixtures": "node scripts/make-fixture.mjs",
+    "prettier": "prettier --write .",
+    "prettier:check": "prettier --check ."
   },
   "keywords": [
     "voxel",

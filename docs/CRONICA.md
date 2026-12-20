@@ -14,7 +14,7 @@
 - **Nombre canónico:** **Runa** (`PLAYER_NAME` en `src/config.js`).
 - **Oficio:** prospectora. No es una elegida ni una heroína: escucha, desciende y
   decide cuánto despertar al mundo.
-- **Por qué «Runa»:** en la lengua de los Antiguos, una *runa* era la marca que
+- **Por qué «Runa»:** en la lengua de los Antiguos, una _runa_ era la marca que
   dejaba una veta al enfriarse en la piedra, y también quien sabía leer esas
   marcas. No es un nombre de nacimiento: es el nombre que el oficio le da cuando
   hereda la **brújula de veta** del prospector de la última lámpara.
@@ -25,14 +25,14 @@
 
 ## 2. Línea temporal (solo para diseño)
 
-| Era | Qué ocurre | Quién lo recuerda |
-| --- | --- | --- |
-| **Origen remoto** | Antiguos venidos de Tellus Primigenia (reservado a la expansión 1.4; el juego base no lo menciona). | Nadie en el juego base. |
-| **Era de los Faros** | Los Antiguos aprenden a escuchar el Latido y levantan los Faros para oírlo. | Ruinas 1 y 2. |
-| **El Corazón y las tres Semillas** | Alguien halla el Corazón; otra aprende a escucharlo dormir; otro intenta forzarlo. El ritmo se parte en **tres Semillas de Vena**. | Ruinas 3 y 5, frases de guardianes. |
-| **El Sueño de los Antiguos** | Los guardianes quedan como defensas geológicas. Los Antiguos se duermen dentro de las vetas: el Latido es su esfuerzo por seguir latiendo. | Frases de guardianes, línea final del Altar. |
-| **Era de los Ecos** | Ruinas, ecos y brújulas pasan de prospector en prospector. El de la última lámpara deja el aviso de la Ruina 5 y la brújula. | Ruinas y Códice. |
-| **Presente** | **Runa** hereda la brújula y desciende. | La campaña. |
+| Era                                | Qué ocurre                                                                                                                                 | Quién lo recuerda                            |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| **Origen remoto**                  | Antiguos venidos de Tellus Primigenia (reservado a la expansión 1.4; el juego base no lo menciona).                                        | Nadie en el juego base.                      |
+| **Era de los Faros**               | Los Antiguos aprenden a escuchar el Latido y levantan los Faros para oírlo.                                                                | Ruinas 1 y 2.                                |
+| **El Corazón y las tres Semillas** | Alguien halla el Corazón; otra aprende a escucharlo dormir; otro intenta forzarlo. El ritmo se parte en **tres Semillas de Vena**.         | Ruinas 3 y 5, frases de guardianes.          |
+| **El Sueño de los Antiguos**       | Los guardianes quedan como defensas geológicas. Los Antiguos se duermen dentro de las vetas: el Latido es su esfuerzo por seguir latiendo. | Frases de guardianes, línea final del Altar. |
+| **Era de los Ecos**                | Ruinas, ecos y brújulas pasan de prospector en prospector. El de la última lámpara deja el aviso de la Ruina 5 y la brújula.               | Ruinas y Códice.                             |
+| **Presente**                       | **Runa** hereda la brújula y desciende.                                                                                                    | La campaña.                                  |
 
 ## 3. Prehistoria
 
@@ -50,9 +50,9 @@ la piedra y a **escuchar el mundo** en lugar de hablarle. Levantaron **Faros** e
 los Altos, primero para orientarse y después para oír hasta dónde llegaba el
 Latido. Descubrieron que llegaba más hondo que cualquier cuerda.
 
-*(Solo diseño, reservado a `docs/EXPANSION.md` 1.4: los Antiguos venían de
+_(Solo diseño, reservado a `docs/EXPANSION.md` 1.4: los Antiguos venían de
 Tellus Primigenia, un cuerpo apagado, y Tellura fue su refugio. El juego base
-nunca lo cuenta.)*
+nunca lo cuenta.)_
 
 ### 3.3 Las tres custodias
 
@@ -144,14 +144,14 @@ el viaje. El juego registra unas pocas **huellas** en `story.decisions` (ver
 `docs/MISIONES-Y-OBJETIVOS.md` §7) y el epílogo se compone a partir de ellas. No
 hay finales buenos ni malos, y ninguno bloquea contenido de la expansión.
 
-| Eje | Qué hace Runa | Señal registrada | Qué cambia en el futuro |
-| --- | --- | --- | --- |
-| **Escucha** | Usa Q en las capas y cerca de ruinas; lee las 5 ruinas | `listen`: escuchas efectivas por capa; `ruinsRead` | Voces y ecos más claros; en 1.1 *El Sueño* puede recorrer memorias. |
-| **Red de Faros** | Construye, enciende y conecta Faros; completa sus comodidades | `faros`: encendidos y comodidades; `hogar` | En el horizonte del modo abierto se ven luces de otros Faros; en 1.2 *Otras Telluras* sintonizar es más fácil. |
-| **Vínculo** | Completa encuentros (Trufo, Zorro guía, Fanal, linterna, vigilia, eco) y cuida la fauna | `vinculo`: encuentros completados | Animales y fanales acompañan; la vida se extiende por superficie y cuevas; en 1.4 permite *sembrar* otra Tellura. |
-| **Códice** | Lee las 5 ruinas y completa el Códice | `codice` (0–5) | Desbloquea el Yunque de vetas; en el modo abierto la Crónica cita la Ruina 5; en 1.4 da las claves del Origen. |
-| **Modo del Latido** | Elige Explorador o Prospector al crear el mundo | `latido` | Ajusta el tono y la intensidad del pulso y de los desafíos; no es «mejor» ni «peor». |
-| **Hogar** | Levanta un Faro con todas sus comodidades | `hogar` (0–5 comodidades) | Habilita el epílogo de La Farera y la vida de los viajeros futuros. |
+| Eje                 | Qué hace Runa                                                                           | Señal registrada                                   | Qué cambia en el futuro                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Escucha**         | Usa Q en las capas y cerca de ruinas; lee las 5 ruinas                                  | `listen`: escuchas efectivas por capa; `ruinsRead` | Voces y ecos más claros; en 1.1 _El Sueño_ puede recorrer memorias.                                               |
+| **Red de Faros**    | Construye, enciende y conecta Faros; completa sus comodidades                           | `faros`: encendidos y comodidades; `hogar`         | En el horizonte del modo abierto se ven luces de otros Faros; en 1.2 _Otras Telluras_ sintonizar es más fácil.    |
+| **Vínculo**         | Completa encuentros (Trufo, Zorro guía, Fanal, linterna, vigilia, eco) y cuida la fauna | `vinculo`: encuentros completados                  | Animales y fanales acompañan; la vida se extiende por superficie y cuevas; en 1.4 permite _sembrar_ otra Tellura. |
+| **Códice**          | Lee las 5 ruinas y completa el Códice                                                   | `codice` (0–5)                                     | Desbloquea el Yunque de vetas; en el modo abierto la Crónica cita la Ruina 5; en 1.4 da las claves del Origen.    |
+| **Modo del Latido** | Elige Explorador o Prospector al crear el mundo                                         | `latido`                                           | Ajusta el tono y la intensidad del pulso y de los desafíos; no es «mejor» ni «peor».                              |
+| **Hogar**           | Levanta un Faro con todas sus comodidades                                               | `hogar` (0–5 comodidades)                          | Habilita el epílogo de La Farera y la vida de los viajeros futuros.                                               |
 
 ### 5.1 Epílogos (modo abierto)
 
@@ -161,22 +161,22 @@ sigue este orden: Hogar → Escucha → Vínculo → Códice → por defecto, La
 Prospectora. No hay pantalla nueva: se lee en el Diario (pestaña **Crónica de
 Runa**) y en señales del mundo.
 
-| Epílogo | Condición orientativa | Futuro de Runa |
-| --- | --- | --- |
-| **La Farera** | Hogar alto y varios Faros encendidos | Se queda en Tellura a mantener la red de Faros. Los caminos iluminados guían a los próximos que despierten. |
-| **La que Escucha** | Muchas escuchas y Códice alto | Se queda en el umbral del Corazón, traduciendo ecos. El mundo aprende a ser oído; en *El Sueño* sus pasos abren memorias. |
-| **La Sembradora** | Vínculo alto (encuentros y fauna) | Vuelve a la superficie con semillas y vida nueva. Siembra Faros y jardines; en la expansión podrá encender una Tellura muerta. |
-| **La Última Prospectora** | Por defecto / exploradora errante | Deja la brújula en el punto de inicio para quien baje después y se marcha como llegó. El ciclo se conserva. |
-| **La Durmiente** *(solo 1.4)* | Elegir dormir en Tellura en *El Origen* | Pide permiso al Corazón Semilla y se duerme dentro. Pasa a ser un Antiguo más; el Latido gana un nuevo pulso. |
+| Epílogo                       | Condición orientativa                   | Futuro de Runa                                                                                                                 |
+| ----------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **La Farera**                 | Hogar alto y varios Faros encendidos    | Se queda en Tellura a mantener la red de Faros. Los caminos iluminados guían a los próximos que despierten.                    |
+| **La que Escucha**            | Muchas escuchas y Códice alto           | Se queda en el umbral del Corazón, traduciendo ecos. El mundo aprende a ser oído; en _El Sueño_ sus pasos abren memorias.      |
+| **La Sembradora**             | Vínculo alto (encuentros y fauna)       | Vuelve a la superficie con semillas y vida nueva. Siembra Faros y jardines; en la expansión podrá encender una Tellura muerta. |
+| **La Última Prospectora**     | Por defecto / exploradora errante       | Deja la brújula en el punto de inicio para quien baje después y se marcha como llegó. El ciclo se conserva.                    |
+| **La Durmiente** _(solo 1.4)_ | Elegir dormir en Tellura en _El Origen_ | Pide permiso al Corazón Semilla y se duerme dentro. Pasa a ser un Antiguo más; el Latido gana un nuevo pulso.                  |
 
 ### 5.2 Futuro de la expansión (post-1.0)
 
-| Versión | Pregunta | Cómo la condicionan las huellas de Runa |
-| --- | --- | --- |
-| **1.1 El Sueño** | ¿Qué pasó aquí? | La Escucha y el Códice abren memorias opcionales; sin ellos se puede completar igual. |
-| **1.2 Otras Telluras** | ¿Estamos solos? | La Red de Faros y el Vínculo alto facilitan la sintonización; la brújula mejorada con Polvo de Veta ayuda. |
-| **1.3 El Vacío** | ¿Qué hay fuera? | La Red de Faros sirve de ancla entre fragmentos; el Vínculo reduce la hostilidad del entorno. |
-| **1.4 El Origen** | ¿De dónde vinieron? | El Códice completo y el Yunque de vetas abren la reconstrucción; **tres opciones finales**: volver, encender una Tellura muerta con el Corazón Semilla, o pedir permiso a Tellura y dormirse dentro (La Durmiente). |
+| Versión                | Pregunta            | Cómo la condicionan las huellas de Runa                                                                                                                                                                             |
+| ---------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1.1 El Sueño**       | ¿Qué pasó aquí?     | La Escucha y el Códice abren memorias opcionales; sin ellos se puede completar igual.                                                                                                                               |
+| **1.2 Otras Telluras** | ¿Estamos solos?     | La Red de Faros y el Vínculo alto facilitan la sintonización; la brújula mejorada con Polvo de Veta ayuda.                                                                                                          |
+| **1.3 El Vacío**       | ¿Qué hay fuera?     | La Red de Faros sirve de ancla entre fragmentos; el Vínculo reduce la hostilidad del entorno.                                                                                                                       |
+| **1.4 El Origen**      | ¿De dónde vinieron? | El Códice completo y el Yunque de vetas abren la reconstrucción; **tres opciones finales**: volver, encender una Tellura muerta con el Corazón Semilla, o pedir permiso a Tellura y dormirse dentro (La Durmiente). |
 
 Ninguna huella encierra una ruta ni convierte una decisión en error. El modo
 abierto sigue siendo un mundo para quedarse, construir y escuchar.
