@@ -1215,6 +1215,7 @@ export class Game {
         underwater: false,
         renderDistance: rd,
         heldLight: 0,
+        world: this.world,
       });
       return;
     }
@@ -1335,6 +1336,7 @@ export class Game {
       world: this.world,
       daylight: this.renderer.sky.daylight,
       camera: this.renderer.camera,
+      dt,
       heldLight:
         this.state === "playing" ||
         this.state === "inventory" ||
@@ -1345,6 +1347,7 @@ export class Game {
     this.renderer.render(dt, this.time, {
       underwater: p.submerged,
       renderDistance: rd,
+      world: this.world,
       heldLight:
         this.state === "playing" ||
         this.state === "inventory" ||

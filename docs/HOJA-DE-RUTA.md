@@ -30,7 +30,8 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 ### 0.7 La forma (en curso)
 
 - Menú por pestañas (Mundos, Crear mundo, Configuración, Ayuda, Acerca de) y pulido de HUD.
-- Nubes con volumen y tinte de atardecer; iluminación más contrastada; animación de criaturas pulida.
+- Nubes procedurales en dos capas con deriva y tinte de atardecer/noche, halos de sol y luna y estrellas titilantes; iluminación con tinte dinámico del cielo, parpadeo cálido de bloque, luz en mano y halos aditivos alrededor de antorchas, faroles, lumita, lava y Faros; agua con cáusticas.
+- Criaturas con modelos más detallados, sombreado por caras, ojos y partes emisivas que brillan en la oscuridad, sombras de contacto y animación con balanceo, inclinación, aterrizaje y halo del Fanal.
 - Penumbra peligrosa por capas y luz en mano (antorcha/farol) que ilumina alrededor y protege.
 - Partículas procedurales al romper/colocar bloques y golpear criaturas.
 - **Rendimiento de luz:** cálculo local movido al worker de chunks y propagación de bordes optimizada (ver más abajo).
@@ -66,7 +67,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 
 ## Faltantes / implementado a medias (auditoría rápida)
 
-- **0.3 visual (Fase 7):** partículas de rotura/colocación/golpe hechas; falta sacudida opcional de cámara (con reduced-motion), feedback de comer/daño y más identidad visual en juego.
+- **0.3 visual (Fase 7):** partículas de rotura/colocación/golpe y pulido de iluminación/nubes/criaturas hechos; falta sacudida opcional de cámara (con reduced-motion), feedback de comer/daño y más identidad visual en juego.
 - **Luz:** cálculo local hecho en el worker (`computeLocalLight`); bordes en hilo principal (~0,3 ms mediana, ~5 ms p95). Medición en navegador pendiente por el autor.
 - **Sonido:** base procedural hecha (0.3); falta mezcla fina por bioma/profundidad, más variantes, subtítulos/accesibilidad y ajustes avanzados (0.6/0.9).
 - **Encuentros del Director:** anunciados y registrados, pero sin mecánicas completas de seguimiento/comida/guía/recompensa (Trufo, Zorro guía, Fanal perdida).

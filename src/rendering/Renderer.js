@@ -4,6 +4,7 @@ import { Sky } from "./Sky.js";
 import { createAtlasTexture, createChunkMaterials } from "./materials.js";
 import { TEXTURE_COUNT } from "../textures/TextureList.js";
 import { Particles } from "./Particles.js";
+import { GlowLayer } from "./GlowLayer.js";
 
 export class Renderer {
   constructor(canvas, atlasCanvas, settings) {
@@ -33,6 +34,8 @@ export class Renderer {
     this.materials = createChunkMaterials(this.atlasTexture);
     this.sky = new Sky(this.scene);
     this.particles = new Particles(this.scene);
+    this.glows = new GlowLayer(this.scene);
+    this._forward = new THREE.Vector3();
 
     // Resaltado del bloque apuntado
     const box = new THREE.BoxGeometry(1.002, 1.002, 1.002);
@@ -179,8 +182,15 @@ export class Renderer {
     }
     u.uDay.value = sky.daylight;
     u.uTime.value = time;
-    u.uHeld.value = Math.max(0, Math.min(1, Number(opts.heldLight) || 0));
-    u.uHeldPos.value.copy(cam.position);
+    u.uSkyColor.value.copy(sky.lightColor);
+    const held = Math.max(0, Math.min(1, Number(opts.heldLight) || 0));
+    u.uHeld.value = held;
+    // La luz en mano se sitúa un poco por delante de la cámara.
+    cam.getWorldDirection(this._forward);
+    u.uHeldPos.value.copy(cam.position).addScaledVector(this._forward, 0.75);
+    u.uHeldPos.value.y -= 0.2;
+    this.glows.group.visible = !opts.underwater;
+    this.glows.sync(opts.world ?? null, cam.position, dt, time);
 
     this.renderer.render(this.scene, cam);
   }

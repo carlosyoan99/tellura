@@ -4,31 +4,32 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 
 ## Mapa de módulos (`src/`)
 
-| Carpeta        | Responsabilidad                                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------ |
-| `config.js`    | Constantes globales (tamaño de chunk, altura, física, tiempo, nombre de Runa, autoguardado)            |
-| `core/`        | PRNG y utilidades matemáticas, ruido, entrada (teclado/ratón/Pointer Lock), ajustes                    |
-| `audio/`       | Síntesis Web Audio procedural (`Synth`, `Mix`, `AudioEngine`): efectos, voces, ambiente y música       |
-| `blocks/`      | Registro de bloques con ID numérico estable (`blocks.js` los define)                                   |
-| `items/`       | Registro de objetos (bloques, materiales, herramientas), iconos y reglas de recolección                |
-| `textures/`    | Lista de texturas y generador procedural del atlas 256×256                                             |
-| `world/`       | `Chunk`, `World`, `ChunkManager`, biomas                                                               |
-| `terrain/`     | `WorldGenerator`: relieve, biomas, cuevas, agua, minerales, árboles                                    |
-| `lighting/`    | Motor de luz (cielo + bloque, propagación por colas)                                                   |
-| `rendering/`   | `Renderer`, `Mesher`, materiales (shaders), `Sky` y `EntityRenderer` (modelos de cajas con animación)  |
-| `physics/`     | Colisión AABB contra vóxeles y raycast DDA                                                             |
-| `player/`      | `Player` (controlador FPS) e `Interaction` (apuntar, romper, colocar)                                  |
-| `inventory/`   | Inventario de 36 casillas, cursor y cuadrícula de fabricación, y contenedores (horno y cofre), sin DOM |
-| `crafting/`    | Recetas con forma y sin forma, y su comprobación                                                       |
-| `survival/`    | Vida, hambre, saturación, aire y muerte (lógica pura)                                                  |
-| `entities/`    | Criaturas (datos, IA, aparición), objetos sueltos y gestor de entidades; lógica pura sin Three.js      |
-| `persistence/` | Almacenes (archivos vía Tauri, IndexedDB y memoria), formato binario y serialización con validación    |
-| `workers/`     | `WorkerPool` y `chunkWorker` (generación, luz local y meshing fuera del hilo principal)                |
-| `engine/`      | `Game`: crea sistemas, gestiona estados y el bucle                                                     |
-| `ui/`          | `Hud`, `InventoryUI`, vista de casillas y estilos                                                      |
-| `src-tauri/`   | Contenedor de escritorio en Rust: comandos de guardado (`store.rs`), configuración, permisos e iconos  |
+| Carpeta        | Responsabilidad                                                                                                                                      |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.js`    | Constantes globales (tamaño de chunk, altura, física, tiempo, nombre de Runa, autoguardado)                                                          |
+| `core/`        | PRNG y utilidades matemáticas, ruido, entrada (teclado/ratón/Pointer Lock), ajustes                                                                  |
+| `audio/`       | Síntesis Web Audio procedural (`Synth`, `Mix`, `AudioEngine`): efectos, voces, ambiente y música                                                     |
+| `blocks/`      | Registro de bloques con ID numérico estable (`blocks.js` los define)                                                                                 |
+| `items/`       | Registro de objetos (bloques, materiales, herramientas), iconos y reglas de recolección                                                              |
+| `textures/`    | Lista de texturas y generador procedural del atlas 256×256                                                                                           |
+| `world/`       | `Chunk`, `World`, `ChunkManager`, biomas                                                                                                             |
+| `terrain/`     | `WorldGenerator`: relieve, biomas, cuevas, agua, minerales, árboles                                                                                  |
+| `lighting/`    | Motor de luz (cielo + bloque, propagación por colas)                                                                                                 |
+| `rendering/`   | `Renderer`, `Mesher`, materiales (shaders), `Sky`, `GlowLayer`/`lightSources` (halos) y `EntityRenderer` (modelos con sombreado, emisivos y sombras) |
+| `physics/`     | Colisión AABB contra vóxeles y raycast DDA                                                                                                           |
+| `player/`      | `Player` (controlador FPS) e `Interaction` (apuntar, romper, colocar)                                                                                |
+| `inventory/`   | Inventario de 36 casillas, cursor y cuadrícula de fabricación, y contenedores (horno y cofre), sin DOM                                               |
+| `crafting/`    | Recetas con forma y sin forma, y su comprobación                                                                                                     |
+| `survival/`    | Vida, hambre, saturación, aire y muerte (lógica pura)                                                                                                |
+| `entities/`    | Criaturas (datos, IA, aparición), objetos sueltos y gestor de entidades; lógica pura sin Three.js                                                    |
+| `persistence/` | Almacenes (archivos vía Tauri, IndexedDB y memoria), formato binario y serialización con validación                                                  |
+| `workers/`     | `WorkerPool` y `chunkWorker` (generación, luz local y meshing fuera del hilo principal)                                                              |
+| `engine/`      | `Game`: crea sistemas, gestiona estados y el bucle                                                                                                   |
+| `ui/`          | `Hud`, `InventoryUI`, vista de casillas y estilos                                                                                                    |
+| `src-tauri/`   | Contenedor de escritorio en Rust: comandos de guardado (`store.rs`), configuración, permisos e iconos                                                |
 
 - **Audio procedural (`audio/`):** `Synth.js` y `Mix.js` son lógica pura y testeable (recetas de síntesis, mezcla espacial, ambiente por capa y motivos musicales); `AudioEngine.js` crea el `AudioContext` tras el primer gesto del usuario, sintetiza todo con osciladores y ruido generado, y se degrada sin sonido si el navegador no lo permite. Sin archivos externos. El volumen y la música se ajustan en el menú/pausa.
+- **Render y luz (`rendering/`):** los chunks usan `ShaderMaterial` con `aLight`/`aTint`, tinte de cielo dinámico (`uSkyColor`), parpadeo cálido de la luz de bloque, luz portátil situada delante de la cámara y cáusticas procedurales en el agua. `Sky` dibuja nubes procedurales en dos capas (deriva, luz de atardecer y noche), halos de sol/luna y estrellas titilantes. `GlowLayer` añade halos aditivos sobre bloques emisores cercanos; `lightSources.js` (búsqueda y estilos) es lógica pura con pruebas. `EntityRenderer` usa cajas con sombreado horneado por caras, partes emisivas, halos para el Fanal, sombras de contacto y animación con balanceo/aterrizaje.
 
 ## Flujo de un chunk
 
@@ -43,8 +44,8 @@ Stack: JavaScript con módulos ES, Three.js (render), Vite (desarrollo y compila
 
 - **Chunk:** 16×16×H en `Uint8Array` (H = 128, 192 o 256), índice `y*256 + z*16 + x` (máximo 65 535, cabe sin cambios para H=256). Las alturas de columna también caben en un byte. La luz va empaquetada en un byte (cielo en los 4 bits altos, bloque en los bajos).
 - **IDs de bloque:** se asignan por **orden de registro** y se comparten con los workers. **Nunca reordenar `blocks.js`; solo añadir al final** (si no, los mundos guardados se corrompen).
-- **Meshing:** caras visibles con _smooth lighting_ y AO horneados por vértice. El shader recibe `aLight = (cielo, bloque, ao)`, los uniforms `uDay`/`uTime` y la luz portátil `uHeld`/`uHeldPos` (antorcha/farol en mano), así el ciclo día/noche no obliga a re-mallar.
-- **Agua:** capa Three.js 1 (la cámara la habilita); material transparente con onda.
+- **Meshing:** caras visibles con _smooth lighting_ y AO horneados por vértice. El shader recibe `aLight = (cielo, bloque, ao)`, los uniforms `uDay`/`uTime`/`uSkyColor` y la luz portátil `uHeld`/`uHeldPos` (antorcha/farol en mano), así el ciclo día/noche no obliga a re-mallar.
+- **Agua:** capa Three.js 1 (la cámara la habilita); material transparente con onda y cáusticas procedurales.
 - **Física:** AABB por ejes (X, Y, Z) con sub-pasos.
 - **Determinismo:** misma semilla, mismo mundo (cubierto por pruebas).
 - **Ediciones:** `applyBlockChange` aplica el cambio, recalcula luz y marca para re-mallar el chunk y los vecinos del borde.

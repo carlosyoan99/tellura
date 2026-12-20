@@ -42,6 +42,7 @@ const FRAG = /* glsl */ `
   uniform sampler2D uAtlas;
   uniform float uDay;
   uniform float uTime;
+  uniform vec3 uSkyColor;
   uniform vec3 uFogColor;
   uniform float uFogNear;
   uniform float uFogFar;
@@ -65,28 +66,39 @@ const FRAG = /* glsl */ `
     float shade = vLight.z;
 
     float skyCurve = pow(sky, 1.45) * uDay;
-    float blkCurve = pow(blk, 1.1);
+    float blkCurve = pow(blk, 1.15);
 
-    vec3 dayCol = vec3(1.0, 0.985, 0.94);
-    vec3 nightCol = vec3(0.42, 0.54, 0.86);
-    vec3 skyCol = mix(nightCol, dayCol, clamp(uDay, 0.0, 1.0));
-    vec3 blkCol = vec3(1.0, 0.78, 0.48);
-
-    vec3 lightCol = skyCol * skyCurve + blkCol * blkCurve * 0.92;
+    // La luz de bloque (antorcha, farol, lava) parpadea muy sutilmente.
+    float flick =
+      0.93 +
+      0.07 * sin(uTime * 6.3 + vWorldPos.x * 2.1 + vWorldPos.z * 1.7 + vWorldPos.y * 1.3);
+    vec3 lightCol =
+      uSkyColor * skyCurve + vec3(1.0, 0.72, 0.42) * blkCurve * flick;
     // Ambiente mínimo: la oscuridad sigue siendo peligrosa, pero no negra plana.
-    lightCol = max(lightCol, vec3(0.028, 0.03, 0.04));
+    vec3 ambient = vec3(0.026, 0.032, 0.052) + uSkyColor * 0.012;
+    lightCol = max(lightCol, ambient);
 
-    // Luz portátil (antorcha/farol en mano): halo cálido con parpadeo suave.
+    // Luz portátil (antorcha/farol en mano): halo cálido con parpadeo orgánico.
     if (uHeld > 0.0) {
       float d = length(vWorldPos - uHeldPos);
-      float att = clamp(1.0 - d / 7.5, 0.0, 1.0);
-      att *= att;
-      float flick = 0.88 + 0.12 * sin(uTime * 9.0 + sin(uTime * 5.3));
-      lightCol += vec3(1.0, 0.74, 0.42) * att * uHeld * flick;
+      float att = clamp(1.0 - d / 9.0, 0.0, 1.0);
+      att = att * att * (3.0 - 2.0 * att);
+      float heldFlick =
+        0.88 + 0.08 * sin(uTime * 9.0 + sin(uTime * 5.3)) + 0.04 * sin(uTime * 21.0);
+      lightCol += vec3(1.0, 0.72, 0.38) * att * uHeld * heldFlick * 1.12;
     }
 
     vec3 col = tex.rgb * vTint;
-    if (uWaterTint > 0.5) col = mix(col, vec3(0.12, 0.36, 0.75), 0.45);
+    if (uWaterTint > 0.5) {
+      // Agua: tinte profundo y cáusticas procedurales en movimiento.
+      float c1 = sin(vWorldPos.x * 1.6 + uTime * 1.1) *
+        sin(vWorldPos.z * 1.3 - uTime * 0.9);
+      float c2 = sin((vWorldPos.x + vWorldPos.z) * 0.9 + uTime * 1.7);
+      float caustic = smoothstep(0.35, 1.35, c1 + c2 * 0.5);
+      vec3 deep = vec3(0.07, 0.28, 0.62);
+      col = mix(col, deep, 0.38);
+      col += vec3(0.16, 0.34, 0.4) * caustic * (0.18 + 0.22 * skyCurve);
+    }
     vec3 lit = col * lightCol * shade;
 
     float fogFactor = smoothstep(uFogNear, uFogFar, vFogDepth);
@@ -101,6 +113,7 @@ export function createChunkMaterials(atlasTexture) {
     uAtlas: { value: atlasTexture },
     uDay: { value: 1.0 },
     uTime: { value: 0.0 },
+    uSkyColor: { value: new THREE.Color(1, 1, 1) },
     uFogColor: { value: new THREE.Color(0.7, 0.82, 1.0) },
     uFogNear: { value: 60.0 },
     uFogFar: { value: 110.0 },
@@ -128,7 +141,7 @@ export function createChunkMaterials(atlasTexture) {
     uniforms: {
       ...shared,
       uAlphaTest: { value: 0.02 },
-      uOpacity: { value: 0.68 },
+      uOpacity: { value: 0.72 },
       uWave: { value: 1.0 },
       uWaterTint: { value: 1.0 },
     },
