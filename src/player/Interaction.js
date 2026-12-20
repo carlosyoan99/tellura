@@ -162,6 +162,12 @@ export class Interaction {
   /** Da un objeto al inventario; lo que no cabe cae al suelo. Devuelve true si algo cayó. */
   _give(stack, at) {
     const left = this.inv.add(stack.id, stack.count, stack.dur);
+    const taken = stack.count - left;
+    if (taken > 0)
+      this.game.events.emit("objeto_recogido", {
+        id: stack.id,
+        count: taken,
+      });
     if (left <= 0) return false;
     this.game.entities.spawnItem(
       { ...stack, count: left },

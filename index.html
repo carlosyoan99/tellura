@@ -41,6 +41,37 @@
       </div>
       <div id="cursor-stack"></div>
     </div>
+    <div id="journal" class="hide">
+      <div class="journal-panel">
+        <header class="journal-head">
+          <h2>Diario del Prospector</h2>
+          <button id="journal-close" class="ghost" type="button">
+            Cerrar (J)
+          </button>
+        </header>
+        <p id="journal-meta" class="journal-meta"></p>
+        <div class="journal-cols">
+          <section class="journal-col">
+            <h3>Encargos diarios</h3>
+            <div id="journal-daily" class="j-list"></div>
+            <h3>Encargo semanal</h3>
+            <div id="journal-weekly" class="j-list"></div>
+          </section>
+          <section class="journal-col">
+            <h3>Hitos</h3>
+            <div id="journal-milestones" class="j-list"></div>
+          </section>
+          <section class="journal-col">
+            <h3>Bestiario</h3>
+            <div id="journal-bestiary" class="j-list"></div>
+          </section>
+        </div>
+        <p class="inv-help">
+          J o Esc para cerrar · Los encargos rotan cada día y nunca caducan con
+          penalización
+        </p>
+      </div>
+    </div>
     <div id="overlay">
       <div class="panel">
         <h1>TELLURA</h1>
@@ -105,7 +136,8 @@
           </li>
           <li>
             <b>Q</b> escuchar (mantener o alternar) · <b>E</b> inventario ·
-            <b>Clic der.</b> en banco, horno, cofre, cama o Faro
+            <b>J</b> diario del prospector · <b>Clic der.</b> en banco, horno,
+            cofre, cama o Faro
           </li>
           <li>
             <b>Clic der.</b> con comida: comer · <b>Clic der.</b> con cuerda:

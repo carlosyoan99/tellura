@@ -102,7 +102,7 @@ Módulo nuevo `src/story/`, **lógica pura** (sin Three.js ni DOM), probado con 
 story: {
   days, flags: { id: true },
   ruinsRead: [1,3], guardians: { golem: "rendido" },
-  journal: { dailySeed, completed: [...], polvo },
+  journal: { dailySeed, completed: [...], progress: {...}, polvo, week, milestones: [...], unlocks: [...] },
   stats: { bloquesRotos: {...}, antorchas, criaturas: {...}, capasVistas: [...], biomasVistos: [...] },
   decisions: {
     listen: { altos, raices, mares, corazon }, ruinsRead,

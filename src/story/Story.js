@@ -14,7 +14,15 @@ export function createStory(latido = DEFAULT_LATIDO) {
     ropes: [], // [{ x, y, z, uses, maxUses }] anclajes de cuerda
     bedSpawn: null, // { x, y, z } de la cama usada por última vez
     fertilizadas: [], // vetas fertilizadas por esporas [{x,y,z}]
-    journal: { dailySeed: 0, completed: [], polvo: 0, week: 0 },
+    journal: {
+      dailySeed: 0,
+      completed: [],
+      progress: {},
+      polvo: 0,
+      week: 0,
+      milestones: [],
+      unlocks: [],
+    },
     stats: {
       bloquesRotos: {},
       minerales: 0,
@@ -114,8 +122,19 @@ export function sanitizeStory(raw, fallbackLatido = DEFAULT_LATIDO) {
     completed: sanitizeList(j.completed, 64, (v) =>
       typeof v === "string" ? str(v, 48) : null,
     ),
+    progress: sanitizeCounts(j.progress, 600),
     polvo: Math.max(0, Math.floor(num(j.polvo))),
     week: Math.max(0, Math.floor(num(j.week))),
+    milestones: unique(
+      sanitizeList(j.milestones, 32, (v) =>
+        typeof v === "string" ? str(v, 32) : null,
+      ),
+    ),
+    unlocks: unique(
+      sanitizeList(j.unlocks, 32, (v) =>
+        typeof v === "string" ? str(v, 48) : null,
+      ),
+    ),
   };
 
   const st = raw.stats ?? {};
@@ -196,6 +215,9 @@ export function serializeStory(story) {
     journal: {
       ...story.journal,
       completed: [...story.journal.completed],
+      progress: { ...story.journal.progress },
+      milestones: [...story.journal.milestones],
+      unlocks: [...story.journal.unlocks],
     },
     stats: {
       ...story.stats,

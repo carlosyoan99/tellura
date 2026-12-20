@@ -166,7 +166,7 @@ export class EntityManager {
       if (this.world.isLoadedAt(Math.floor(it.pos.x), Math.floor(it.pos.z)))
         it.update(dt, this.world);
       if (!it.remove && P?.alive && ctx.inventory)
-        this._tryPickup(it, P, ctx.inventory, dt);
+        this._tryPickup(it, P, ctx.inventory, dt, ctx.onPickup);
       if (it.remove) this.items.splice(i, 1);
     }
     this._mergeItems();
@@ -198,7 +198,7 @@ export class EntityManager {
     return false;
   }
 
-  _tryPickup(it, P, inv, dt) {
+  _tryPickup(it, P, inv, dt, onPickup) {
     if (it.delay > 0) return;
     const dx = P.x - it.pos.x,
       dy = P.y + 0.9 - it.pos.y,
@@ -209,7 +209,10 @@ export class EntityManager {
     if (d < 1.4) {
       for (const s of it.stacks) {
         if (s.count <= 0) continue;
-        s.count = inv.add(s.id, s.count, s.dur);
+        const left = inv.add(s.id, s.count, s.dur);
+        const taken = s.count - left;
+        if (taken > 0) onPickup?.(s.id, taken);
+        s.count = left;
       }
       it.stacks = it.stacks.filter((s) => s.count > 0);
       if (!it.stacks.length) it.remove = true;

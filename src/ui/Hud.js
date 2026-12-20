@@ -232,7 +232,7 @@ export class Hud {
   /** Muestra u oculta el overlay según el estado del juego. */
   sync() {
     const s = this.game.state;
-    if (s === "playing" || s === "inventory") {
+    if (s === "playing" || s === "inventory" || s === "journal") {
       this.overlay.classList.add("hide");
       return;
     }

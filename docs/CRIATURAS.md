@@ -68,6 +68,6 @@ Se guardan las criaturas **pacíficas y neutrales** cercanas, los objetos suelto
 - Reproducción de los animales, y cría.
 - Guardián de Raíces (**Gólem de musgo**, no es un jefe de superficie) y guardianes de Mares Huecos y Corazón: llegan con las capas y guardianes (0.4–0.5).
 - Generación natural de lagos subterráneos en Mares Huecos (hoy el Cangrejo aparece donde ya hay agua en esa capa).
-- Encuentros guiados del Director (Trufo, Zorro guía, Fanal perdida): llegan con el Diario en la fase 5.
+- Encuentros guiados del Director (Trufo, Zorro guía, Fanal perdida): el Director ya los anuncia y el Diario registra avistamientos; las mecánicas de seguimiento, comida y nido quedan pendientes para 0.4.
 - Armadura y arcos.
 - Las espadas de madera y piedra no tienen aún receta de mejora: se fabrican con la tabla de recetas existente.

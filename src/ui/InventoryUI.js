@@ -159,9 +159,16 @@ export class InventoryUI {
     if (btn < 0) return;
     const i = Number(el.dataset.index);
     switch (el.dataset.area) {
-      case "result":
-        inv.takeResult(e.shiftKey);
+      case "result": {
+        const made = inv.craftResult();
+        const times = inv.takeResult(e.shiftKey);
+        if (made && times > 0)
+          this.game.events.emit("receta", {
+            id: made.id,
+            count: made.count * times,
+          });
         break;
+      }
       case "grid":
         if (e.shiftKey) this._toInventory(inv.grid, i);
         else clickSlot(inv.grid, i, btn, inv);

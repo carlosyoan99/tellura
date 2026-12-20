@@ -14,6 +14,7 @@ import { EntityManager } from "../entities/EntityManager.js";
 import { EntityRenderer } from "../rendering/EntityRenderer.js";
 import { Hud } from "../ui/Hud.js";
 import { InventoryUI } from "../ui/InventoryUI.js";
+import { JournalUI } from "../ui/JournalUI.js";
 import { Inventory } from "../inventory/Inventory.js";
 import { BlockEntities } from "../inventory/Containers.js";
 import { Survival, DEATH_MESSAGES } from "../survival/Survival.js";
@@ -67,6 +68,7 @@ import {
   applyStoryEvent,
 } from "../story/Story.js";
 import { EventDirector } from "../story/EventDirector.js";
+import { syncJournal, updateJournal } from "../story/Journal.js";
 import {
   DAY_LENGTH,
   AUTOSAVE_SECONDS,
@@ -118,6 +120,7 @@ export class Game {
     this.interaction = new Interaction(this);
     this.hud = new Hud(this);
     this.invUI = new InventoryUI(this);
+    this.journalUI = new JournalUI(this);
 
     this.storage = null;
     this.worldMeta = null; // { id, name, seed, height, latido, createdAt }
@@ -152,6 +155,7 @@ export class Game {
     this._ropeDetached = false;
     this._ropeMark = 0;
     this._ropeRelease = 0;
+    this._pendingJournal = null;
     this._bindStory();
     this._bindInput();
     document.addEventListener("visibilitychange", () => {
@@ -335,6 +339,8 @@ export class Game {
     }
     this.clock.reset(this.story.days, this.time);
     this.timePreset = 1;
+    this.journalUI.close();
+    this._pendingJournal = syncJournal(this.story, seed);
     this.hud.updateHotbar(false);
     this._autoAcc = 0;
     this._loadStart = performance.now();
@@ -367,6 +373,10 @@ export class Game {
     }
     this.state = "menu";
     this.hud.sync();
+    if (this._pendingJournal) {
+      this._announceJournal(this._pendingJournal);
+      this._pendingJournal = null;
+    }
     if (!r) this.saveWorld(); // un mundo nuevo queda guardado desde el primer momento
   }
 
@@ -457,6 +467,8 @@ export class Game {
         hostiles: true,
         latido: "explorador",
         inventory: this.inventory,
+        onPickup: (id, count) =>
+          this.events.emit("objeto_recogido", { id, count }),
         damagePlayer: (a, s, f) => this.hurtPlayer(a, s, f),
         addExhaustion: (x) => this.survival.addExhaustion(x),
         onEvent: () => {},
@@ -783,7 +795,10 @@ export class Game {
 
   // ---------------------------------------------------------------- historia
   _bindStory() {
-    this.events.on("*", (evt) => applyStoryEvent(this.story, evt));
+    this.events.on("*", (evt) => {
+      applyStoryEvent(this.story, evt);
+      this._announceJournal(updateJournal(this.story, evt, this.seed ?? 0));
+    });
     this.events.on("director:event", (evt) => {
       if (evt.text) this.hud.toast(evt.text);
     });
@@ -806,6 +821,18 @@ export class Game {
     });
   }
 
+  /** Avisa de encargos o hitos recién cumplidos y refresca el Diario si está abierto. */
+  _announceJournal(res) {
+    if (!res) return;
+    const msgs = [];
+    for (const c of res.completed ?? [])
+      msgs.push(`Diario: ${c.name} (+${c.reward} Polvo de Veta)`);
+    for (const m of res.milestones ?? []) msgs.push(`Hito: ${m.name}`);
+    if (!msgs.length) return;
+    this.hud.toast(msgs.join(" · "));
+    if (this.journalUI?.isOpen) this.journalUI.refresh();
+  }
+
   /** Reloj de días, capas/biomas vistos, Director y bestiario. */
   _updateStory(dt, p) {
     const bx = Math.floor(p.pos.x),
@@ -818,13 +845,19 @@ export class Game {
     const layer = layerAt(by).id;
     if (layer !== this._layerSeen) {
       this._layerSeen = layer;
-      this.events.emit("capa_vista", { layer });
+      this.events.emit("capa_vista", {
+        layer,
+        nueva: !this.story.stats.capasVistas.includes(layer),
+      });
     }
     if (this.world.isLoadedAt(bx, bz)) {
       const biome = this.world.getBiome(bx, bz);
       if (biome !== this._biomeSeen) {
         this._biomeSeen = biome;
-        this.events.emit("bioma_visto", { biome });
+        this.events.emit("bioma_visto", {
+          biome,
+          nuevo: !this.story.stats.biomasVistos.includes(biome),
+        });
       }
     }
     const rawLight = this.world.getLight(bx, by, bz);
@@ -861,7 +894,10 @@ export class Game {
         if (Math.hypot(m.pos.x - p.pos.x, m.pos.z - p.pos.z) > 28) continue;
         seen.add(m.typeId);
         if (!known[m.typeId])
-          this.events.emit("criatura_vista", { mob: m.typeId });
+          this.events.emit("criatura_vista", {
+            mob: m.typeId,
+            nueva: true,
+          });
       }
     }
 
@@ -923,6 +959,10 @@ export class Game {
         if (code === "KeyE" || code === "Escape") this.closeInventory();
         return;
       }
+      if (this.state === "journal") {
+        if (code === "KeyJ" || code === "Escape") this.closeJournal();
+        return;
+      }
       if (this.state !== "playing") return;
       const it = this.interaction,
         p = this.player;
@@ -931,6 +971,8 @@ export class Game {
         if (n >= 1 && n <= 9) it.select(n - 1);
       } else if (code === "KeyE") {
         this.openInventory(2);
+      } else if (code === "KeyJ") {
+        this.openJournal();
       } else if (code === "KeyQ") {
         this._listenPressed = true;
       } else if (code === "KeyG") {
@@ -995,6 +1037,34 @@ export class Game {
     this.hud.sync();
     this.input.requestLock();
     // Si el navegador rechaza recapturar el ratón, pasamos a pausa en lugar de quedarnos bloqueados
+    setTimeout(() => {
+      if (this.state === "playing" && !this.input.locked) {
+        this.state = "paused";
+        this.hud.sync();
+      }
+    }, 400);
+  }
+
+  /** Abre el Diario del Prospector (J): encargos, hitos y bestiario. */
+  openJournal() {
+    if (this.state !== "playing") return;
+    this.listen.cancel();
+    this.listenRenderer.hide();
+    this.hud.setListen?.(this.listen);
+    this.state = "journal";
+    this.input.exitLock();
+    const res = syncJournal(this.story, this.seed ?? 0);
+    this.journalUI.open();
+    this._announceJournal(res);
+    this.hud.sync();
+  }
+
+  closeJournal() {
+    if (this.state !== "journal") return;
+    this.journalUI.close();
+    this.state = "playing";
+    this.hud.sync();
+    this.input.requestLock();
     setTimeout(() => {
       if (this.state === "playing" && !this.input.locked) {
         this.state = "paused";
@@ -1111,7 +1181,10 @@ export class Game {
       }
     } else {
       this.chunks.update(p.pos.x, p.pos.z, rd);
-      const live = this.state === "playing" || this.state === "inventory";
+      const live =
+        this.state === "playing" ||
+        this.state === "inventory" ||
+        this.state === "journal";
       if (live) {
         this.blockEntities.tick(dt);
         this._autoAcc += dt;
@@ -1150,6 +1223,8 @@ export class Game {
         }
       } else if (this.state === "inventory") {
         this.invUI.tick(dt);
+      } else if (this.state === "journal") {
+        /* Diario abierto: el mundo queda en pausa cortés */
       }
     }
 

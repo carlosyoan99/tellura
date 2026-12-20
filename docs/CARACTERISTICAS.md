@@ -28,9 +28,9 @@ propuesta sujeta a la regla de entrada.
 | **Combate no obligatorio** | Siempre hay salida no violenta (huir, luz, modo pacífico H, IA ajustada); los guardianes se rinden, no mueren.                                                       | IA ajustada hecha; guardianes 0.5             |
 | **El Latido**              | Pulso continuo por capa + Latido mayor cada 3 días; modos Explorador y Prospector; vetas con salud y raíz; Faros como nodos de reaparición/viaje.                    | 0.4                                           |
 | **Narrativa**              | Sin cinemáticas ni villano; 5 ruinas, Códice, 3 Semillas de Vena, Altar del Latido, final «recuerda cómo latir» y modo abierto; decisiones de Runa registradas.      | 0.4–0.5                                       |
-| **Misiones**               | Campaña por actos, encuentros opcionales y Diario (3 diarios + 1 semanal deterministas, hitos); sin marcadores ni estado de fallo.                                   | 0.3–0.4                                       |
+| **Misiones**               | Campaña por actos, encuentros opcionales y Diario (3 diarios + 1 semanal deterministas, hitos, bestiario); sin marcadores ni estado de fallo.                        | Diario e hitos hechos; campaña 0.4–0.5        |
 | **Guardado**               | IndexedDB (web) y archivos con escritura atómica (Tauri); varios mundos; validación de integridad; autoguardado cada 30 s; exportar/importar `.tellura`.             | Hecho (exportar 0.6)                          |
-| **Interfaz**               | Paneles de madera/metal oxidado, fuente pixel, HUD mínimo, F3 de depuración, pantalla completa, inventario y Diario (J).                                             | Base hecho; Diario 0.3                        |
+| **Interfaz**               | Paneles de madera/metal oxidado, fuente pixel, HUD mínimo, F3 de depuración, pantalla completa, inventario y Diario (J).                                             | Base + Diario hechos; pulido 0.3/0.6          |
 | **Accesibilidad**          | Subtítulos de audio, paletas para daltonismo, opciones de movimiento y fotosensibilidad; solo cambian la percepción.                                                 | 0.6                                           |
 | **Audio**                  | Web Audio 100 % procedural y espacial; ambiente por capa; música escasa y reactiva.                                                                                  | 0.3–0.6                                       |
 | **Escritorio**             | Paridad con la web mediante Tauri v2, CSP estricta, permisos mínimos y solo los comandos de guardado.                                                                | Hecho; pruebas pendientes en equipo real      |
@@ -107,13 +107,14 @@ Siempre debe existir una salida no violenta. **Hecho en 0.3:**
 
 - **Aceptación:** la velocidad de carrera del jugador supera a la de todo hostil salvo el salto del tejedor; `scripts/entities.test.mjs` lo comprueba.
 
-## 2. El Diario del Prospector (tecla J) — hitos en 0.3, encargos en 0.4
+## 2. El Diario del Prospector (tecla J) — hecho en 0.3
 
-- **3 encargos diarios** y **1 semanal** (cada 7 días de juego), elegidos de un pool con `hash(semilla, days)`: mismo mundo, mismos encargos. Los que ya no tienen sentido (p. ej. «capa nueva» con todas visitadas) no se ofrecen.
+- **3 encargos diarios** y **1 semanal** (cada 7 días de juego), elegidos del pool con `hash(semilla, days)`: mismo mundo, mismos encargos. Los que ya no tienen sentido no se ofrecen (los reservados a 0.4 no entran hasta que existan).
 - **Hitos permanentes** (una vez por mundo): Cartógrafo, Bestiario, Arquitecto, Veta viva, Sin luz y Códice completo.
-- **Polvo de Veta:** moneda blanda que se canjea en un Altar (mayor o menor). Durante un Latido mayor los encargos dan el doble **[D7]**.
+- **Polvo de Veta:** moneda blanda que se canjea en un Altar (mayor o menor); durante un Latido mayor los encargos dan el doble **[D7]**.
 - **Regla de oro:** los encargos rotan, no caducan con penalización, y ignorar el Diario no cuesta nada.
-- **Pool inicial:** los diez encargos de tu documento más cinco de la crónica sin duplicar (muestreo mineral, sendero de luz, observación natural, cosecha serena y limpieza de grieta).
+- **Pool inicial:** 15 encargos en `src/story/Journal.js`. En 0.3 están activos 13 (9 diarios y 4 semanales); «Ofrenda al Altar» y «Vigilia» quedan reservados a 0.4. Recompensa: 20 Polvo de Veta por diario y 50 por semanal.
+- **Panel (J):** encargos con barras de progreso, hitos y bestiario de las 9 criaturas (las no avistadas aparecen como «Criatura por descubrir»). El mundo queda en pausa cortés mientras está abierto.
 
 | Hito            | Condición                           | Recompensa                              |
 | --------------- | ----------------------------------- | --------------------------------------- |

@@ -100,6 +100,8 @@ Recompensa: conocimiento, recurso o calma (`docs/EVENTOS.md` §2.D).
 
 ### 5.1 Encargos
 
+> **Estado 0.3:** implementado en `src/story/Journal.js` y `src/ui/JournalUI.js`. Avance por eventos del bus (`Receta`, `objeto_recogido`, `capa_vista`, `bioma_visto`, etc.), progreso sellado por día/semana y cobro idempotente. Recompensa base: 20 Polvo diario y 50 semanal; se duplica durante un Latido mayor (se activa en 0.4).
+
 - **3 encargos diarios** y **1 semanal** (cada 7 días de juego), elegidos del pool
   con `hash(semilla, days)`: mismo mundo, mismos encargos. Los que ya no tienen
   sentido no se ofrecen.
@@ -128,6 +130,8 @@ Recompensa: conocimiento, recurso o calma (`docs/EVENTOS.md` §2.D).
 | 15  | **Vigilia**             | Semanal | Presenciar un Pulso o un Latido mayor                           | 0.4   |
 
 ### 5.2 Hitos permanentes (una vez por mundo)
+
+> **Estado 0.3:** implementados en `Journal.js` (`MILESTONES`, `evaluateMilestones`). El Polvo se suma una sola vez y las recompensas cosméticas/receta quedan en `journal.unlocks`; el estandarte y la receta del Yunque se consumirán cuando existan sus sistemas (0.4–0.5).
 
 | Hito                | Condición                           | Recompensa                          |
 | ------------------- | ----------------------------------- | ----------------------------------- |
@@ -160,7 +164,11 @@ story: {
   flags: { id: true },
   ruinsRead: [1, 3],
   guardians: { golem: "rendido" },
-  journal: { dailySeed, completed: [...], polvo },
+  journal: {
+    dailySeed, completed: [...], polvo,
+    progress: { "tarea@d3:parte": 2, "tarea@w1:biomas:2": 1 },
+    week, milestones: [...], unlocks: [...]
+  },
   stats: { bloquesRotos, antorchas, criaturas, capasVistas, biomasVistos, ... },
   decisions: {
     listen: { altos: 0, raices: 0, mares: 0, corazon: 0 },
@@ -178,6 +186,12 @@ story: {
   epílogo se recalcula al abrir el modo abierto y se congela en el guardado.
   Cambiar de opinión antes del Altar cambia el futuro; después, solo la expansión
   puede añadir la elección de _La Durmiente_.
+- **Campos del Diario (0.3):** `dailySeed` guarda el último día sincronizado,
+  `week` la semana en curso, `completed` las claves de tarea cobradas
+  (`id@d<día>` / `id@w<semana>`), `progress` los contadores del periodo,
+  `milestones` los hitos permanentes conseguidos y `unlocks` las recompensas
+  cosméticas o recetas desbloqueadas. Todo se sanea al cargar y los guardados
+  anteriores siguen abriendo.
 
 ## 8. Pruebas de aceptación previstas
 
