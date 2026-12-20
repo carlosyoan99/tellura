@@ -42,6 +42,8 @@ for (const [mat, ing] of [
   ["madera", "#planks"],
   ["piedra", "cobblestone"],
   ["hierro", "lingote_hierro"],
+  ["lumita", "lumita"],
+  ["telurita", "telurita"],
 ]) {
   const key = { M: ing, S: "palo" };
   shaped(["MMM", " S ", " S "], key, `pico_${mat}`);

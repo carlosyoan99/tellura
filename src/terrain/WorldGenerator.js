@@ -35,6 +35,7 @@ export class WorldGenerator {
     this.nCave1 = new Noise(this.seed ^ 0x92a3b4);
     this.nCave2 = new Noise(this.seed ^ 0xa3b4c5);
     this.nOre = new Noise(this.seed ^ 0xb4c5d6);
+    this.nDeep = new Noise(this.seed ^ 0xd6e7f8);
     this.nDetail = new Noise(this.seed ^ 0xc5d6e7);
     this._heightCache = new Map();
     this.cacheLimit = 4096;
@@ -120,6 +121,10 @@ export class WorldGenerator {
       emerald: blockByName("emerald_ore").id,
       lumita: blockByName("veta_lumita").id,
       cobre: blockByName("veta_cobre").id,
+      telurita: blockByName("veta_telurita").id,
+      basalto: blockByName("basalto_hueco").id,
+      arenaUmbria: blockByName("arena_umbria").id,
+      piedraPalida: blockByName("piedra_palida").id,
       cactus: blockByName("cactus").id,
       grassPlant: blockByName("tall_grass").id,
       flowerRed: blockByName("flower_red").id,
@@ -171,6 +176,8 @@ export class WorldGenerator {
     this._carveCaves(blocks, baseX, baseZ, B);
     // 3. Minerales
     this._placeOres(blocks, baseX, baseZ, B, biomes, heights);
+    // 3b. Rocas propias de las capas profundas (Raíces, Mares Huecos, Corazón)
+    this._placeDeepRocks(blocks, baseX, baseZ, B);
     // 4. Árboles y cactus (con margen para hojas que cruzan el borde)
     this._placeTrees(blocks, heights, biomes, baseX, baseZ, B);
     // 5. Vegetación baja
@@ -219,6 +226,7 @@ export class WorldGenerator {
       B.emerald,
       B.lumita,
       B.cobre,
+      B.telurita,
     ]);
     const veinList = [];
     for (let i = 0; i < blocks.length; i++) {
@@ -329,7 +337,10 @@ export class WorldGenerator {
   _placeOres(blocks, baseX, baseZ, B, biomes, heights) {
     const n = this.nOre;
     const seed = this.seed;
-    const raices = getLayers().find((l) => l.id === "raices");
+    const layers = getLayers();
+    const raices = layers.find((l) => l.id === "raices");
+    const mares = layers.find((l) => l.id === "mares");
+    const corazon = layers.find((l) => l.id === "corazon");
     for (let z = 0; z < CS; z++) {
       for (let x = 0; x < CS; x++) {
         const wx = baseX + x,
@@ -351,10 +362,37 @@ export class WorldGenerator {
               continue;
             }
           }
-          if (y < 16 && gate > 0.3) {
+          // Lumita: mineral característico de Mares Huecos (0.4)
+          if (mares && y >= mares.minY && y <= mares.maxY && gate > 0.2) {
             const v = n.noise3(wx * 0.19, y * 0.19, wz * 0.19);
-            if (v > 0.3) {
-              blocks[idx(x, y, z)] = gate < 0.05 ? B.diamond : B.lumita;
+            if (v > 0.24) {
+              blocks[idx(x, y, z)] = B.lumita;
+              continue;
+            }
+          }
+          // Telurita: mineral característico del Corazón (0.4)
+          if (
+            corazon &&
+            y >= corazon.minY &&
+            y <= corazon.maxY &&
+            gate > 0.24
+          ) {
+            const v = n.noise3(wx * 0.2 - 13, y * 0.2 + 41, wz * 0.2 + 17);
+            if (v > 0.26) {
+              blocks[idx(x, y, z)] = B.telurita;
+              continue;
+            }
+          }
+          // Diamante: cristal raro del Corazón (se conserva el mineral clásico)
+          if (
+            corazon &&
+            y >= corazon.minY &&
+            y <= corazon.maxY &&
+            gate < 0.07
+          ) {
+            const v = n.noise3(wx * 0.21 + 7, y * 0.21 - 19, wz * 0.21 + 5);
+            if (v > 0.38) {
+              blocks[idx(x, y, z)] = B.diamond;
               continue;
             }
           }
@@ -387,6 +425,38 @@ export class WorldGenerator {
           ) {
             const v = n.noise3(wx * 0.24 + 17, y * 0.24, wz * 0.24 - 65);
             if (v > 0.33) blocks[idx(x, y, z)] = B.emerald;
+          }
+        }
+      }
+    }
+  }
+
+  /** Sustituye parte de la piedra por la roca propia de cada capa profunda. */
+  _placeDeepRocks(blocks, baseX, baseZ, B) {
+    const n = this.nDeep;
+    const seed = this.seed;
+    const layers = getLayers();
+    const raices = layers.find((l) => l.id === "raices");
+    const mares = layers.find((l) => l.id === "mares");
+    const corazon = layers.find((l) => l.id === "corazon");
+    const maxY = raices?.maxY ?? 0;
+    for (let z = 0; z < CS; z++) {
+      for (let x = 0; x < CS; x++) {
+        const wx = baseX + x,
+          wz = baseZ + z;
+        for (let y = 4; y <= maxY; y++) {
+          if (blocks[idx(x, y, z)] !== B.stone) continue;
+          const gate = hash3(wx, y, wz, seed ^ 0x5d5d);
+          if (gate > 0.3) continue;
+          if (corazon && y >= corazon.minY && y <= corazon.maxY) {
+            const v = n.noise3(wx * 0.16 + 31, y * 0.16 - 12, wz * 0.16 + 47);
+            if (v > 0.16) blocks[idx(x, y, z)] = B.basalto;
+          } else if (mares && y >= mares.minY && y <= mares.maxY) {
+            const v = n.noise3(wx * 0.15 - 48, y * 0.15 + 23, wz * 0.15 - 9);
+            if (v > 0.18) blocks[idx(x, y, z)] = B.arenaUmbria;
+          } else if (raices && y >= raices.minY && y <= raices.maxY) {
+            const v = n.noise3(wx * 0.15 + 12, y * 0.15 + 37, wz * 0.15 - 23);
+            if (v > 0.18) blocks[idx(x, y, z)] = B.piedraPalida;
           }
         }
       }

@@ -81,6 +81,7 @@ const BLOCK_NAMES_ES = {
   cama: "Cama",
   puerta: "Puerta",
   anclaje_cuerda: "Anclaje de cuerda",
+  veta_telurita: "Veta de telurita",
 };
 
 // Todo bloque (salvo aire, líquidos y la base) es también un objeto colocable.
@@ -103,6 +104,7 @@ defineItem("bola_arcilla", { name: "Bola de arcilla" });
 defineItem("lingote_hierro", { name: "Lingote de hierro" });
 defineItem("lingote_oro", { name: "Lingote de oro" });
 defineItem("cobre", { name: "Cobre" });
+defineItem("telurita", { name: "Telurita" });
 defineItem("luz_fanal", { name: "Luz de fanal", heldLight: 12 });
 defineItem("brujula_de_veta", {
   name: "Brújula de veta",
@@ -148,6 +150,8 @@ export const MATERIALS = [
   { key: "madera", label: "madera", tier: 1, durability: 59, speed: 2 },
   { key: "piedra", label: "piedra", tier: 2, durability: 131, speed: 4 },
   { key: "hierro", label: "hierro", tier: 3, durability: 250, speed: 6 },
+  { key: "lumita", label: "lumita", tier: 4, durability: 450, speed: 8 },
+  { key: "telurita", label: "telurita", tier: 5, durability: 700, speed: 10 },
 ];
 export const TOOL_KINDS = [
   ["pico", "pickaxe", "Pico"],

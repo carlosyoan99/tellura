@@ -409,3 +409,14 @@ block("anclaje_cuerda", {
   textures: { all: "anclaje_cuerda" },
   sound: "wood",
 });
+
+// --- Tellura 0.4: minerales de las capas profundas ---
+block("veta_telurita", {
+  vein: true,
+  light: 4,
+  hardness: 4,
+  tool: "pickaxe",
+  minTier: 4,
+  drops: "telurita",
+  sound: "stone",
+});

@@ -16,6 +16,8 @@ const MAT = {
   madera: ["#b08850", "#d4ad6c", "#7d5e34"],
   piedra: ["#9a9a9a", "#c6c6c6", "#6a6a6a"],
   hierro: ["#d6d6d6", "#ffffff", "#8f8f8f"],
+  lumita: ["#8a5cff", "#d0b8ff", "#4a2a9a"],
+  telurita: ["#3fd6c0", "#b8fff2", "#1a7a70"],
 };
 const HANDLE = ["#7a5430", "#5a3d22"];
 

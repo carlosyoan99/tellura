@@ -903,6 +903,7 @@ const PAINTERS = {
     c.clearRect(0, 0, 16, 16);
     crackTile(c, 73, 4);
   },
+  veta_telurita: (c) => oreTile(c, 80, "#3fd6c0", "#b8fff2", "#1a7a70"),
 };
 
 /** Dibuja una animación de agua/lava sobre un tile ya ubicado en el atlas. */

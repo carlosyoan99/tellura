@@ -17,13 +17,15 @@ Estado: fases 6 y 7. Todo lo descrito aquí funciona en el juego, salvo lo marca
 | Madera   | 1     | 59          | ×2        |
 | Piedra   | 2     | 131         | ×4        |
 | Hierro   | 3     | 250         | ×6        |
+| Lumita   | 4     | 450         | ×8        |
+| Telurita | 5     | 700         | ×10       |
 
-Cada material tiene pico, hacha, pala y espada. El daño en combate está en `docs/CRIATURAS.md`. Lumita (nivel 4) y Telurita (nivel 5) llegarán con las capas profundas.
+Cada material tiene pico, hacha, pala y espada. El daño en combate está en `docs/CRIATURAS.md`. La **lumita** se obtiene de la veta de lumita de Mares Huecos (pico de hierro o mejor) y la **telurita** de la veta de telurita del Corazón (pico de lumita o mejor).
 
 **Reglas de recolección**
 
 - Los bloques de piedra y minerales exigen al menos un pico para soltar su objeto. Con la mano se tarda mucho más y no sueltan nada.
-- Nivel mínimo: carbón 1, mineral de hierro 2, oro, diamante, esmeralda y veta de lumita 3.
+- Nivel mínimo: carbón 1, mineral de hierro 2, oro, diamante, esmeralda y veta de lumita 3; veta de telurita 4.
 - La herramienta adecuada acelera la rotura y se desgasta un uso por bloque; la equivocada no da bonus ni se desgasta.
 - La base del mundo no se puede romper.
 
@@ -61,10 +63,17 @@ Material de herramientas: tablones (madera), adoquín (piedra), lingote de hierr
 - La **cama** fija el punto de reaparición y permite dormir hasta el amanecer.
 - El **Faro** se enciende con una lumita y guía la reaparición; sus comodidades (cama, horno, cofre, puerta y ≥ 4 luces) se comprueban y se guardan en el Diario.
 
+## Capas profundas (0.4)
+
+- **Raíces**: cobre, oro y bolsas de **piedra pálida**.
+- **Mares Huecos**: **veta de lumita** (brilla débilmente), **arena umbría** y huecos de agua/lava.
+- **Corazón**: **veta de telurita** (mina con pico de lumita), basalto hueco, diamante raro y magma.
+- Las herramientas de **lumita** (nivel 4) y **telurita** (nivel 5) se fabrican con su material en la misma tabla que las anteriores.
+- La veta de telurita se registra en el índice de vetas para Escuchar y la brújula.
+
 ## Pendiente
 
 - Armadura, arcos y recetas que usen los materiales de criaturas (las ofrendas de guardián llegan en 0.5, ver `docs/HISTORIA.md`; los materiales de criaturas aún no tienen recetas en el código).
-- Lumita y Telurita como materiales de herramienta (capas profundas).
 
 ## Modo de pruebas
 

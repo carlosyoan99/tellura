@@ -127,16 +127,16 @@ Siempre debe existir una salida no violenta. **Hecho en 0.3:**
 
 ## 3. Ajustes a lo ya implementado
 
-| Sistema                 | Hoy                               | Cambio propuesto                                                                      | Versión |
-| ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------- | ------- |
-| IA hostil               | Persecución amplia                | Ver P7                                                                                | 0.3     |
-| Mochila                 | No caduca                         | Caduca a los 3 días solo en dificultad Duro **[D4]**                                  | 0.6     |
-| Lumita                  | y < 16                            | Mares Huecos (diseño original)                                                        | 0.4     |
-| Cobre                   | Implementado en 0.3               | Mineral en Raíces con uso: brújula de veta, farol portátil, cuerda reforzada **[D9]** | 0.3     |
-| Jungla                  | Sus troncos dan tablones de roble | Tablones propios de jungla                                                            | 0.3     |
-| Rocas profundas         | Registradas sin generar           | Generar `basalto_hueco`, `arena_umbria`, `piedra_palida` por capa                     | 0.4     |
-| Materiales de criaturas | Sin recetas                       | Ofrendas de guardián y mejoras (ver `docs/HISTORIA.md`)                               | 0.5     |
-| Sonido                  | No hay                            | Web Audio espacial como sistema principal; empezar en 0.3                             | 0.3–0.6 |
+| Sistema                 | Hoy                               | Cambio propuesto                                                                           | Versión |
+| ----------------------- | --------------------------------- | ------------------------------------------------------------------------------------------ | ------- |
+| IA hostil               | Persecución amplia                | Ver P7                                                                                     | 0.3     |
+| Mochila                 | No caduca                         | Caduca a los 3 días solo en dificultad Duro **[D4]**                                       | 0.6     |
+| Lumita                  | y < 16                            | **Hecho 0.4:** Mares Huecos (veta de lumita)                                               | 0.4     |
+| Cobre                   | Implementado en 0.3               | Mineral en Raíces con uso: brújula de veta, farol portátil, cuerda reforzada **[D9]**      | 0.3     |
+| Jungla                  | Sus troncos dan tablones de roble | Tablones propios de jungla                                                                 | 0.3     |
+| Rocas profundas         | Registradas sin generar           | **Hecho 0.4:** `basalto_hueco` (Corazón), `arena_umbria` (Mares), `piedra_palida` (Raíces) | 0.4     |
+| Materiales de criaturas | Sin recetas                       | Ofrendas de guardián y mejoras (ver `docs/HISTORIA.md`)                                    | 0.5     |
+| Sonido                  | No hay                            | Web Audio espacial como sistema principal; empezar en 0.3                                  | 0.3–0.6 |
 
 ## 4. Resto de ideas (documento de mejoras generales)
 
