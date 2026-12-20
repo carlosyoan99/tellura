@@ -298,6 +298,7 @@ export class EntityRenderer {
           : !m.onGround && m.type.glide
             ? Math.sin(t * 7) * 0.03
             : 0;
+    const sway = Math.sin(t * 0.9 + m.id * 0.7) * 0.018 * (1 - k * 0.7);
     rig.body.position.y = idle + bob + hover;
     const hurtAmt = m.hurtTimer > 0 ? Math.min(1, m.hurtTimer / 0.25) : 0;
     rig.body.position.x = hurtAmt > 0 ? Math.sin(t * 58) * 0.035 * hurtAmt : 0;
@@ -305,7 +306,7 @@ export class EntityRenderer {
     rig.body.rotation.z =
       Math.sin(t * 1.1 + m.id) * 0.012 * (1 - k * 0.5) +
       (hurtAmt > 0 ? Math.sin(t * 47) * 0.05 * hurtAmt : 0);
-    rig.body.rotation.y = model.glow ? Math.sin(t * 0.8) * 0.18 : 0;
+    rig.body.rotation.y = (model.glow ? Math.sin(t * 0.8) * 0.18 : 0) + sway;
 
     // Escala: respiración, aterrizaje y pulsos propios.
     const breathe = 1 + Math.sin(t * 2.0 + m.id) * 0.014;
@@ -422,12 +423,12 @@ export class EntityRenderer {
       const show = !m.inWater && !m.type.glow;
       rig.shadow.visible = show;
       if (show) {
-        const width = Math.max(0.5, (m.width || 0.7) * 1.55);
+        const width = Math.max(0.5, (m.width || 0.7) * 1.7);
         const sc = width * Math.max(0.55, 1 - air * 0.12);
         rig.shadow.position.set(m.pos.x, gy + 0.025, m.pos.z);
-        rig.shadow.scale.set(sc, 1, sc);
+        rig.shadow.scale.set(sc, 1, sc * 0.92);
         rig.shadowMat.opacity =
-          0.34 * Math.max(0, 1 - air * 0.22) * (0.4 + 0.6 * b);
+          0.3 * Math.max(0, 1 - air * 0.22) * (0.4 + 0.6 * b);
       }
     }
   }

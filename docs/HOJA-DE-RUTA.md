@@ -34,8 +34,8 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 ### 0.7 La forma (en curso)
 
 - Menú por pestañas (Mundos, Crear mundo, Configuración, Ayuda, Acerca de) y pulido de HUD.
-- Nubes procedurales en dos capas con deriva y tinte de atardecer/noche, halos de sol y luna y estrellas titilantes; iluminación con tinte dinámico del cielo, parpadeo cálido de bloque, luz en mano y halos aditivos alrededor de antorchas, faroles, lumita, lava y Faros; agua con cáusticas.
-- Criaturas con modelos más detallados, sombreado por caras, ojos y partes emisivas que brillan en la oscuridad, sombras de contacto y animación con balanceo, inclinación, aterrizaje y halo del Fanal.
+- Nubes procedurales en dos capas con deriva y tinte de atardecer/noche, cobertura que varía suavemente, halos de sol y luna y estrellas titilantes; iluminación con tinte dinámico del cielo, parpadeo cálido de bloque, luz en mano y halos aditivos alrededor de antorchas, faroles, lumita, lava y Faros; agua con cáusticas.
+- Criaturas con modelos más detallados, sombreado por caras, ojos y partes emisivas que brillan en la oscuridad, sombras de contacto más suaves y animación con balanceo, inclinación, aterrizaje, vaivén idle y halo del Fanal.
 - Penumbra peligrosa por capas y luz en mano (antorcha/farol) que ilumina alrededor y protege.
 - Partículas procedurales al romper/colocar bloques y golpear criaturas.
 - **Rendimiento de luz:** cálculo local movido al worker de chunks y propagación de bordes optimizada (ver más abajo).

@@ -8,10 +8,10 @@ import { CHUNK_SIZE, WORLD_HEIGHT } from "../config.js";
 export const GLOW_STYLES = {
   torch: {
     color: [1.0, 0.63, 0.28],
-    radius: 2.6,
-    intensity: 0.78,
-    flicker: 0.16,
-    pulse: 6.5,
+    radius: 2.2,
+    intensity: 0.56,
+    flicker: 0.14,
+    pulse: 6.2,
     offsetY: 0.62,
   },
   farol_de_cristal: {

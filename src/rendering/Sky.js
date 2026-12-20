@@ -115,7 +115,9 @@ const CLOUD_FRAG = /* glsl */ `
     return v;
   }
   float density(vec2 p) {
-    return fbm4(p * 0.0065) * 0.78 + fbm3(p * 0.015 + vec2(4.1, 8.3)) * 0.22;
+    float base = fbm4(p * 0.0062) * 0.74 + fbm3(p * 0.014 + vec2(4.1, 8.3)) * 0.26;
+    // Realza cúmulos suaves sin perder el look procedural.
+    return smoothstep(0.18, 0.92, base);
   }
 
   void main() {
@@ -130,31 +132,32 @@ const CLOUD_FRAG = /* glsl */ `
     // Capa principal
     float t1 = height / max(dir.y, 0.035);
     vec2 p1 = uCamPos.xz + dir.xz * t1;
-    vec2 wind1 = vec2(uTime * 0.42, uTime * 0.17);
+    vec2 wind1 = vec2(uTime * 0.36, uTime * 0.15);
     float d1 = density(p1 + wind1);
-    float s1 = vnoise((p1 + wind1 + sunXZ * 26.0) * 0.012);
-    float lit1 = clamp(0.5 + (d1 - s1 * 0.72) * 2.2, 0.0, 1.0);
-    float a1 = smoothstep(uCover, uCover + 0.22, d1);
+    float s1 = vnoise((p1 + wind1 + sunXZ * 28.0) * 0.011);
+    float lit1 = clamp(0.46 + (d1 - s1 * 0.68) * 2.4, 0.0, 1.0);
+    float a1 = smoothstep(uCover - 0.02, uCover + 0.24, d1);
 
     // Capa alta de jirones, más rápida y fina
     float t2 = (height + 26.0) / max(dir.y, 0.035);
     vec2 p2 = uCamPos.xz + dir.xz * t2;
-    vec2 wind2 = vec2(-uTime * 0.6 + 37.0, uTime * 0.24 - 11.0);
-    float d2 = fbm3((p2 + wind2) * 0.0095);
-    float a2 = smoothstep(uCover + 0.12, uCover + 0.34, d2) * 0.55;
+    vec2 wind2 = vec2(-uTime * 0.52 + 37.0, uTime * 0.22 - 11.0);
+    float d2 = fbm3((p2 + wind2) * 0.0092);
+    float a2 = smoothstep(uCover + 0.1, uCover + 0.36, d2) * 0.62;
 
     vec3 c1 = mix(uShadeColor, uLitColor, lit1);
-    vec3 c2 = mix(uShadeColor, uLitColor, clamp(lit1 * 0.6 + 0.3, 0.0, 1.0));
+    vec3 c2 = mix(uShadeColor, uLitColor, clamp(lit1 * 0.62 + 0.28, 0.0, 1.0));
     float w2 = a2 / max(a1 + a2, 0.001);
     vec3 col = mix(c1, c2, w2);
 
-    // Borde plateado hacia el sol
+    // Borde plateado hacia el sol y brillo interno suave.
     float sunFacing = pow(max(dot(dir, normalize(uSunDir)), 0.0), 5.0);
-    col += uWarmColor * sunFacing * (0.22 + 0.3 * lit1);
+    col += uWarmColor * sunFacing * (0.26 + 0.34 * lit1);
+    col += uLitColor * smoothstep(0.55, 0.95, d1) * 0.05;
 
-    float alpha = clamp(max(a1, a2), 0.0, 1.0);
-    alpha *= smoothstep(0.0, 0.09, dir.y);
-    alpha *= mix(1.0, 0.5, smoothstep(0.3, 0.03, dir.y));
+    float alpha = clamp(max(a1, a1 * 0.85 + a2), 0.0, 1.0);
+    alpha *= smoothstep(0.0, 0.08, dir.y);
+    alpha *= mix(1.0, 0.52, smoothstep(0.3, 0.03, dir.y));
     // A mucha distancia las nubes se funden con el horizonte
     col = mix(col, uHorizonColor, smoothstep(0.22, 0.0, dir.y) * 0.6);
     gl_FragColor = vec4(col, alpha);
@@ -367,12 +370,12 @@ export class Sky {
     this._dayLight = C("#fffaf0");
     this._nightLight = C("#7288d8");
     this._sunsetLight = C("#ffb066");
-    this._dayLit = C("#ffffff");
-    this._nightLit = C("#3d4a70");
-    this._sunsetLit = C("#ffbd86");
-    this._dayShade = C("#92a9d0");
-    this._nightShade = C("#111a30");
-    this._sunsetShade = C("#6a5388");
+    this._dayLit = C("#fffaf2");
+    this._nightLit = C("#3a466c");
+    this._sunsetLit = C("#ffc08e");
+    this._dayShade = C("#8fa6ce");
+    this._nightShade = C("#111a2e");
+    this._sunsetShade = C("#6a4f84");
   }
 
   /** Avanza el tiempo y actualiza uniformes del cielo. */
@@ -449,7 +452,12 @@ export class Sky {
     // Nubes procedurales
     this.cloudMesh.position.copy(cameraPos);
     const cu = this.cloudMat.uniforms;
+    const cover =
+      0.5 +
+      0.055 * Math.sin(time * 0.008) +
+      0.03 * Math.sin(time * 0.021 + 1.2);
     cu.uTime.value = time;
+    cu.uCover.value = clamp(cover, 0.42, 0.6);
     cu.uCloudY.value = this.cloudBase;
     cu.uCamPos.value.copy(cameraPos);
     cu.uSunDir.value.copy(this.sunDir);

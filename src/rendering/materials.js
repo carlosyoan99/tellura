@@ -70,22 +70,22 @@ const FRAG = /* glsl */ `
 
     // La luz de bloque (antorcha, farol, lava) parpadea muy sutilmente.
     float flick =
-      0.93 +
-      0.07 * sin(uTime * 6.3 + vWorldPos.x * 2.1 + vWorldPos.z * 1.7 + vWorldPos.y * 1.3);
+      0.94 +
+      0.06 * sin(uTime * 6.1 + vWorldPos.x * 2.1 + vWorldPos.z * 1.7 + vWorldPos.y * 1.3);
     vec3 lightCol =
-      uSkyColor * skyCurve + vec3(1.0, 0.72, 0.42) * blkCurve * flick;
+      uSkyColor * skyCurve + vec3(0.98, 0.70, 0.40) * blkCurve * flick * 0.92;
     // Ambiente mínimo: la oscuridad sigue siendo peligrosa, pero no negra plana.
-    vec3 ambient = vec3(0.026, 0.032, 0.052) + uSkyColor * 0.012;
+    vec3 ambient = vec3(0.03, 0.036, 0.056) + uSkyColor * 0.014;
     lightCol = max(lightCol, ambient);
 
     // Luz portátil (antorcha/farol en mano): halo cálido con parpadeo orgánico.
     if (uHeld > 0.0) {
       float d = length(vWorldPos - uHeldPos);
-      float att = clamp(1.0 - d / 9.0, 0.0, 1.0);
+      float att = clamp(1.0 - d / 8.2, 0.0, 1.0);
       att = att * att * (3.0 - 2.0 * att);
       float heldFlick =
-        0.88 + 0.08 * sin(uTime * 9.0 + sin(uTime * 5.3)) + 0.04 * sin(uTime * 21.0);
-      lightCol += vec3(1.0, 0.72, 0.38) * att * uHeld * heldFlick * 1.12;
+        0.9 + 0.07 * sin(uTime * 8.6 + sin(uTime * 5.1)) + 0.03 * sin(uTime * 19.0);
+      lightCol += vec3(1.0, 0.72, 0.38) * att * uHeld * heldFlick * 0.96;
     }
 
     vec3 col = tex.rgb * vTint;
