@@ -13,6 +13,7 @@ import { Interaction, CREATIVE_KIT } from "../player/Interaction.js";
 import { EntityManager } from "../entities/EntityManager.js";
 import { EntityRenderer } from "../rendering/EntityRenderer.js";
 import { Hud } from "../ui/Hud.js";
+import { TouchControls } from "../ui/TouchControls.js";
 import { InventoryUI } from "../ui/InventoryUI.js";
 import { JournalUI } from "../ui/JournalUI.js";
 import { AudioEngine } from "../audio/AudioEngine.js";
@@ -204,6 +205,8 @@ export class Game {
     this.hud = new Hud(this);
     this.invUI = new InventoryUI(this);
     this.journalUI = new JournalUI(this);
+    this.touch = new TouchControls(this);
+    this.touch.mount();
 
     this.storage = null;
     this.worldMeta = null; // { id, name, seed, height, latido, createdAt }
@@ -535,7 +538,7 @@ export class Game {
       });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `${(record.name || "mundo").replace(/[^a-z0-9-_]+/gi, "_")}.tellura.json`;
+      a.download = `${(record.name || "mundo").replace(/[^a-z0-9-_]+/gi, "_")}.tellura`;
       a.click();
       URL.revokeObjectURL(a.href);
       this.hud.toast("Mundo exportado.");
@@ -563,7 +566,17 @@ export class Game {
         updatedAt: now,
         createdAt: record.createdAt ?? now,
       };
-      const chunks = Array.isArray(data?.chunks) ? data.chunks : [];
+      const rawChunks = Array.isArray(data?.chunks)
+        ? data.chunks
+        : data?.chunks instanceof Map
+          ? [...data.chunks.values()]
+          : [];
+      const chunks = rawChunks
+        .filter(
+          (c) =>
+            c && Number.isInteger(c.cx) && Number.isInteger(c.cz) && c.blocks,
+        )
+        .slice(0, 200000);
       await this.storage.save(imported, chunks);
       await this._refreshWorlds();
       this.hud.toast("Mundo importado.");

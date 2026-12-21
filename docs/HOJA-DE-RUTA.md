@@ -95,7 +95,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - **Encuentros del Director:** base jugable implementada (Trufo/Zorro guía/Fanal con progreso y recompensa); falta pulir variantes y señalización.
 - **Mundo vivo:** sin partículas, sin cría/reproducción, sin clima/luna, sin fluidos dinámicos completos.
 - **Accesibilidad:** falta paletas daltonismo, subtítulos de audio, opciones de movimiento/fotosensibilidad y escala UI.
-- **Guardado/plataforma:** exportar/importar mundo JSON (`.tellura.json`) implementado (base); faltan flujos CI de release por bump de versión; Android no configurado.
+- **Guardado/plataforma:** exportar/importar mundo `.tellura` (JSON) implementado (base, validación mínima); CI de tests/prettier añadida (`.github/workflows/ci.yml`); Android no configurado (controles táctiles mínimos para evaluación).
 - **Accesibilidad (0.6):** escala UI, subtítulos (toasts + eventos de audio), paletas en canvas+HUD, movimiento reducido/fotosensible, remapeo visual para acciones principales (Q/J/E/F2/F3/F11/G/F/H/B/R/T). Falta: revisión con lector de pantalla y prueba manual real.
 - **Clima (0.6):** lluvia/nieve/niebla deterministas con partículas, niebla y audio; acumulación de nieve en superficie (local, limitada) y relámpago suave desactivado en modo fotosensible/reduced-motion.
 - **Persistencia de entidades (decisión):** se guardan mobs/ítems cercanos al jugador (radio ~16 chunks) para rendimiento; entidades lejanas no persisten. Re-evaluar si se amplía radio o se añade persistencia por chunk.
@@ -116,7 +116,7 @@ Cada nombre es un criterio de cierre: la versión se da por terminada cuando su 
 | 0.7     | **La forma**         | Pulido visual/juice e identidad: menú/HUD, feedback de daño y vida baja, animaciones UI, sonido/ambiente más legible, ajustes saneados y limpieza menor de rendimiento                                                      | 🟡          |
 | 0.8     | **El oficio**        | Rendimiento y robustez: presupuestos FPS/chunks, menos asignaciones en bucles calientes, validación defensiva, pruebas de regresión y revisión de seguridad web/Tauri                                                       | ⬜          |
 | 0.9     | **El camino**        | Huecos de juego: partículas/feedback de bloques, encuentros con mecánica real, opciones de accesibilidad, exportar/importar y verificación manual guiada                                                                    | ⬜          |
-| 0.10    | **La puerta**        | Publicación: repo GitHub, CI por bump de versión, empaquetado desktop (Linux/Windows/macOS) y evaluación/soporte Android en Tauri v2 sin builds locales                                                                     | ⬜          |
+| 0.10    | **La puerta**        | Publicación: repo GitHub, CI de tests (base hecha), empaquetado desktop (Linux/Windows/macOS) y evaluación/soporte Android en Tauri v2 sin builds locales                                                                   | 🟡          |
 | 1.0     | **Tellura**          | Pulido final y lanzamiento (solo tras revisión/aprobación del autor)                                                                                                                                                        | ⬜          |
 | 1.1–1.4 | **Más Tellura**      | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                                                                                    | ⬜ diferido |
 

@@ -1030,3 +1030,35 @@ body[data-colorblind="tritanopia"] #game {
 body.subtitles-on #subtitle.show {
   display: block;
 }
+
+/* Touch controls (mobile/Android evaluation) */
+#touch-controls {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  z-index: 40;
+  pointer-events: none;
+}
+#touch-controls .tc-row {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+#touch-controls button {
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font: inherit;
+}
+@media (pointer: fine) {
+  #touch-controls {
+    display: none;
+  }
+}
