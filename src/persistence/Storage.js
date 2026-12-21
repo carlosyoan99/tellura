@@ -177,6 +177,10 @@ export class TauriStorage {
   location() {
     return this.invoke("data_dir");
   }
+  /** Cierra la app de escritorio (Tauri). */
+  exitApp() {
+    return this.invoke("exit_app");
+  }
 }
 
 /**

@@ -1,0 +1,150 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: >-
+          Tag de la release (ej. v0.1.0). Si se deja vacío en una ejecución
+          manual, se usa el ref actual; para publicar, ejecuta el workflow
+          desde un tag v* o indica el tag aquí.
+        required: false
+        type: string
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build (${{ matrix.name }})
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x64
+            platform: ubuntu-22.04
+            args: ""
+            rust_targets: ""
+          - name: macos-arm64
+            platform: macos-latest
+            args: "--target aarch64-apple-darwin"
+            rust_targets: "aarch64-apple-darwin"
+          - name: macos-x64
+            platform: macos-latest
+            args: "--target x86_64-apple-darwin"
+            rust_targets: "x86_64-apple-darwin"
+          - name: windows-x64
+            platform: windows-latest
+            args: ""
+            rust_targets: ""
+
+    runs-on: ${{ matrix.platform }}
+    timeout-minutes: 45
+
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+
+      - name: Cache de Rust
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Instalar dependencias de Linux (Tauri v2)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            libwebkit2gtk-4.1-dev \
+            libxdo-dev \
+            patchelf
+
+      - name: Instalar dependencias JS
+        run: npm ci
+
+      - name: Ejecutar tests
+        run: npm test
+
+      # TODO(firma): configurar firma/actualizaciones antes de publicar releases públicas.
+      #   - macOS: APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+      #     APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID para notarización.
+      #   - Windows: certificado de firma (p. ej. Azure Trusted Signing / certificado EV)
+      #     y variables requeridas por tauri-action.
+      #   - Tauri updater (opcional): TAURI_SIGNING_PRIVATE_KEY y TAURI_SIGNING_PRIVATE_KEY_PASSWORD.
+      #   Ver: https://v2.tauri.app/distribute/sign/
+      - name: Build y publicación de release (Tauri)
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # TODO(firma): añadir aquí los secretos de firma/notarización cuando existan.
+        with:
+          tagName: ${{ env.RELEASE_TAG }}
+          releaseName: "Tellura ${{ env.RELEASE_TAG }}"
+          releaseBody: |
+            Build automático de Tellura para Linux, Windows y macOS.
+
+            <!-- TODO(release): reemplazar con notas generadas (changelog) antes de publicar. -->
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}
+
+  # TODO(android): añadir job de Android cuando el proyecto tenga configuración Tauri Android.
+  #   Requisitos previos:
+  #   - `npm run tauri android init` y configuración en src-tauri/gen/android (o equivalente).
+  #   - Java 17 + Android SDK/NDK en el runner.
+  #   - Keystore de firma en secreto (ANDROID_KEYSTORE_*, alias, passwords).
+  #   - Decidir formato de distribución: AAB (Play Store) y/o APK.
+  #   - Usar tauri-action o `npm run tauri android build` con artefactos subidos a la release.
+  #   Referencia: https://v2.tauri.app/distribute/google-play/
+  #
+  # android:
+  #   name: Build (android)
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 60
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-node@v4
+  #       with:
+  #         node-version: 20
+  #         cache: npm
+  #     - uses: dtolnay/rust-toolchain@stable
+  #       with:
+  #         targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+  #     - uses: actions/setup-java@v4
+  #       with:
+  #         distribution: temurin
+  #         java-version: 17
+  #     - uses: android-actions/setup-android@v3
+  #     - run: npm ci
+  #     - run: npm test
+  #     # TODO(android): configurar firma y ejecutar build Android.

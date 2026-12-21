@@ -22,7 +22,17 @@ npm run tauri:dev      # ventana nativa
 npm run tauri:build    # instalador
 ```
 
-Necesita Rust 1.92+ y las librerías del sistema que indica [`docs/ESCRITORIO-TAURI.md`](docs/ESCRITORIO-TAURI.md). Los mundos se guardan como archivos en disco.
+Necesita Rust 1.92+ y las librerías del sistema que indica [`docs/ESCRITORIO-TAURI.md`](docs/ESCRITORIO-TAURI.md). Los mundos se guardan como archivos en disco (escritura atómica).
+
+**Estado real:**
+
+- **Salida de juego (Tauri):** en desktop hay botón **Salir del juego**; guarda (`flushSave`) y cierra la app por Tauri (`exit_app`). En web vuelve al menú. Implementado, falta verificación manual en equipo real.
+- **Release workflow:** existe `.github/workflows/release.yml` (tag `v*` o ejecución manual) para compilar releases desktop con Tauri en CI (Linux/Windows/macOS). El release se publica como borrador (`draft`) y todavía faltan firma/notarización, secretos de updater y notas/changelog finales.
+- **Perf estructural (rendimiento):** base hecha (greedy meshing, cola de luz acotada/presupuestada, cálculo local de luz en worker de chunks y LOD de animación de entidades lejanas). Falta medir FPS/tirones en navegador/Tauri real.
+- **Hooks 1.1–1.4 (expansión):** ganchos de datos preparados (`story.dimension/origin/crystals/expansion` y marcadores narrativos); sin gameplay de expansión activado.
+- **QA pendiente:** falta verificación manual real (flujo canónico, guardado/export/import, agua en bordes de chunk, rendimiento RD alto, salida Tauri, créditos). Ver [`docs/VERIFICACION-MANUAL.md`](docs/VERIFICACION-MANUAL.md) y [`docs/HOJA-DE-RUTA.md`](docs/HOJA-DE-RUTA.md).
+- **Limitaciones de carga (Tauri):** la carga/guardado usa paquetes completos en memoria/IPC (registro + todos los chunks modificados), sin streaming por chunk ni compresión; `store.rs` impone límites (JSON 4 MiB, 8192 chunks por guardado, 1 MiB por array).
+- **Plan Rust:** Rust se mantiene como capa mínima de desktop/almacenamiento seguro (sin lógica de juego). Próximos pasos razonables: endurecer release (firma/updater), export/import web⇄desktop y optimizar carga/guardado solo si el perfilado lo exige.
 
 Si el CLI falla con `Cannot find native binding` / `@tauri-apps/cli-linux-x64-gnu`, reinstala las dependencias con:
 
@@ -82,9 +92,9 @@ Al iniciar se abre la pantalla de **mundos**: la lista de partidas guardadas (se
 ## Guardado
 
 - **Web:** guardado local en el navegador (IndexedDB).
-- **Escritorio (Tauri):** guardado en archivos de la app (ver `docs/ESCRITORIO-Y-GUARDADO.md` / `docs/ESCRITORIO-TAURI.md`).
+- **Escritorio (Tauri):** guardado en archivos de la app (ver [`docs/ESCRITORIO-TAURI.md`](docs/ESCRITORIO-TAURI.md)).
 - Los mundos antiguos siguen siendo compatibles (`SAVE_VERSION` 1, campos nuevos aditivos y saneados).
 
 ## Principios
 
-Dependencias mínimas (solo Three.js y Vite), módulos pequeños, mundo determinista por semilla y sin recursos externos: texturas y sonido se generan por código.
+Dependencias mínimas (solo Three.js y Vite), módulos pequeños y mundo determinista por semilla. Se prioriza arte procedural (texturas/sonido por código), pero se permiten assets externos con licencia clara y crédito en [`CREDITS.md`](CREDITS.md), manteniendo identidad propia.

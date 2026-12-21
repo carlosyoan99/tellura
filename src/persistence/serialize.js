@@ -149,6 +149,44 @@ export function serializeEntities(manager, player) {
   return sanitizeEntities(manager.toJSON(player));
 }
 
+const DIMENSION_DEFAULT = "overworld";
+const sanitizeDimension = (v) =>
+  typeof v === "string" && /^[a-z0-9_-]{1,32}$/.test(v) ? v : DIMENSION_DEFAULT;
+
+function sanitizeSurvivalData(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return {};
+  const out = {};
+  for (const k of ["health", "food", "saturation", "exhaustion", "air"]) {
+    const v = data[k];
+    if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+  }
+  return out;
+}
+
+function sanitizeInventoryData(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  const selected = Math.min(8, Math.max(0, (data.selected ?? 0) | 0));
+  return {
+    slots: Array.isArray(data.slots) ? data.slots : [],
+    selected,
+    extra: Array.isArray(data.extra) ? data.extra : [],
+  };
+}
+
+function sanitizeBlockEntitiesData(data) {
+  if (!Array.isArray(data)) return [];
+  return data
+    .filter(
+      (e) =>
+        e &&
+        typeof e === "object" &&
+        typeof e.key === "string" &&
+        typeof e.type === "string",
+    )
+    .slice(0, 8000)
+    .map((e) => ({ ...e, key: e.key, type: e.type }));
+}
+
 export function buildRecord(src) {
   return {
     version: SAVE_VERSION,
@@ -157,6 +195,7 @@ export function buildRecord(src) {
     seed: src.seed,
     height: src.height,
     latido: src.latido,
+    dimension: sanitizeDimension(src.dimension ?? src.story?.dimension),
     createdAt: src.createdAt,
     updatedAt: Date.now(),
     time: src.time,
@@ -169,9 +208,9 @@ export function buildRecord(src) {
       pitch: src.player.pitch,
       flying: !!src.player.flying,
     },
-    survival: src.survival,
-    inventory: src.inventory,
-    blockEntities: src.blockEntities,
+    survival: sanitizeSurvivalData(src.survival),
+    inventory: sanitizeInventoryData(src.inventory),
+    blockEntities: sanitizeBlockEntitiesData(src.blockEntities),
     entities: src.entities ?? { mobs: [], items: [] },
     story: src.story ?? null,
   };
@@ -189,8 +228,20 @@ export function validateRecord(rec) {
     ...rec,
     name: String(rec.name ?? "Mundo").slice(0, 40),
     latido,
+    dimension: sanitizeDimension(rec.dimension ?? rec.story?.dimension), // aditivo: guardados antiguos -> overworld
+    createdAt:
+      typeof rec.createdAt === "number" && Number.isFinite(rec.createdAt)
+        ? rec.createdAt
+        : Date.now(),
+    updatedAt:
+      typeof rec.updatedAt === "number" && Number.isFinite(rec.updatedAt)
+        ? rec.updatedAt
+        : Date.now(),
     entities: sanitizeEntities(rec.entities), // los guardados antiguos no tienen entidades
     story: sanitizeStory(rec.story, latido), // aditivo: los guardados antiguos no tienen story
+    survival: sanitizeSurvivalData(rec.survival),
+    inventory: sanitizeInventoryData(rec.inventory),
+    blockEntities: sanitizeBlockEntitiesData(rec.blockEntities),
     time: finite(rec.time),
     spawn: {
       x: finite(rec.spawn?.x),

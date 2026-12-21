@@ -27,7 +27,7 @@
 - **Guardado:** varios mundos con selector; el `height`, `seed` y `latido` se guardan con cada mundo.
 - **Escritorio:** Tauri v2 con guardado en archivos y escritura atómica.
 - **Nombres de bloques** propios de Tellura (`basalto_hueco`, `arena_umbria`, `piedra_palida`, `veta_lumita`, `farol_de_cristal`, `banco_de_trabajo`...).
-- **Sin recursos externos:** texturas, iconos y audio procedurales.
+- **Assets con licencia clara:** se prioriza arte procedural (texturas/iconos/audio por código); se permiten assets externos con licencia compatible y registro en `CREDITS.md`, manteniendo identidad propia.
 
 ## Decisiones narrativas derivadas de la revisión
 

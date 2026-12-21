@@ -1,5 +1,9 @@
 //! Tellura (escritorio). La interfaz y el juego son la aplicación web de siempre; Rust solo
 //! aporta el guardado de mundos en archivos del disco, con escritura atómica y validación.
+//!
+//! Límite de responsabilidades: Rust no conoce la lógica del juego; solo persiste y sirve
+//! bytes ya validados por formato. El contrato binario está en `store` y en
+//! `docs/ESCRITORIO-TAURI.md`.
 mod store;
 
 use std::sync::{Arc, Mutex};
@@ -24,7 +28,10 @@ where
 {
     let app = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let _guard = app.lock.lock().map_err(|_| "almacén bloqueado por un error anterior".to_string())?;
+        let _guard = app
+            .lock
+            .lock()
+            .map_err(|_| "almacén bloqueado por un error anterior".to_string())?;
         f(&app.store)
     })
     .await
@@ -70,6 +77,12 @@ fn data_dir(state: Shared<'_>) -> String {
     state.store.root().display().to_string()
 }
 
+/// Cierra la aplicación de escritorio.
+#[tauri::command]
+fn exit_app(app: tauri::AppHandle) {
+    app.exit(0);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -85,7 +98,8 @@ pub fn run() {
             get_chunks,
             save_world,
             delete_world,
-            data_dir
+            data_dir,
+            exit_app
         ])
         .run(tauri::generate_context!())
         .expect("error al iniciar Tellura");

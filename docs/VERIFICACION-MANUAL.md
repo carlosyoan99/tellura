@@ -18,6 +18,7 @@ haya cambios de código.
 - [ ] HUD legible: vida/hambre/oxígeno/hotbar visibles sin tapar el juego.
 - [ ] Primer crafteo posible (mesa/herramienta básica) con feedback comprensible.
 - [ ] Mensajes/diario inicial no bloquean el control ni se solapan.
+- [ ] Acceso a créditos: pestaña/panel **Créditos** visible y legible desde el menú (y desde pausa/creación cuando aplica).
 - [ ] Reabrir mundo conserva posición, inventario y estado del onboarding.
 
 ## 2) Biomas, cuevas y fauna
@@ -77,10 +78,45 @@ haya cambios de código.
 ## Persistencia y regresiones
 
 - [ ] Guardar/cargar conserva mundo, inventario, historia y ajustes.
-- [ ] Exportar mundo `.tellura` e importar: contenido equivalente.
+- [ ] Exportar mundo `.tellura` e importar: contenido equivalente (posición, inventario, historia, bloques editados).
 - [ ] Mundo antiguo abre sin errores (campos nuevos opcionales).
 - [ ] Entidades lejanas no persisten (decisión D13), sin duplicación al volver.
 - [ ] No hay errores rojos repetidos en consola durante juego normal.
+
+## Plataforma / escritorio
+
+- [ ] Tauri (desktop): botón **Salir del juego** guarda y cierra la app limpiamente.
+- [ ] Web: la acción de salir vuelve al menú sin error (sin cierre forzado de pestaña).
+- [ ] Reanudar tras salir/volver a abrir: el último guardado se carga correctamente.
+
+## Cierre alpha (checklist real)
+
+Usar esta lista como gate manual antes de dar un alpha por cerrable. Marcar cada ítem con evidencia (semilla, fecha, plataforma, FPS observado, resultado).
+
+- [ ] **Flujo canónico completo (mundo nuevo, semilla conocida):**
+  - [ ] Acto 0: sobrevive la primera noche, usa **Escuchar (Q)**, enciende un Faro, obtiene pico de piedra + horno.
+  - [ ] Acto I (Raíces): lee Ruina 3, reúne ofrenda del Gólem de musgo, lo invoca, se rinde y entrega Semilla I (una sola vez).
+  - [ ] Acto II (Mares Huecos): lee Ruina 4, reúne ofrenda de la Tejedora, se rinde y entrega Semilla II.
+  - [ ] Acto III (Corazón): lee Ruina 5, reúne ofrenda del Coloso, se rinde y entrega Semilla III.
+  - [ ] Final: coloca las 3 Semillas en el Altar del Latido, se reproduce el recuerdo del Corazón, `ending` queda activo y se abre el modo abierto; Crónica/Diario reflejan el cierre.
+  - [ ] Sin bloqueadores de progresión, sin estado roto, sin softlock de controles/UI.
+- [ ] **Guardado / exportar / importar:**
+  - [ ] Guardado automático/manual conserva mundo, posición, inventario, historia y ajustes.
+  - [ ] Exportar genera `.tellura` válido; importar lo restaura con contenido equivalente.
+  - [ ] Reabrir mundo importado/antiguo no pierde campos nuevos (migración aditiva) ni duplica entidades.
+- [ ] **Agua en bordes de chunk:**
+  - [ ] Sin huecos visuales al cruzar límites de chunk (agua quieta y en flujo).
+  - [ ] Colocar/quitar bloques y verter/romper cerca de borde remalla vecinos correctamente.
+  - [ ] Guardar/recargar junto a borde conserva líquidos y bloques (ver sección "Casos de agua y bordes de chunk").
+- [ ] **Rendimiento en distancia de render (RD) alta:**
+  - [ ] RD 6 estable en sesión normal.
+  - [ ] RD 10 (alto) usable en máquina objetivo: sin tirones graves al generar chunks, sin degradación sostenida en 30+ min; anotar FPS y plataforma.
+  - [ ] Cambiar RD y continuar jugando no rompe chunks/cielo/HUD.
+- [ ] **Tauri: botón Salir del juego:**
+  - [ ] En desktop (Tauri) el botón **Salir del juego** guarda y cierra la app sin pérdida de datos.
+  - [ ] En web la misma acción devuelve al menú sin error de consola.
+- [ ] **Acceso a créditos:**
+  - [ ] Créditos accesibles desde menú (y pausa/creación cuando aplica), legibles, sin tapar ni bloquear navegación.
 
 ## Criterio de salida “1.0 jugable”
 

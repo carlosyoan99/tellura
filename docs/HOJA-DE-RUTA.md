@@ -19,11 +19,11 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 
 ## Escritorio
 
-| Hito                                        | Estado | Notas                                                                                              |
-| ------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
-| Tauri v2: contenedor y guardado en archivos | 🟡     | Compila, pasa pruebas y arranca; falta probarlo en un equipo real (ver `docs/ESCRITORIO-TAURI.md`) |
-| Exportar/importar mundos web ⇄ escritorio   | ⬜     |                                                                                                    |
-| Instaladores firmados y actualizaciones     | ⬜     |                                                                                                    |
+| Hito                                        | Estado | Notas                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tauri v2: contenedor y guardado en archivos | 🟡     | Compila, pasa pruebas y arranca. **Salida de juego** implementada en desktop (guarda + `exit_app`), con fallback a menú en web; falta prueba manual real. Guardado/carga Tauri actual: paquete completo en memoria/IPC (sin streaming por chunk ni compresión; límites en `store.rs`). Ver `docs/ESCRITORIO-TAURI.md`.                                            |
+| Exportar/importar mundos web ⇄ escritorio   | ⬜     | Sin implementar (IndexedDB web no migra sola a archivos Tauri).                                                                                                                                                                                                                                                                                                   |
+| Instaladores firmados y actualizaciones     | ⬜     | Workflow de release (`.github/workflows/release.yml`, tag `v*`/manual, `tauri-action`) existe para Linux/Windows/macOS; ejecuta tests y publica release **draft** con notas placeholder. Faltan firma/notarización, secretos de updater, changelog real y verificación de artefactos. Android pendiente (TODO comentado: init Tauri Android, SDK/NDK/JDK, firma). |
 
 ## Hecho recientemente
 
@@ -57,7 +57,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - Eventos raros deterministas por semilla y día (estrella fugaz, susurros de raíces, fuegos fatuos y eco del Corazón) con enfriamiento y prueba en `scripts/story.test.mjs`.
 - Partículas procedurales al romper/colocar bloques y golpear criaturas.
 - **Base de mundo vivo/arte (0.7):** flujo de agua corregido; paleta procedural más viva y tinte de luz cálido manteniendo cielo intacto; más vegetación; cuevas con musgo/hongos/charcos/roca; variantes de escala de fauna y fauna marina/cueva base (pez_brillo, caracol_musgo, medusa_bruma, salamandra_luma); sitios/hitos de historias paralelas integrados. Pendiente: pase visual fuerte Dungeons/Legends en props/texturas/UI, más especies/variantes y comportamiento marino real, biomas de cueva más distintivos (cristal/fúngico/luminoso), verificación manual.
-- **Rendimiento de luz:** cálculo local movido al worker de chunks y propagación de bordes optimizada (ver más abajo).
+- **Rendimiento estructural (base):** greedy meshing en el mesher (fusión de caras), luz con cola acotada/presupuestada (`enqueueLight`/`drainLightQueue`, presupuesto por frame/bordes) y LOD de animación para entidades lejanas. Cálculo local de luz en worker de chunks y propagación de bordes optimizada.
 
 ### 0.2–0.3 (cerradas salvo pulido visual)
 
@@ -85,7 +85,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 2. **Revisión y aprobación del autor** de 0.2–0.3/0.7 antes de cerrar versión o saltar de bloque.
 3. **0.8 El oficio**: rendimiento, robustez y seguridad (validación defensiva, menos basura en hot paths, pruebas de regresión, revisión Tauri/CSP/permisos).
 4. **0.9 El camino**: cerrar huecos de juego (partículas/feedback, encuentros con mecánica real, accesibilidad, exportar/importar).
-5. **0.10 La puerta**: GitHub + CI por bump de versión (desktop y Android si Tauri/SDK lo permite), sin builds locales.
+5. **0.10 La puerta**: GitHub + CI por bump de versión (desktop y Android si Tauri/SDK lo permite), sin builds locales. Estado real: CI de tests activa; release desktop existe (`.github/workflows/release.yml`, draft, sin firma/updater/notas finales); Android solo planteado (TODO).
 6. **0.4–0.6 y 1.0** solo después de revisión/aprobación del autor; **no saltar a 1.0**.
 
 ## Ruta a 1.0 (identidad propia, no-clon)
@@ -105,13 +105,13 @@ Objetivo: completar Tellura como juego propio (sin clonar bucles/UI de otros), m
    - **Base hecha:** sitios/hitos de historias paralelas (`storySites`), encuentros del Director jugables (Trufo/Zorro guía/Fanal) con progreso/recompensa y registro en Diario.
    - **Falta:** convertir historias paralelas en encuentros de mundo con lugar/estado/mecánica propia (no solo texto/hito), señalización diegética, variantes y recompensas conectadas al mundo.
 5. **Balance + rendimiento + QA manual**
-   - **Base hecha:** `npm test`/Prettier, validación defensiva de guardado, CI de tests/prettier y optimizaciones parciales de luz/mesher.
-   - **Falta:** balance de combate/supervivencia/economía, medición real de FPS/tirones (navegador/Tauri), QA manual guiado de 0.4–0.7/guardados/regresiones y checklist de lanzamiento.
+   - **Base hecha:** `npm test`/Prettier, validación defensiva de guardado, CI de tests/prettier, optimizaciones parciales de luz/mesher y checklist manual de cierre alpha en `docs/VERIFICACION-MANUAL.md`.
+   - **Falta:** balance de combate/supervivencia/economía, medición real de FPS/tirones (navegador/Tauri), ejecutar QA manual guiado de 0.4–0.7/guardados/regresiones y cerrar evidencia del checklist alpha (flujo canónico, guardado/export/import, agua en bordes de chunk, RD alto, Tauri salir, créditos).
 
 ## Faltantes / implementado a medias (auditoría rápida)
 
 - **0.3 visual (Fase 7):** partículas de rotura/colocación/golpe y pulido de iluminación/nubes/criaturas hechos; falta sacudida opcional de cámara (con reduced-motion), feedback de comer/daño y más identidad visual en juego.
-- **Luz:** cálculo local hecho en el worker (`computeLocalLight`); bordes en hilo principal (~0,3 ms mediana, ~5 ms p95). Medición en navegador pendiente por el autor.
+- **Luz/rendimiento:** cálculo local en worker (`computeLocalLight`), propagación por cola acotada/presupuestada y greedy meshing implementado; LOD de animación para entidades lejanas. Queda medir FPS/tirones reales en navegador/Tauri.
 - **Sonido:** base procedural hecha (0.3); falta mezcla fina por bioma/profundidad, más variantes, subtítulos/accesibilidad y ajustes avanzados (0.6/0.9).
 - **Encuentros del Director:** base jugable implementada (Trufo/Zorro guía/Fanal con progreso y recompensa); falta pulir variantes y señalización.
 - **Mundo vivo:** partículas base y clima/luna ya existen; fluidos básicos con flujo de agua corregido. Falta: cría/reproducción, fluidos dinámicos completos y más sistemas vivos.
@@ -121,35 +121,46 @@ Objetivo: completar Tellura como juego propio (sin clonar bucles/UI de otros), m
 - **Persistencia de entidades (decisión):** se guardan mobs/ítems cercanos al jugador (radio ~16 chunks) para rendimiento; entidades lejanas no persisten. Re-evaluar si se amplía radio o se añade persistencia por chunk.
 - **Arte/biomas (0.7):** base hecha (flujo de agua corregido, paleta procedural más viva, tinte de luz cálido manteniendo cielo intacto, más vegetación, cuevas con musgo/hongos/charcos/roca, variantes de escala de fauna, fauna marina/cueva base: pez_brillo, caracol_musgo, medusa_bruma, salamandra_luma). Falta: pase visual fuerte estilo Dungeons/Legends en props/texturas/UI, más especies/variantes visuales y comportamiento marino real, biomas de cueva más distintivos (cristal/fúngico/luminoso).
 - **Historias paralelas:** base hecha (sitios/hitos y disparadores fieles integrados al Diario). Falta: pulido narrativo/visual y verificación manual en partida.
-- **Calidad:** faltan pruebas de rendimiento/humos manuales guiados y verificación real en navegador/Tauri por el autor (incluye 0.4/0.5).
+- **Calidad:** faltan pruebas de rendimiento/humos manuales guiados y verificación real en navegador/Tauri por el autor (incluye 0.4/0.5). El gate manual de alpha está en `docs/VERIFICACION-MANUAL.md` (§ "Cierre alpha").
 
 ## Versiones del juego (propuesta)
 
 Cada nombre es un criterio de cierre: la versión se da por terminada cuando su frase funciona de principio a fin. Las decisiones que la condicionan están en `docs/DECISIONES.md`.
 
-| Versión | Nombre               | Contenido                                                                                                                                                                                                                   | Estado      |
-| ------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 0.1     | **La primera noche** | Prototipo jugable                                                                                                                                                                                                           | ✅          |
-| 0.2     | **El Faro**          | Hecho: supervivencia, guardado, horno, objetos sueltos, Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos                                                            | ✅          |
-| 0.3     | **Los que laten**    | Hecho: IA no obligatoria, Fanal y Cangrejo, encuentros, Diario/hitos/bestiario, cobre, tablones de jungla y base de sonido procedural. Falta: pulido visual (Fase 7)                                                        | 🟡          |
-| 0.4     | **Las capas**        | Lumita/telurita/rocas profundas, Pulso/Latido mayor, vetas con raíz, Faros nodo/viaje, ruinas/Códice, Altar menor y canje de Polvo de Veta                                                                                  | ✅          |
-| 0.5     | **El Corazón**       | Tres guardianes, Semillas de Vena, Altar del Latido, final/modo abierto, Crónica y Yunque de vetas                                                                                                                          | ✅          |
-| 0.6     | **La escucha**       | Base: audio procedural, clima (lluvia/nieve/niebla) + fase lunar, subtítulos/accesibilidad base, exportar/importar mundo, modo foto. Falta: pulido audio por bioma/profundidad, remapeo UI completo, empaquetado/altura 256 | 🟡          |
-| 0.7     | **La forma**         | Pulido visual/juice e identidad: menú/HUD, feedback de daño y vida baja, animaciones UI, sonido/ambiente más legible, ajustes saneados y limpieza menor de rendimiento                                                      | 🟡          |
-| 0.8     | **El oficio**        | Rendimiento y robustez: presupuestos FPS/chunks, menos asignaciones en bucles calientes, validación defensiva, pruebas de regresión y revisión de seguridad web/Tauri                                                       | ⬜          |
-| 0.9     | **El camino**        | Huecos de juego: partículas/feedback de bloques, encuentros con mecánica real, opciones de accesibilidad, exportar/importar y verificación manual guiada                                                                    | ⬜          |
-| 0.10    | **La puerta**        | Publicación: repo GitHub, CI de tests (base hecha), empaquetado desktop (Linux/Windows/macOS) y evaluación/soporte Android en Tauri v2 sin builds locales                                                                   | 🟡          |
-| 1.0     | **Tellura**          | Pulido final y lanzamiento (solo tras revisión/aprobación del autor)                                                                                                                                                        | ⬜          |
-| 1.1–1.4 | **Más Tellura**      | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                                                                                    | ⬜ diferido |
+| Versión | Nombre               | Contenido                                                                                                                                                                                                                                                                                                                                | Estado      |
+| ------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 0.1     | **La primera noche** | Prototipo jugable                                                                                                                                                                                                                                                                                                                        | ✅          |
+| 0.2     | **El Faro**          | Hecho: supervivencia, guardado, horno, objetos sueltos, Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos                                                                                                                                                                         | ✅          |
+| 0.3     | **Los que laten**    | Hecho: IA no obligatoria, Fanal y Cangrejo, encuentros, Diario/hitos/bestiario, cobre, tablones de jungla y base de sonido procedural. Falta: pulido visual (Fase 7)                                                                                                                                                                     | 🟡          |
+| 0.4     | **Las capas**        | Lumita/telurita/rocas profundas, Pulso/Latido mayor, vetas con raíz, Faros nodo/viaje, ruinas/Códice, Altar menor y canje de Polvo de Veta                                                                                                                                                                                               | ✅          |
+| 0.5     | **El Corazón**       | Tres guardianes, Semillas de Vena, Altar del Latido, final/modo abierto, Crónica y Yunque de vetas                                                                                                                                                                                                                                       | ✅          |
+| 0.6     | **La escucha**       | Base: audio procedural, clima (lluvia/nieve/niebla) + fase lunar, subtítulos/accesibilidad base, exportar/importar mundo, modo foto. Falta: pulido audio por bioma/profundidad, remapeo UI completo, empaquetado/altura 256                                                                                                              | 🟡          |
+| 0.7     | **La forma**         | Pulido visual/juice e identidad: menú/HUD, feedback de daño y vida baja, animaciones UI, sonido/ambiente más legible, ajustes saneados y limpieza menor de rendimiento                                                                                                                                                                   | 🟡          |
+| 0.8     | **El oficio**        | Rendimiento y robustez: presupuestos FPS/chunks, menos asignaciones en bucles calientes, validación defensiva, pruebas de regresión y revisión de seguridad web/Tauri                                                                                                                                                                    | ⬜          |
+| 0.9     | **El camino**        | Huecos de juego: partículas/feedback de bloques, encuentros con mecánica real, opciones de accesibilidad, exportar/importar y verificación manual guiada                                                                                                                                                                                 | ⬜          |
+| 0.10    | **La puerta**        | Publicación: repo GitHub, CI de tests (base hecha), workflow de release desktop (`.github/workflows/release.yml`, draft, sin firma/updater) y evaluación/soporte Android en Tauri v2 sin builds locales. Tauri real: salida de juego implementada pero sin QA manual en equipo real; carga/guardado por paquete completo en memoria/IPC. | 🟡          |
+| 1.0     | **Tellura**          | Pulido final y lanzamiento (solo tras revisión/aprobación del autor)                                                                                                                                                                                                                                                                     | ⬜          |
+| 1.1–1.4 | **Más Tellura**      | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`); hooks/ganchos preparados, sin implementación                                                                                                                                                                                                                   | ⬜ diferido |
 
 ## Criterio de cierre de fase
 
 Cada fase se cierra solo si: `npm test` y `npm run prettier:check` pasan (agente), la revisión en navegador/Tauri la confirma el autor, el rendimiento es estable y no se rompe nada de las fases anteriores. **`npm run build` lo ejecuta el autor** cuando corresponde; el agente no compila ni empaqueta salvo petición explícita.
 
+## Checklist de cierre alpha (manual, real)
+
+Gate de QA manual (detalle operativo en `docs/VERIFICACION-MANUAL.md`, sección "Cierre alpha"). No se marca como cerrado sin evidencia real en navegador/Tauri.
+
+- [ ] **Flujo canónico completo:** Acto 0 → Acto I/II/III (ruinas, ofrendas, guardianes rendidos, Semillas I-III) → Altar del Latido → final/modo abierto + Crónica; sin bloqueos ni estado roto.
+- [ ] **Guardado / exportar / importar:** guardar/cargar conserva mundo+inventario+historia+ajustes; exportar `.tellura` e importar restaura equivalente; mundo antiguo abre sin perder campos.
+- [ ] **Agua en bordes de chunk:** sin huecos visuales/fugas al cruzar límites; colocar/quitar/verter cerca de borde remalla vecinos; guardar/recargar conserva líquidos.
+- [ ] **Rendimiento RD alto:** RD 6 estable; RD 10 (alto) usable en máquina objetivo (sin tirones graves al generar chunks, sin degradación en 30+ min); anotar FPS/plataforma.
+- [ ] **Tauri botón Salir del juego:** en desktop guarda y cierra limpiamente; en web vuelve al menú sin error.
+- [ ] **Acceso a créditos:** pestaña/panel de créditos accesible y legible desde menú (y pausa/creación cuando aplica).
+
 ## Decisiones técnicas abiertas (auditoría externa)
 
-- **Rendimiento de luz:** corregido el grueso en 0.7; queda medir FPS/tirones en navegador real y decidir si hacen falta más optimizaciones (presupuesto objetivo ≤ 4 ms por chunk en hilo principal).
-- **Greedy meshing, oclusión, LOD y sombras dinámicas:** no implementados. Decidir si se descartan por identidad/rendimiento o se planifican si el autor ve FPS bajos; no bloquear 0.4–0.5 por esto.
+- **Rendimiento de luz/chunks (perf estructural):** base hecha en 0.7 (greedy meshing, cola de luz acotada/presupuestada, cálculo local en worker, LOD de animación de entidades lejanas). Queda medir FPS/tirones en navegador/Tauri real y decidir si hace falta más (oclusión, LOD geométrico, sombras dinámicas). **QA manual/perfilado real: pendiente.**
+- **Oclusión, LOD geométrico y sombras dinámicas:** no implementados. Decidir si se descartan por identidad/rendimiento o se planifican si el autor ve FPS bajos.
 - **Android/táctil:** no hay controles táctiles en el código actual (solo desbloqueo de audio). O se descarta Android para 0.10 o se planifica como trabajo grande (controles, UI táctil, ciclo de vida Tauri) antes de la CI.
-- **Tauri:** probar en un equipo real antes de montar CI de releases.
+- **Tauri (estado real):** salida de juego implementada (guardar + `exit_app`) pero falta QA manual en equipo real; workflow de release desktop existe pero en borrador y sin firma/notarización/updater; carga/guardado usa paquetes completos en memoria/IPC (sin streaming por chunk ni compresión, límites `4 MiB` JSON / `8192` chunks / `1 MiB` por array). Plan Rust: mantener capa mínima (desktop+almacén seguro), no reescribir juego; priorizar firma/release verificable, export/import web⇄desktop y optimización de carga solo si el perfilado lo pide.
 - **Orden de versiones:** la auditoría propone 0.4/0.5 antes de 0.8/0.9/0.10 y renumerar por orden de ejecución. Pendiente de decisión del autor; hasta entonces se mantiene la numeración actual.

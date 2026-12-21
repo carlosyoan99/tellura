@@ -10,17 +10,50 @@
 //! * un chunk dañado se aparta a `.corrupt` (no se borra) y el juego lo regenera;
 //! * el `id` solo admite `[A-Za-z0-9_-]` hasta 64 caracteres, así que no se puede salir de la raíz;
 //! * todo tamaño leído se comprueba antes de reservar memoria.
+//!
+//! Formato de chunk (v1, actual, sin comprimir):
+//! * archivo: `MAGIC_CHUNK` + entrada
+//! * entrada: cx i32 LE, cz i32 LE, len_blocks u32 LE, len_biomes u32 LE, len_heights u32 LE,
+//!   bytes de blocks, biomes, heights
+//!
+//! Base de evolución: la lectura pasa por `decode_chunk_file`, que valida la cabecera y la
+//! entrada. Un formato comprimido futuro debe usar una cabecera/magic nueva y decodificarse
+//! ahí, manteniendo compatibilidad de lectura con `TLRC` v1. La escritura sigue emitiendo v1.
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 pub const MAGIC_BUNDLE: &[u8; 4] = b"TLR1";
 pub const MAGIC_CHUNK: &[u8; 4] = b"TLRC";
+/// Versión lógica del formato de chunk sin comprimir que este binario escribe.
+#[allow(dead_code)]
+pub const CHUNK_FORMAT_RAW: u8 = 1;
+
 const MAX_WORLD_JSON: usize = 4 * 1024 * 1024;
 const MAX_CHUNKS_PER_SAVE: usize = 8192;
 const MAX_ARRAY: usize = 1 << 20;
+/// Límite defensivo para un archivo de chunk individual (cabecera + 3 arrays máximos).
+const MAX_CHUNK_FILE: usize = 32 + (MAX_ARRAY * 3);
 
-/// Un chunk guardado: tres arrays de bytes y su posición.
+/// Codec de chunk. Hoy solo existe `Raw`; la variante deja lista la base para
+/// compresión binaria futura sin romper el formato actual en disco.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
+pub enum ChunkCodec {
+    /// `TLRC` + entrada sin comprimir (formato actual).
+    Raw,
+}
+
+impl ChunkCodec {
+    /// Codec usado para nuevas escrituras. Se mantiene en `Raw` para no romper
+    /// compatibilidad con instalaciones actuales.
+    #[allow(dead_code)]
+    pub const fn default_for_write() -> Self {
+        Self::Raw
+    }
+}
+
+/// Un chunk guardado (vista prestada, sin copia): tres arrays de bytes y su posición.
 #[derive(Debug, PartialEq, Eq)]
 pub struct ChunkEntry<'a> {
     pub cx: i32,
@@ -28,6 +61,49 @@ pub struct ChunkEntry<'a> {
     pub blocks: &'a [u8],
     pub biomes: &'a [u8],
     pub heights: &'a [u8],
+}
+
+/// Representación propia de un chunk, útil para pipelines internos (IO, cache,
+/// compresión futura) sin acoplarse al buffer de entrada.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[allow(dead_code)]
+pub struct ChunkRecord {
+    pub cx: i32,
+    pub cz: i32,
+    pub blocks: Vec<u8>,
+    pub biomes: Vec<u8>,
+    pub heights: Vec<u8>,
+}
+
+impl ChunkRecord {
+    #[allow(dead_code)]
+    pub fn as_entry(&self) -> ChunkEntry<'_> {
+        ChunkEntry {
+            cx: self.cx,
+            cz: self.cz,
+            blocks: &self.blocks,
+            biomes: &self.biomes,
+            heights: &self.heights,
+        }
+    }
+
+    /// Tamaño aproximado de la entrada serializada (sin cabecera de archivo).
+    #[allow(dead_code)]
+    pub fn encoded_entry_len(&self) -> usize {
+        20 + self.blocks.len() + self.biomes.len() + self.heights.len()
+    }
+}
+
+impl<'a> From<&ChunkEntry<'a>> for ChunkRecord {
+    fn from(e: &ChunkEntry<'a>) -> Self {
+        Self {
+            cx: e.cx,
+            cz: e.cz,
+            blocks: e.blocks.to_vec(),
+            biomes: e.biomes.to_vec(),
+            heights: e.heights.to_vec(),
+        }
+    }
 }
 
 struct Reader<'a> {
@@ -69,7 +145,8 @@ fn read_entry<'a>(r: &mut Reader<'a>) -> Result<ChunkEntry<'a>, String> {
     Ok(ChunkEntry { cx, cz, blocks: r.take(bl)?, biomes: r.take(bi)?, heights: r.take(hl)? })
 }
 
-fn write_entry(out: &mut Vec<u8>, e: &ChunkEntry) {
+/// Escribe una entrada de chunk (sin cabecera de archivo) al final de `out`.
+pub fn encode_entry_into(out: &mut Vec<u8>, e: &ChunkEntry<'_>) {
     out.extend_from_slice(&e.cx.to_le_bytes());
     out.extend_from_slice(&e.cz.to_le_bytes());
     out.extend_from_slice(&(e.blocks.len() as u32).to_le_bytes());
@@ -78,6 +155,46 @@ fn write_entry(out: &mut Vec<u8>, e: &ChunkEntry) {
     out.extend_from_slice(e.blocks);
     out.extend_from_slice(e.biomes);
     out.extend_from_slice(e.heights);
+}
+
+/// Alias de compatibilidad: serializa una entrada de chunk.
+pub fn write_entry(out: &mut Vec<u8>, e: &ChunkEntry<'_>) {
+    encode_entry_into(out, e);
+}
+
+/// Codifica un archivo de chunk completo en formato raw (`TLRC` + entrada).
+/// Reutiliza `out` para evitar asignaciones repetidas en guardados grandes.
+pub fn encode_chunk_raw_into(out: &mut Vec<u8>, e: &ChunkEntry<'_>) {
+    out.clear();
+    out.reserve(4 + 20 + e.blocks.len() + e.biomes.len() + e.heights.len());
+    out.extend_from_slice(MAGIC_CHUNK);
+    encode_entry_into(out, e);
+}
+
+/// Decodifica un archivo de chunk raw (`TLRC` + entrada).
+/// Devuelve (cx, cz, bytes de entrada sin cabecera) para reempaquetar sin copiar campos.
+fn decode_chunk_raw(data: &[u8]) -> Option<(i32, i32, Vec<u8>)> {
+    if data.len() > MAX_CHUNK_FILE {
+        return None;
+    }
+    let mut r = Reader::new(data);
+    if r.take(4).ok()? != MAGIC_CHUNK {
+        return None;
+    }
+    let start = r.pos;
+    let e = read_entry(&mut r).ok()?;
+    if !r.done() {
+        return None;
+    }
+    Some((e.cx, e.cz, data[start..].to_vec()))
+}
+
+/// Punto único de decodificación de archivos de chunk.
+/// Hoy solo acepta raw v1; una rama futura puede detectar otro magic/versión
+/// y descomprimir antes de devolver la entrada.
+fn decode_chunk_file(data: &[u8]) -> Option<(i32, i32, Vec<u8>)> {
+    // Futuro: match por cabecera (p. ej. TLZ1/lz4) antes de caer en raw.
+    decode_chunk_raw(data)
 }
 
 /// Paquete de guardado: `"TLR1"`, u32 longitud del JSON, JSON, u32 nº de chunks y los chunks.
@@ -111,7 +228,10 @@ pub fn valid_id(id: &str) -> bool {
 
 /// Escritura atómica: archivo temporal → sincronizar → renombrar → sincronizar la carpeta.
 pub fn atomic_write(path: &Path, data: &[u8]) -> io::Result<()> {
-    let mut tmp_name = path.file_name().ok_or_else(|| io::Error::other("ruta sin nombre"))?.to_os_string();
+    let mut tmp_name = path
+        .file_name()
+        .ok_or_else(|| io::Error::other("ruta sin nombre"))?
+        .to_os_string();
     tmp_name.push(".tmp");
     let tmp = path.with_file_name(tmp_name);
     {
@@ -156,7 +276,10 @@ impl Store {
         let backup = dir.join("world.json.bak");
         let ok = |p: &Path| -> Option<String> {
             let text = fs::read_to_string(p).ok()?;
-            serde_json::from_str::<serde_json::Value>(&text).ok()?.is_object().then_some(text)
+            serde_json::from_str::<serde_json::Value>(&text)
+                .ok()?
+                .is_object()
+                .then_some(text)
         };
         if let Some(t) = ok(&primary) {
             return Ok(Some(t));
@@ -196,20 +319,25 @@ impl Store {
 
     pub fn save(&self, bundle: &[u8]) -> Result<(), String> {
         let (json, chunks) = parse_bundle(bundle)?;
-        let value: serde_json::Value = serde_json::from_str(json).map_err(|e| format!("registro inválido: {e}"))?;
-        let id = value.get("id").and_then(|v| v.as_str()).ok_or("el registro no tiene id")?;
+        let value: serde_json::Value =
+            serde_json::from_str(json).map_err(|e| format!("registro inválido: {e}"))?;
+        let id = value
+            .get("id")
+            .and_then(|v| v.as_str())
+            .ok_or("el registro no tiene id")?;
         let dir = self.world_dir(id)?;
         let chunk_dir = dir.join("chunks");
         fs::create_dir_all(&chunk_dir).map_err(|e| e.to_string())?;
 
+        // Buffer reutilizado: evita una asignación por chunk en guardados grandes.
+        let mut data = Vec::new();
         for c in &chunks {
-            let mut data = Vec::with_capacity(32 + c.blocks.len() + c.biomes.len() + c.heights.len());
-            data.extend_from_slice(MAGIC_CHUNK);
-            write_entry(&mut data, c);
-            atomic_write(&chunk_dir.join(format!("{}_{}.bin", c.cx, c.cz)), &data).map_err(|e| e.to_string())?;
+            encode_chunk_raw_into(&mut data, c);
+            atomic_write(&chunk_dir.join(format!("{}_{}.bin", c.cx, c.cz)), &data)
+                .map_err(|e| e.to_string())?;
         }
 
-        // El registro va el último, conservando la versión anterior como copia
+        // El registro va el último, conservando la versión anterior como copia.
         let world = dir.join("world.json");
         if world.exists() {
             let _ = fs::copy(&world, dir.join("world.json.bak"));
@@ -236,31 +364,29 @@ impl Store {
             }
         }
         found.sort_by_key(|(cx, cz, _)| (*cx, *cz));
-        let mut out = Vec::new();
+
+        let total: usize = found.iter().map(|(_, _, b)| b.len()).sum();
+        let mut out = Vec::with_capacity(4 + total);
         out.extend_from_slice(&(found.len() as u32).to_le_bytes());
-        for (_, _, bytes) in &found {
-            out.extend_from_slice(bytes);
+        for (_, _, bytes) in found {
+            out.extend_from_slice(&bytes);
         }
         Ok(out)
     }
 
     /// Devuelve (cx, cz, entrada sin cabecera) si el archivo es íntegro y su nombre coincide.
     fn read_chunk_file(path: &Path) -> Option<(i32, i32, Vec<u8>)> {
+        let meta = fs::metadata(path).ok()?;
+        if meta.len() as usize > MAX_CHUNK_FILE {
+            return None;
+        }
         let data = fs::read(path).ok()?;
-        let mut r = Reader::new(&data);
-        if r.take(4).ok()? != MAGIC_CHUNK {
-            return None;
-        }
-        let start = r.pos;
-        let e = read_entry(&mut r).ok()?;
-        if !r.done() {
-            return None;
-        }
+        let (cx, cz, entry_bytes) = decode_chunk_file(&data)?;
         let stem = path.file_stem()?.to_str()?;
-        if stem != format!("{}_{}", e.cx, e.cz) {
+        if stem != format!("{}_{}", cx, cz) {
             return None;
         }
-        Some((e.cx, e.cz, data[start..].to_vec()))
+        Some((cx, cz, entry_bytes))
     }
 
     pub fn delete(&self, id: &str) -> Result<(), String> {
@@ -280,7 +406,11 @@ mod tests {
     static N: AtomicU32 = AtomicU32::new(0);
 
     fn temp_store() -> Store {
-        let dir = std::env::temp_dir().join(format!("tellura-test-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
+        let dir = std::env::temp_dir().join(format!(
+            "tellura-test-{}-{}",
+            std::process::id(),
+            N.fetch_add(1, Ordering::SeqCst)
+        ));
         let _ = fs::remove_dir_all(&dir);
         Store::new(dir).unwrap()
     }
@@ -292,7 +422,10 @@ mod tests {
         b.extend_from_slice(json.as_bytes());
         b.extend_from_slice(&(chunks.len() as u32).to_le_bytes());
         for (cx, cz, bl, bi, h) in chunks {
-            write_entry(&mut b, &ChunkEntry { cx: *cx, cz: *cz, blocks: bl, biomes: bi, heights: h });
+            write_entry(
+                &mut b,
+                &ChunkEntry { cx: *cx, cz: *cz, blocks: bl, biomes: bi, heights: h },
+            );
         }
         b
     }
@@ -331,7 +464,11 @@ mod tests {
         let bak = fs::read_to_string(s.root().join("w1/world.json.bak")).unwrap();
         assert_eq!(bak, WORLD, "la copia es la versión anterior");
         let out = s.chunks("w1").unwrap();
-        assert_eq!(u32::from_le_bytes(out[0..4].try_into().unwrap()), 1, "el chunk se reemplaza, no se duplica");
+        assert_eq!(
+            u32::from_le_bytes(out[0..4].try_into().unwrap()),
+            1,
+            "el chunk se reemplaza, no se duplica"
+        );
     }
 
     #[test]
@@ -407,7 +544,11 @@ mod tests {
     fn walk(p: &Path) -> Vec<PathBuf> {
         let mut v = Vec::new();
         for e in fs::read_dir(p).unwrap().flatten() {
-            if e.path().is_dir() { v.extend(walk(&e.path())); } else { v.push(e.path()); }
+            if e.path().is_dir() {
+                v.extend(walk(&e.path()));
+            } else {
+                v.push(e.path());
+            }
         }
         v
     }
@@ -424,6 +565,10 @@ mod tests {
         assert_eq!(chunks[0].blocks, &[1, 2, 3, 4, 5]);
         let s = temp_store();
         s.save(bundle_js).unwrap();
-        assert_eq!(s.chunks("fixture").unwrap().as_slice(), expected.as_slice(), "Rust y JS describen los chunks igual");
+        assert_eq!(
+            s.chunks("fixture").unwrap().as_slice(),
+            expected.as_slice(),
+            "Rust y JS describen los chunks igual"
+        );
     }
 }

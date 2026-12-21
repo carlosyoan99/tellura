@@ -24,10 +24,11 @@
 
 ## 2. Estética
 
-- **Arte:** voxel con texturas 16×16 de paleta limitada, generadas por código. Luz cálida de día; sombras violetas de noche; minerales y vetas que brillan en la oscuridad.
+- **Arte:** voxel con texturas 16×16 de paleta limitada, generadas por código como prioridad. Luz cálida de día; sombras violetas de noche; minerales y vetas que brillan en la oscuridad.
 - **Paleta base:** tierras cálidas (ocre, siena), verdes de musgo, violeta de veta, dorado de luz.
 - **UI:** paneles de madera y metal oxidado, fuente pixel, iconos tomados del propio atlas de bloques.
-- **Sonido:** síntesis con Web Audio (sin archivos externos). Base procedural en `src/audio/`: viento y pájaros en Altos, goteo y zumbido grave en las cuevas, pulso del Latido por capa, efectos de materiales/criaturas/Faro y música reactiva escasa. El sonido completo llega en 0.6.
+- **Sonido:** base procedural con Web Audio (sin dependencia de archivos externos para el núcleo). Viento y pájaros en Altos, goteo y zumbido grave en las cuevas, pulso del Latido por capa, efectos de materiales/criaturas/Faro y música reactiva escasa. El sonido completo llega en 0.6.
+- **Assets y licencias:** se prioriza generación por código (atlas, geometrías, audio). Se permiten assets externos solo cuando aportan mejora real, tienen licencia clara compatible (CC0/CC-BY/OFL/MIT u otra) y quedan registrados en `CREDITS.md` (autor, URL, licencia, archivo y uso), manteniendo la identidad propia de Tellura.
 
 ## 3. El mundo
 
@@ -153,30 +154,30 @@ El detalle de campaña, encuentros, encargos diarios/semanales e hitos está en
 
 ## 6. Alcance por versión
 
-| Versión                  | Objetivo              | Incluye                                                                                                                                                           | Estado      |
-| ------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| **0.1 La primera noche** | Prototipo jugable     | Chunks, biomas, luz, física, romper/colocar, día/noche, inventario, crafteo, supervivencia, criaturas y guardado (fases 1–8 y 11)                                 | ✅          |
-| **0.2 El Faro**          | Primer ciclo de juego | Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos                                                          | 🟡          |
-| **0.3 Los que laten**    | Mundo vivo            | IA no obligatoria, Fanal y Cangrejo, encuentros, hitos del Diario y bestiario, cobre, tablones de jungla y base de sonido                                         | 🟡          |
-| **0.4 Las capas**        | Progresión            | Lumita en Mares Huecos, Telurita y rocas profundas, Pulso por capa y Latido mayor, vetas con raíz, Faros como nodos, ruinas y Códice, Altar menor y Polvo de Veta | ⬜          |
-| **0.5 El Corazón**       | Final del juego       | Tres guardianes, Altar del Latido, final, modo abierto y Yunque de vetas                                                                                          | ⬜          |
-| **0.6 La escucha**       | Pulido amplio         | Sonido completo, accesibilidad, dificultad (D11), clima y luna, exportar mundos (D12), modo foto, rendimiento con altura 256 y escritorio empaquetado             | ⬜          |
-| **1.0 Tellura**          | Pulido y lanzamiento  | Cierre de todas las fases anteriores                                                                                                                              | ⬜          |
-| **1.1–1.4 Más Tellura**  | Expansión (D1)        | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                          | ⬜ diferido |
+| Versión                  | Objetivo              | Incluye                                                                                                                                                           | Estado              |
+| ------------------------ | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| **0.1 La primera noche** | Prototipo jugable     | Chunks, biomas, luz, física, romper/colocar, día/noche, inventario, crafteo, supervivencia, criaturas y guardado (fases 1–8 y 11)                                 | ✅                  |
+| **0.2 El Faro**          | Primer ciclo de juego | Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos                                                          | 🟡                  |
+| **0.3 Los que laten**    | Mundo vivo            | IA no obligatoria, Fanal y Cangrejo, encuentros, hitos del Diario y bestiario, cobre, tablones de jungla y base de sonido                                         | 🟡                  |
+| **0.4 Las capas**        | Progresión            | Lumita en Mares Huecos, Telurita y rocas profundas, Pulso por capa y Latido mayor, vetas con raíz, Faros como nodos, ruinas y Códice, Altar menor y Polvo de Veta | ⬜                  |
+| **0.5 El Corazón**       | Final del juego       | Tres guardianes, Altar del Latido, final, modo abierto y Yunque de vetas                                                                                          | ⬜                  |
+| **0.6 La escucha**       | Pulido amplio         | Sonido completo, accesibilidad, dificultad (D11), clima y luna, exportar mundos (D12), modo foto, rendimiento con altura 256 y escritorio empaquetado             | ⬜                  |
+| **1.0 Tellura**          | Pulido y lanzamiento  | Cierre de todas las fases anteriores                                                                                                                              | ⬜                  |
+| **1.1–1.4 Más Tellura**  | Expansión (D1)        | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`). Hooks de datos preparados (sin gameplay).                                               | ⬜ diferido (hooks) |
 
 > La tabla de `docs/HOJA-DE-RUTA.md` es la fuente de verdad del estado de cada
 > versión; esta tabla resume el alcance.
 
 ## 7. Fuera de alcance (por ahora)
 
-Multijugador, mods, circuitos complejos, _crafting_ de vehículos y cualquier recurso que no se genere por código. Las **dimensiones adicionales** (otros reinos accesibles desde el mundo) quedan como **extensión futura**, posterior a la 1.0: la arquitectura las admite, pero no son prioridad.
+Multijugador, mods, circuitos complejos, _crafting_ de vehículos y cualquier recurso que no se genere por código. Las **dimensiones adicionales** (otros reinos accesibles desde el mundo) quedan como **extensión futura**, posterior a la 1.0: la arquitectura admite el gancho (`dimension` en generador/guardado), pero no hay gameplay de dimensiones ni prioridad en 1.0.
 
 ## 8. Decisiones
 
 **Tomadas**
 
 - **Altura del mundo:** elegible al crear el mundo entre 128, 192 y 256, por defecto 192.
-- **Dimensiones:** solo capas verticales en el juego base; las dimensiones adicionales son la expansión 1.1–1.4 (D1).
+- **Dimensiones:** solo capas verticales en el juego base; las dimensiones adicionales son la expansión 1.1–1.4 (D1). Hooks 1.1–1.4 preparados en datos/guardado (`story.dimension`, `story.expansion`, `story.crystals`, `story.origin`; `dimension` saneada en persistencia y rechazada por el generador fuera de `overworld`), sin activar gameplay.
 - **Latido:** dos modos (Explorador y Prospector) y dos escalas (Pulso y Latido mayor, D3).
 - **Nombres de bloques:** los restos heredados se sustituyeron por bloques propios (`basalto_hueco`, `arena_umbria`, `piedra_palida`, `veta_lumita`, `farol_de_cristal`).
 - **Guardado:** varios mundos con selector; `height`, `seed` y `latido` se guardan con cada mundo.

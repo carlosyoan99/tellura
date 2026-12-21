@@ -15,15 +15,22 @@
 
 **Final verdadero (tres opciones, ninguna «correcta»):** volver, encender una Tellura muerta con el Corazón Semilla, o pedir permiso a Tellura y dormirse dentro (el jugador pasa a ser «Durmiente»). Las huellas de Runa (`docs/CRONICA.md` §5) condicionan el tono y las opciones disponibles, pero nunca bloquean la expansión.
 
-## Lo que ya está preparado en el código
+## Lo que ya está preparado en el código (hooks, sin gameplay)
 
-- El generador acepta un parámetro `dimension` y hoy rechaza todo salvo `'overworld'`.
-- La altura variable y las capas se calculan desde `config.js`, así que otra dimensión puede definir las suyas.
-- La brújula, la cuerda, los Faros y el Latido están diseñados para ser universales (ver `docs/CARACTERISTICAS.md`).
+Estado real: hay **ganchos de datos 1.1–1.4 preparados**, pero no hay gameplay de expansión activado.
+
+- **Historia/estado (`src/story/Story.js`):** `story.dimension` (por defecto `overworld`, saneada), `story.origin` (string o `null`), `story.crystals` (lista saneada) y `story.expansion` (objeto saneado) existen en `createStory()` y se normalizan en `sanitizeStory()`. Son campos aditivos reservados para 1.1–1.4.
+- **Guardado (`src/persistence/serialize.js`):** la `dimension` se persiste y sanea a nivel de registro (`src.dimension ?? src.story?.dimension`) y se normaliza al cargar; los mundos antiguos quedan en `overworld` sin romper compatibilidad.
+- **Generador (`src/terrain/WorldGenerator.js` / `src/workers/chunkWorker.js`):** acepta el parámetro `dimension` y hoy rechaza todo salvo `'overworld'` (sin generación alternativa).
+- **Base técnica reutilizable:** la altura variable y las capas se calculan desde `config.js`; brújula, cuerda, Faros y Latido están diseñados para ser universales (ver `docs/CARACTERISTICAS.md`).
 
 ## Lo que habrá que añadir antes
 
-Un modelo de **dimensión** (generación, física, cielo, reglas de aparición) y un campo de dimensión en el guardado y en las estructuras. Se diseña cuando se aborde la 1.1; hacerlo antes sería adivinar.
+Un modelo real de **dimensión** (generación, física, cielo, reglas de aparición, transición/entrada), contenido y lógica de cada arco (1.1–1.4), y la activación de gameplay sobre estos hooks. No se diseña ni se activa antes de abordar 1.1; los hooks actuales solo evitan migraciones adivinas.
+
+## Assets y licencias
+
+Se mantiene la política del proyecto: prioridad a generación por código; los assets externos solo se aceptan si aportan mejora real, tienen licencia clara compatible (CC0/CC-BY/OFL/MIT u otra) y quedan registrados en `CREDITS.md` (autor, URL, licencia, archivo y uso), preservando la identidad propia de Tellura.
 
 ## Reglas (de tu documento, conservadas)
 
