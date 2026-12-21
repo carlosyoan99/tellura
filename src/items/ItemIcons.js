@@ -196,6 +196,18 @@ const ART = {
     ])
       px(ctx, x, y, "#c8783a");
   },
+  semilla_vena_1: (ctx) => {
+    for (let y=4;y<=12;y++) for (let x=5;x<=10;x++) if (Math.abs(x-7.5)+Math.abs(y-8)<5) px(ctx,x,y, x+y<14?"#b8ff9a":"#4ea060");
+    px(ctx,7,3,"#d8ffd0"); px(ctx,8,3,"#d8ffd0");
+  },
+  semilla_vena_2: (ctx) => {
+    for (let y=4;y<=12;y++) for (let x=5;x<=10;x++) if (Math.abs(x-7.5)+Math.abs(y-8)<5) px(ctx,x,y, x+y<14?"#9ad8ff":"#3a78b8");
+    px(ctx,7,3,"#d0f0ff"); px(ctx,8,3,"#d0f0ff");
+  },
+  semilla_vena_3: (ctx) => {
+    for (let y=4;y<=12;y++) for (let x=5;x<=10;x++) if (Math.abs(x-7.5)+Math.abs(y-8)<5) px(ctx,x,y, x+y<14?"#ffc89a":"#c8683a");
+    px(ctx,7,3,"#ffe8d0"); px(ctx,8,3,"#ffe8d0");
+  },
 };
 
 export function getIcon(id) {

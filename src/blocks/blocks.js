@@ -466,3 +466,35 @@ block("altar_mayor", {
   interact: "altar_mayor",
   light: 8,
 });
+block("altar_guardian_raices", {
+  hardness: 4,
+  tool: "pickaxe",
+  minTier: 2,
+  sound: "stone",
+  interact: "altar_guardian",
+  light: 6,
+});
+block("altar_guardian_mares", {
+  hardness: 4,
+  tool: "pickaxe",
+  minTier: 2,
+  sound: "stone",
+  interact: "altar_guardian",
+  light: 6,
+});
+block("altar_guardian_corazon", {
+  hardness: 4,
+  tool: "pickaxe",
+  minTier: 2,
+  sound: "stone",
+  interact: "altar_guardian",
+  light: 6,
+});
+block("altar_del_latido", {
+  hardness: 5,
+  tool: "pickaxe",
+  minTier: 3,
+  sound: "stone",
+  interact: "altar_del_latido",
+  light: 10,
+});

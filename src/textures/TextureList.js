@@ -90,6 +90,10 @@ export const TEXTURE_NAMES = [
   // Tellura 0.4/0.5: altares
   "altar_menor",
   "altar_mayor",
+  "altar_guardian_raices",
+  "altar_guardian_mares",
+  "altar_guardian_corazon",
+  "altar_del_latido",
 ];
 
 export const TEXTURE_COUNT = TEXTURE_NAMES.length;

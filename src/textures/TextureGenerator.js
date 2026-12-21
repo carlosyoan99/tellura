@@ -947,6 +947,42 @@ const PAINTERS = {
     c.fillStyle = "#ffd86a";
     c.fillRect(7, 7, 2, 2);
   },
+  altar_guardian_raices: (c) => {
+    fillNoise(c, [["#6a7a5a", 5], ["#55664a", 4], ["#8a9a70", 2]], 12001);
+    c.fillStyle = "#9fd18a";
+    c.fillRect(6, 5, 4, 4);
+    c.strokeStyle = "#c9e6b0";
+    c.strokeRect(3.5, 3.5, 9, 9);
+  },
+  altar_guardian_mares: (c) => {
+    fillNoise(c, [["#4a6a7a", 5], ["#3a5666", 4], ["#6a8a9a", 2]], 12002);
+    c.fillStyle = "#7fd0ff";
+    c.fillRect(6, 5, 4, 4);
+    c.strokeStyle = "#b8ecff";
+    c.strokeRect(3.5, 3.5, 9, 9);
+  },
+  altar_guardian_corazon: (c) => {
+    fillNoise(c, [["#7a5a4a", 5], ["#66483a", 4], ["#9a7260", 2]], 12003);
+    c.fillStyle = "#ffb06a";
+    c.fillRect(6, 5, 4, 4);
+    c.strokeStyle = "#ffd0a0";
+    c.strokeRect(3.5, 3.5, 9, 9);
+  },
+  altar_del_latido: (c) => {
+    const rand = mulberry32(12004);
+    fillNoise(c, [["#5a4a72", 5], ["#46385c", 4], ["#7a6698", 2]], 12004);
+    for (let i = 0; i < 20; i++) {
+      const x = 2 + Math.floor(rand() * 12);
+      const y = 2 + Math.floor(rand() * 12);
+      c.fillStyle = i % 2 ? "#ffd86a" : "#ff9ad8";
+      c.fillRect(x, y, 1, 1);
+    }
+    c.strokeStyle = "#ffd86a";
+    c.strokeRect(1.5, 1.5, 13, 13);
+    c.fillStyle = "#ffe8a8";
+    c.fillRect(7, 3, 2, 10);
+    c.fillRect(3, 7, 10, 2);
+  },
 };
 
 /** Dibuja una animación de agua/lava sobre un tile ya ubicado en el atlas. */

@@ -84,6 +84,10 @@ const BLOCK_NAMES_ES = {
   veta_telurita: "Veta de telurita",
   altar_menor: "Altar menor",
   altar_mayor: "Altar mayor",
+  altar_guardian_raices: "Altar del Gólem",
+  altar_guardian_mares: "Altar de la Tejedora",
+  altar_guardian_corazon: "Altar del Coloso",
+  altar_del_latido: "Altar del Latido",
 };
 
 // Todo bloque (salvo aire, líquidos y la base) es también un objeto colocable.
@@ -146,6 +150,11 @@ defineItem("hilo", { name: "Hilo de tejedor" });
 defineItem("polvo_espora", { name: "Polvo de espora" });
 defineItem("esencia_raiz", { name: "Esencia de raíz" });
 defineItem("fragmento_cuarzo", { name: "Fragmento de cuarzo" });
+
+// Semillas de Vena (0.5)
+defineItem("semilla_vena_1", { name: "Semilla de Vena I", stack: 1 });
+defineItem("semilla_vena_2", { name: "Semilla de Vena II", stack: 1 });
+defineItem("semilla_vena_3", { name: "Semilla de Vena III", stack: 1 });
 
 // Herramientas: el nivel (tier) decide qué bloques se pueden recolectar.
 export const MATERIALS = [

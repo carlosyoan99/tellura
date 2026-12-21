@@ -12,6 +12,7 @@ export function createStory(latido = DEFAULT_LATIDO) {
     flags: {},
     ruinsRead: [],
     guardians: {},
+    seedsPlaced: [],
     faros: [], // [{ x, y, z }] Faros encendidos
     ropes: [], // [{ x, y, z, uses, maxUses }] anclajes de cuerda
     bedSpawn: null, // { x, y, z } de la cama usada por última vez
@@ -109,10 +110,29 @@ export function sanitizeStory(raw, fallbackLatido = DEFAULT_LATIDO) {
     ),
   );
   if (raw.guardians && typeof raw.guardians === "object") {
-    for (const [k, v] of Object.entries(raw.guardians).slice(0, 16))
-      if (typeof k === "string" && typeof v === "string")
-        s.guardians[k] = str(v, 32);
+    for (const [k, v] of Object.entries(raw.guardians).slice(0, 16)) {
+      if (typeof k !== "string") continue;
+      if (typeof v === "string") {
+        s.guardians[k] = {
+          state: str(v, 32),
+          invocations: v === "rendido" ? 1 : 0,
+          seedGiven: v === "rendido",
+        };
+      } else if (v && typeof v === "object") {
+        const state = str(v.state ?? "dormido", 32);
+        s.guardians[k] = {
+          state,
+          invocations: Math.max(0, Math.floor(num(v.invocations, 0))),
+          seedGiven: !!v.seedGiven,
+        };
+      }
+    }
   }
+  s.seedsPlaced = unique(
+    sanitizeList(raw.seedsPlaced, 8, (v) =>
+      typeof v === "string" && /^semilla_vena_[123]$/.test(v) ? v : null,
+    ),
+  );
   s.faros = sanitizeList(raw.faros, 64, (f) => {
     const p = point(f);
     if (!p) return null;
@@ -251,7 +271,13 @@ export function serializeStory(story) {
     latidoUntil: story.latidoUntil ?? 0,
     flags: { ...story.flags },
     ruinsRead: [...story.ruinsRead],
-    guardians: { ...story.guardians },
+    guardians: Object.fromEntries(
+      Object.entries(story.guardians ?? {}).map(([k, v]) => [
+        k,
+        v && typeof v === "object" ? { ...v } : v,
+      ]),
+    ),
+    seedsPlaced: [...(story.seedsPlaced ?? [])],
     faros: story.faros.map((f) => ({ ...f })),
     ropes: story.ropes.map((r) => ({ ...r })),
     bedSpawn: story.bedSpawn ? { ...story.bedSpawn } : null,
@@ -347,6 +373,32 @@ export function applyStoryEvent(story, evt) {
     s.decisions.ruinsRead = Math.max(s.decisions.ruinsRead, s.ruinsRead.length);
     s.decisions.codice = s.decisions.ruinsRead;
     if (s.ruinsRead.length >= 5) s.flags.codice_completo = true;
+  } else if (t === "guardian_invocado") {
+    const id = String(evt.id ?? "");
+    if (id) {
+      const g = (s.guardians[id] = s.guardians[id] && typeof s.guardians[id] === "object"
+        ? s.guardians[id]
+        : { state: "dormido", invocations: 0, seedGiven: false });
+      g.invocations = Math.max(0, Math.floor(Number(g.invocations) || 0)) + 1;
+      if (g.state !== "rendido") g.state = "invocado";
+    }
+  } else if (t === "guardian_rendido") {
+    const id = String(evt.id ?? "");
+    if (id) {
+      const g = (s.guardians[id] = s.guardians[id] && typeof s.guardians[id] === "object"
+        ? s.guardians[id]
+        : { state: "dormido", invocations: 0, seedGiven: false });
+      g.state = "rendido";
+      if (evt.seedGiven) g.seedGiven = true;
+      if (g.invocations <= 0) g.invocations = 1;
+    }
+  } else if (t === "semilla_colocada") {
+    const id = String(evt.id ?? "");
+    if (/^semilla_vena_[123]$/.test(id) && !s.seedsPlaced.includes(id))
+      s.seedsPlaced.push(id);
+  } else if (t === "final_abierto") {
+    s.flags.ending = true;
+    s.flags.final_abierto = true;
   }
 }
 
