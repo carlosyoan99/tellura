@@ -6,6 +6,7 @@ import {
   computeChunkLight,
   propagateChunkBorders,
   relightAfterChange,
+  drainLightQueue,
 } from "../lighting/LightEngine.js";
 import { gatherNeighbors } from "../rendering/Mesher.js";
 import {
@@ -39,6 +40,11 @@ export class ChunkManager {
     this.stats = { chunks: 0, meshed: 0, pendingGen: 0, pendingMesh: 0 };
     this.paused = false;
     this.fluids = new FluidSimulator();
+    // Frustum cacheado para priorizar chunks visibles (frustum-friendly).
+    this._frustum = new THREE.Frustum();
+    this._projScreen = new THREE.Matrix4();
+    this._viewBox = new THREE.Box3();
+    this._frustumReady = false;
   }
 
   /** Prepara un mundo nuevo (semilla/dimensión y datos modificados guardados). */
@@ -77,6 +83,50 @@ export class ChunkManager {
     this.paused = v;
   }
 
+  /** Actualiza el frustum de cámara para priorización de streaming. */
+  _refreshFrustum() {
+    const cam = this.renderer?.camera;
+    if (!cam || !cam.projectionMatrix || !cam.matrixWorld) {
+      this._frustumReady = false;
+      return;
+    }
+    if (cam.updateMatrixWorld) cam.updateMatrixWorld();
+    // matrixWorldInverse puede estar desactualizado fuera del render; lo
+    // calculamos aquí para una prioridad frustum-friendly estable.
+    if (cam.matrixWorldInverse) {
+      cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+    }
+    this._projScreen.multiplyMatrices(
+      cam.projectionMatrix,
+      cam.matrixWorldInverse,
+    );
+    this._frustum.setFromProjectionMatrix(this._projScreen);
+    this._frustumReady = true;
+  }
+
+  _chunkInFrustum(cx, cz) {
+    if (!this._frustumReady) return true;
+    const minX = cx * CHUNK_SIZE;
+    const minZ = cz * CHUNK_SIZE;
+    const h = this.world?.height || WORLD_HEIGHT;
+    this._viewBox.min.set(minX, 0, minZ);
+    this._viewBox.max.set(minX + CHUNK_SIZE, h, minZ + CHUNK_SIZE);
+    return this._frustum.intersectsBox(this._viewBox);
+  }
+
+  /**
+   * Prioridad de carga/malla (menor = antes).
+   * Distancia primero; ligera penalización a chunks fuera de frustum.
+   */
+  _chunkPriority(cx, cz) {
+    const dx = cx - this.center.cx;
+    const dz = cz - this.center.cz;
+    const d2 = dx * dx + dz * dz;
+    let p = d2 * 10;
+    if (!this._chunkInFrustum(cx, cz)) p += 250;
+    return p;
+  }
+
   _disposeChunkMeshes(chunk) {
     if (chunk.solidMesh) {
       this.renderer.disposeMesh(chunk.solidMesh);
@@ -95,6 +145,9 @@ export class ChunkManager {
     const pcx = Math.floor(px / CHUNK_SIZE);
     const pcz = Math.floor(pz / CHUNK_SIZE);
     const now = performance.now();
+    this._refreshFrustum();
+    // Drenar luz incremental con presupuesto para evitar picos al cargar chunks.
+    drainLightQueue(this.world, 6000);
     // Bajo carga (generación/meshing activos) se replanifica menos para no
     // recalcular colas/cercanía en cada frame; el cambio de chunk o de distancia
     // de render sigue siendo inmediato.
@@ -144,7 +197,10 @@ export class ChunkManager {
         list.push({ cx, cz, d: d2 });
       }
     }
-    list.sort((a, b) => a.d - b.d);
+    // Prioridad por distancia y visibilidad (frustum-friendly): lo cercano y
+    // visible se genera antes, sin romper el orden determinista del mundo.
+    for (const it of list) it.p = this._chunkPriority(it.cx, it.cz);
+    list.sort((a, b) => a.p - b.p || a.d - b.d || a.cx - b.cx || a.cz - b.cz);
     this.genQueue = list;
     const limit2 = (rd + 3) * (rd + 3);
     for (const [key, val] of this.pendingGen) {
@@ -197,7 +253,7 @@ export class ChunkManager {
         : computeChunkVeins(chunk.blocks);
     if (!modifiedApplied && msg.light) {
       chunk.light = msg.light;
-      propagateChunkBorders(this.world, chunk);
+      propagateChunkBorders(this.world, chunk, 8000);
     } else {
       computeChunkLight(this.world, chunk);
     }
@@ -303,34 +359,43 @@ export class ChunkManager {
 
   remeshDirty() {
     if (this.paused) return;
-    if (this.meshInflight >= this.maxMeshInflight) {
+    const free = this.maxMeshInflight - this.meshInflight;
+    if (free <= 0) {
       this.scheduleRemesh();
       return;
     }
-    let budget = Math.max(2, this.maxMeshInflight - this.meshInflight);
-    // Bajo carga limitamos los intentos por pasada para no barrer todo el mapa
-    // en un frame; los chunks sucios restantes se reintentan por rAF.
+    // Presupuesto estable: pocos despachos por pasada; el resto espera al rAF.
+    // Así se evita barrer/ordenar trabajo en exceso cuando hay carga.
     const busy = this.pendingGen.size > 0 || this.genQueue.length > 0;
-    const attemptLimit = busy ? 64 : Infinity;
-    let attempts = 0;
-    let hasMoreDirty = false;
+    const maxDispatch = busy ? Math.min(free, 2) : Math.min(free, 4);
+    const candidates = [];
     for (const chunk of this.world.chunks.values()) {
-      if (budget <= 0) {
-        hasMoreDirty = true;
-        break;
-      }
-      if (chunk.state === "lit" && chunk.dirtyMesh && !chunk.meshing) {
-        if (attempts >= attemptLimit) {
-          hasMoreDirty = true;
-          break;
-        }
-        attempts++;
-        const before = this.meshInflight;
-        this._tryMesh(chunk);
-        if (this.meshInflight > before) budget--;
-      }
+      if (!chunk.needsMesh()) continue;
+      if (!this._readyNeighbors(chunk.cx, chunk.cz)) continue;
+      candidates.push(chunk);
     }
-    if (hasMoreDirty) this.scheduleRemesh();
+    if (candidates.length === 0) return;
+    // Prioridad por distancia y frustum: chunks cercanos/visibles primero.
+    const cx0 = this.center.cx;
+    const cz0 = this.center.cz;
+    for (const c of candidates) {
+      const dx = c.cx - cx0;
+      const dz = c.cz - cz0;
+      const d2 = dx * dx + dz * dz;
+      c._meshP = d2 * 10 + (this._chunkInFrustum(c.cx, c.cz) ? 0 : 250);
+    }
+    candidates.sort(
+      (a, b) => a._meshP - b._meshP || a.cx - b.cx || a.cz - b.cz,
+    );
+    let dispatched = 0;
+    for (let i = 0; i < candidates.length && dispatched < maxDispatch; i++) {
+      const c = candidates[i];
+      if (!c.needsMesh()) continue;
+      const before = this.meshInflight;
+      this._tryMesh(c);
+      if (this.meshInflight > before) dispatched++;
+    }
+    if (candidates.length > dispatched) this.scheduleRemesh();
   }
 
   /** Aplica un cambio de bloque (colocación/rotura) con relight y remesh. */

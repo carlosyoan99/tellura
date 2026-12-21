@@ -45,4 +45,16 @@ export class Chunk {
   getBiome(x, z) {
     return this.biomes[(z << 4) | x];
   }
+
+  /** Distancia al cuadrado en coordenadas de chunk. */
+  dist2To(cx, cz) {
+    const dx = this.cx - cx;
+    const dz = this.cz - cz;
+    return dx * dx + dz * dz;
+  }
+
+  /** ¿Listo para mallar y pendiente de malla? */
+  needsMesh() {
+    return this.state === "lit" && this.dirtyMesh && !this.meshing;
+  }
 }

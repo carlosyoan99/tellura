@@ -54,6 +54,7 @@ self.onmessage = (e) => {
           layer.normals.buffer,
           layer.indices.buffer,
         );
+        if (layer.tile) transfer.push(layer.tile.buffer);
       }
       self.postMessage(
         {

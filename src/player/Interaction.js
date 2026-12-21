@@ -33,6 +33,12 @@ export class Interaction {
     this.placeCooldown = 0;
     this.eatCooldown = 0;
     this.attackCd = 0;
+    // Scratch reutilizado en el bucle caliente para evitar allocaciones.
+    this._breakPos = { x: 0, y: 0, z: 0 };
+    this._origin = { x: 0, y: 0, z: 0 };
+    this._dir = { x: 0, y: 0, z: -1 };
+    this._dropAt = [0, 0, 0];
+    this._breakCache = null;
   }
 
   get inv() {
@@ -63,8 +69,8 @@ export class Interaction {
     }
     this._tryEat(dt);
     this.attackCd = Math.max(0, this.attackCd - dt);
-    const origin = p.eyePos(),
-      dir = p.lookDir();
+    const origin = p.eyePos(this._origin);
+    const dir = p.lookDir(this._dir);
     const hit = raycastVoxel(g.world, origin, dir, REACH);
     const eh = g.entities.raycast(origin, dir, REACH);
     if (eh && (!hit || eh.distance < hit.distance)) {
@@ -100,17 +106,47 @@ export class Interaction {
         this.breaking.y === hit.y &&
         this.breaking.z === hit.z;
       if (!same) {
-        this.breaking = { x: hit.x, y: hit.y, z: hit.z };
+        if (!this.breaking) this.breaking = this._breakPos;
+        this.breaking.x = hit.x;
+        this.breaking.y = hit.y;
+        this.breaking.z = hit.z;
         this.progress = 0;
+        this._breakCache = null;
       }
-      const def = getBlock(hit.id);
-      const info = harvestInfo(def, this.selectedStack);
+      const stack = this.selectedStack;
+      const stackId = stack?.id ?? null;
+      const cached = this._breakCache;
+      let info;
+      if (
+        cached &&
+        cached.x === hit.x &&
+        cached.y === hit.y &&
+        cached.z === hit.z &&
+        cached.slot === this.slot &&
+        cached.stackId === stackId &&
+        cached.creative === this.creative &&
+        cached.fastBreak === this.fastBreak
+      ) {
+        info = cached.info;
+      } else {
+        info = harvestInfo(hitDef, stack);
+        this._breakCache = {
+          x: hit.x,
+          y: hit.y,
+          z: hit.z,
+          slot: this.slot,
+          stackId,
+          creative: this.creative,
+          fastBreak: this.fastBreak,
+          info,
+        };
+      }
       const total = this.creative || this.fastBreak ? 0.2 : info.time;
       if (total !== Infinity) {
         const pulseSpeed = g.pulseActive?.() ? PULSE_BONUS.speed : 1;
         this.progress += (dt * pulseSpeed) / total;
         if (this.progress >= 1) {
-          this._finishBreak(hit, def, info);
+          this._finishBreak(hit, hitDef, info);
         } else {
           r.crackMesh.position.set(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5);
           r.setCrackStage(Math.floor(this.progress * 4));
@@ -123,10 +159,9 @@ export class Interaction {
     // Colocar o usar (clic derecho, con enfriamiento)
     this.placeCooldown = Math.max(0, this.placeCooldown - dt);
     if (inp.buttons.has(2) && this.placeCooldown === 0) {
-      const def = getBlock(hit.id);
-      if (def.interact && !inp.down("KeyC")) {
+      if (hitDef.interact && !inp.down("KeyC")) {
         this.placeCooldown = 0.5;
-        this._interact(def, hit);
+        this._interact(hitDef, hit);
       } else if (this.tryPlace(hit)) {
         this.placeCooldown = 0.22 / (g.pulseActive?.() ? PULSE_BONUS.speed : 1);
       }
@@ -152,11 +187,15 @@ export class Interaction {
       underground: hit.y < SEA_LEVEL,
       lit: (lightHere & 15) > 0,
     });
-    const at = [hit.x + 0.5, hit.y + 0.5, hit.z + 0.5];
+    const at = this._dropAt;
+    at[0] = hit.x + 0.5;
+    at[1] = hit.y + 0.5;
+    at[2] = hit.z + 0.5;
     let full = false;
     if (ent) for (const s of ent.slots) if (s) full = this._give(s, at) || full;
     if (!this.creative) {
       if (info.canHarvest) {
+        // Lista corta por rotura (no caliente por frame): se mantiene simple.
         const drops = [];
         if (def.drops && getItem(def.drops)) drops.push(def.drops);
         drops.push(...rollBonusDrops(def));
@@ -164,10 +203,12 @@ export class Interaction {
           g.pulseActive?.() &&
           drops.length > 0 &&
           rollPulseExtraLoot(Math.random)
-        )
+        ) {
           drops.push(drops[0]);
-        for (const id of drops)
+        }
+        for (const id of drops) {
           if (getItem(id)) full = this._give({ id, count: 1 }, at) || full;
+        }
       }
       if (info.usesTool && this.inv.useTool(this.slot))
         g.hud.toast("Se rompió la herramienta");
@@ -266,8 +307,10 @@ export class Interaction {
   }
 
   _stopBreaking() {
+    if (!this.breaking && this.progress === 0) return;
     this.breaking = null;
     this.progress = 0;
+    this._breakCache = null;
     this.game.renderer.setCrackStage(-1);
   }
 

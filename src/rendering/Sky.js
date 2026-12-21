@@ -515,6 +515,7 @@ export class Sky {
     this.sunFogStrength = 0.12;
     this.nightAmbient = new THREE.Color("#3a486e");
     this._haloColor = new THREE.Color();
+    this._sunHaloBase = new THREE.Color("#ffe8b0");
     this._underwater = false;
     this._state = skyState(0, DAY_LENGTH);
     this.ending = false;
@@ -532,28 +533,68 @@ export class Sky {
     this._endSunFog = new THREE.Color("#f0b090");
     this._snowFog = new THREE.Color("#d7deea");
     this._snowHorizon = new THREE.Color("#cfd8ea");
+
+    // Cache de cálculo caro (skyState + clima por día) para reducir trabajo por frame.
+    this._lastSkyCalc = -Infinity;
+    this._lastDay = -1;
+    this._prefTick = 0;
+    this._prefReduced = false;
+    this._prefNoFlash = false;
+    this._weatherStep = 0;
+  }
+
+  _refreshPrefs() {
+    if (typeof document === "undefined") {
+      this._prefReduced = false;
+      this._prefNoFlash = false;
+      return;
+    }
+    const cl = document.body?.classList;
+    this._prefReduced = !!cl?.contains("reduced-motion");
+    this._prefNoFlash = !!(
+      cl?.contains("photosensitive") || cl?.contains("reduced-motion")
+    );
   }
 
   /** Avanza el tiempo y actualiza uniformes del cielo. */
   update(cameraPos, time) {
     this.time = time;
     this._underwater = false;
-    const st = skyState(time, DAY_LENGTH);
-    this._state = st;
+
+    // Preferencias (DOM) refrescadas de forma barata.
+    if (this._prefTick++ % 60 === 0) this._refreshPrefs();
+
+    // Clima determinista suave (sin assets), cacheado por día.
+    const day = Math.floor(time / DAY_LENGTH);
+    if (day !== this._lastDay) {
+      this._lastDay = day;
+      const wr = (((Math.sin(day * 127.1 + 311.7) * 43758.5453) % 1) + 1) % 1;
+      this.weather =
+        wr < 0.18 ? "rain" : wr < 0.3 ? "fog" : wr < 0.38 ? "snow" : "clear";
+      this.weatherStrength =
+        this.weather === "clear"
+          ? 0
+          : 0.6 + 0.4 * ((((Math.sin(day * 91.7) * 10000) % 1) + 1) % 1);
+      if (this.weather !== "rain") this._lightningCd = 8;
+    }
+
+    // skyState() mezcla muchas cadenas de color: se recalcula a paso grueso.
+    // Se recalcula también ante relámpago/ending para conservar la animación.
+    const forceState =
+      this.ending ||
+      this.lightning > 0.01 ||
+      Math.abs(time - this._lastSkyCalc) >= 0.5 ||
+      this._lastSkyCalc === -Infinity;
+    if (forceState) {
+      this._state = skyState(time, DAY_LENGTH);
+      this._lastSkyCalc = time;
+    }
+    const st = this._state;
     this.dayT = st.dayT;
     this.daylight = st.daylight;
     this.sunset = st.sunset;
 
-    // Clima determinista suave (sin assets).
-    const day = Math.floor(time / DAY_LENGTH);
-    const wr = (((Math.sin(day * 127.1 + 311.7) * 43758.5453) % 1) + 1) % 1;
-    this.weather =
-      wr < 0.18 ? "rain" : wr < 0.3 ? "fog" : wr < 0.38 ? "snow" : "clear";
-    this.weatherStrength =
-      this.weather === "clear"
-        ? 0
-        : 0.6 + 0.4 * ((((Math.sin(day * 91.7) * 10000) % 1) + 1) % 1);
-
+    // Base desde el estado cacheado (sin recomputar skyState cada frame).
     this.sunDir.set(st.sunDir[0], st.sunDir[1], st.sunDir[2]);
     this.zenith.set(st.zenith);
     this.horizon.set(st.horizon);
@@ -568,10 +609,7 @@ export class Sky {
     this.sunFogStrength = st.sunFogStrength;
     this.nightAmbient.set(st.nightAmbient);
 
-    const noFlash =
-      typeof document !== "undefined" &&
-      (document.body?.classList?.contains("photosensitive") ||
-        document.body?.classList?.contains("reduced-motion"));
+    const noFlash = this._prefNoFlash;
     if (!this.ending && this.weather === "rain" && !noFlash) {
       this._lightningCd -= 0.016;
       if (this._lightningCd <= 0 && Math.random() < 0.01) {
@@ -642,7 +680,7 @@ export class Sky {
     this.sunHalo.visible = st.sunVisible;
     this.sunHalo.material.opacity = st.sunHaloOpacity;
     this.sunHalo.material.color
-      .set("#ffe8b0")
+      .copy(this._sunHaloBase)
       .lerp(this._haloColor.set(st.sunFogColor), st.sunset * 0.8);
 
     this.moon.position.copy(cameraPos).addScaledVector(this.sunDir, -sunDist);
@@ -738,26 +776,30 @@ export class Sky {
     this._ensureWeather(kind);
     this._lastWeatherTime = time;
     if (!this._weatherPoints || !this._weatherPos) return;
-    const reduce =
-      typeof document !== "undefined" &&
-      document.body?.classList?.contains("reduced-motion");
+    const reduce = this._prefReduced;
     const speedMul = kind === "rain" ? 1 : 0.35;
     const pos = this._weatherPos;
-    for (let i = 0; i < this._weatherCount; i++) {
-      let y = pos[i * 3 + 1];
-      y -= this._weatherVel[i] * 0.016 * speedMul * (reduce ? 0.4 : 2.2);
+    const vel = this._weatherVel;
+    const count = this._weatherCount;
+    const fall = 0.016 * speedMul * (reduce ? 0.4 : 2.2);
+    // Deriva por frame (2 trigonométricas totales) con ligera variación por partícula.
+    const wind = kind === "rain" ? 0.01 : 0.003;
+    const wx = reduce ? 0 : Math.sin(time * 0.5) * wind;
+    const wz = reduce ? 0 : Math.cos(time * 0.4) * wind * 0.5;
+    for (let i = 0; i < count; i++) {
+      const i3 = i * 3;
+      let y = pos[i3 + 1] - vel[i] * fall;
       if (y < -2) {
         y = 24 + Math.random() * 4;
-        pos[i * 3] = (Math.random() - 0.5) * 48;
-        pos[i * 3 + 2] = (Math.random() - 0.5) * 48;
-      } else {
-        if (!reduce) {
-          const wind = kind === "rain" ? 0.01 : 0.003;
-          pos[i * 3] += Math.sin(time * 0.5 + i * 0.1) * wind;
-          pos[i * 3 + 2] += Math.cos(time * 0.4 + i * 0.13) * wind * 0.5;
-        }
+        pos[i3] = (Math.random() - 0.5) * 48;
+        pos[i3 + 2] = (Math.random() - 0.5) * 48;
+      } else if (!reduce) {
+        // Variación barata para evitar deriva en bloque (sin trig por partícula).
+        const f = 0.75 + (i % 7) * 0.08;
+        pos[i3] += wx * f;
+        pos[i3 + 2] += wz * (1.45 - f);
       }
-      pos[i * 3 + 1] = y;
+      pos[i3 + 1] = y;
     }
     this._weatherGeo.attributes.position.needsUpdate = true;
     this.weatherGroup.position.set(cameraPos.x, cameraPos.y, cameraPos.z);

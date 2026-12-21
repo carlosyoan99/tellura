@@ -17,7 +17,9 @@ const VERT = /* glsl */ `
   attribute vec3 aLight;
   attribute vec3 aTint;
   attribute vec3 aNormal;
+  attribute vec4 aTile;
   varying vec2 vUv;
+  varying vec4 vTile;
   varying vec3 vLight;
   varying vec3 vTint;
   varying vec3 vNormal;
@@ -27,6 +29,7 @@ const VERT = /* glsl */ `
   uniform float uWave;
   void main() {
     vUv = uv;
+    vTile = aTile;
     vLight = aLight;
     vTint = aTint;
     vNormal = aNormal;
@@ -63,6 +66,7 @@ const FRAG = /* glsl */ `
   uniform float uHeld;
   uniform vec3 uHeldPos;
   varying vec2 vUv;
+  varying vec4 vTile;
   varying vec3 vLight;
   varying vec3 vTint;
   varying vec3 vNormal;
@@ -70,7 +74,10 @@ const FRAG = /* glsl */ `
   varying float vFogDepth;
 
   void main() {
-    vec4 tex = texture2D(uAtlas, vUv);
+    // vUv = coords locales de repetición (greedy meshing). vTile = rect atlas.
+    vec2 local = fract(vUv);
+    vec2 atlasUv = mix(vTile.xy, vTile.zw, local);
+    vec4 tex = texture2D(uAtlas, atlasUv);
     if (tex.a < uAlphaTest) discard;
 
     float sky = clamp(vLight.x, 0.0, 1.0);

@@ -17,14 +17,15 @@ const blkOf = (v) => v & 15;
 const withSky = (v, s) => (v & 15) | (s << 4);
 const withBlk = (v, b) => (v & 0xf0) | b;
 
-/** Propagación global a través de chunks cargados. seeds = [x,y,z,x,y,z,...] */
-export function propagateLight(world, seeds) {
-  // Cola con referencia de chunk y coordenadas locales: evita resolver
-  // claves de chunk en cada paso del BFS (es el bucle más caliente).
-  const qC = [],
-    qX = [],
-    qY = [],
-    qZ = [];
+function ensureLightQueue(world) {
+  if (!world._lightQueue) {
+    world._lightQueue = { c: [], x: [], y: [], z: [], head: 0 };
+  }
+  return world._lightQueue;
+}
+
+export function enqueueLight(world, seeds) {
+  const q = ensureLightQueue(world);
   for (let i = 0; i < seeds.length; i += 3) {
     const x = seeds[i],
       y = seeds[i + 1],
@@ -32,18 +33,25 @@ export function propagateLight(world, seeds) {
     if (y < 0 || y >= H) continue;
     const c = world.getChunkAt(x >> 4, z >> 4);
     if (!c) continue;
-    qC.push(c);
-    qX.push(x & 15);
-    qY.push(y);
-    qZ.push(z & 15);
+    q.c.push(c);
+    q.x.push(x & 15);
+    q.y.push(y);
+    q.z.push(z & 15);
   }
-  let head = 0;
-  while (head < qC.length) {
-    const chunk = qC[head],
-      lx = qX[head],
-      y = qY[head],
-      lz = qZ[head];
-    head++;
+}
+
+export function drainLightQueue(world, budget = 4000) {
+  const q = world._lightQueue;
+  if (!q) return 0;
+  let steps = 0;
+  const dirty = new Set();
+  while (q.head < q.c.length && steps < budget) {
+    const chunk = q.c[q.head],
+      lx = q.x[q.head],
+      y = q.y[q.head],
+      lz = q.z[q.head];
+    q.head++;
+    steps++;
     const li = (y << 8) | (lz << 4) | lx;
     const v = chunk.light[li];
     const sky = v >> 4;
@@ -74,7 +82,7 @@ export function propagateLight(world, seeds) {
         const ns = sky - Math.max(1, op);
         if (ns > nv >> 4) {
           nchunk.light[nli] = withSky(nv, ns);
-          world.markChunkDirty(nchunk);
+          dirty.add(nchunk);
           changed = true;
         }
       }
@@ -82,17 +90,37 @@ export function propagateLight(world, seeds) {
         const nb = blk - Math.max(1, def.opaque ? 15 : 1);
         if (nb > (nv & 15)) {
           nchunk.light[nli] = withBlk(nchunk.light[nli], nb);
-          world.markChunkDirty(nchunk);
+          dirty.add(nchunk);
           changed = true;
         }
       }
       if (changed) {
-        qC.push(nchunk);
-        qX.push(nlx);
-        qY.push(ny);
-        qZ.push(nlz);
+        q.c.push(nchunk);
+        q.x.push(nlx);
+        q.y.push(ny);
+        q.z.push(nlz);
       }
     }
+  }
+  for (const c of dirty) world.markChunkDirty(c);
+  if (q.head > 1024 && q.head > q.c.length / 2) {
+    q.c = q.c.slice(q.head);
+    q.x = q.x.slice(q.head);
+    q.y = q.y.slice(q.head);
+    q.z = q.z.slice(q.head);
+    q.head = 0;
+  }
+  return q.c.length - q.head;
+}
+
+/** Propagación global a través de chunks cargados. seeds = [x,y,z,x,y,z,...] */
+export function propagateLight(world, seeds, budget = Infinity) {
+  enqueueLight(world, seeds);
+  if (budget === Infinity) {
+    // Drenaje completo síncrono (comportamiento anterior).
+    while (drainLightQueue(world, 1_000_000) > 0) {}
+  } else {
+    drainLightQueue(world, budget);
   }
 }
 
@@ -223,7 +251,7 @@ export function computeLocalLight(blocks) {
 }
 
 /** Empuja la luz del chunk contra sus vecinos cargados (intercambio de bordes). */
-export function propagateChunkBorders(world, chunk) {
+export function propagateChunkBorders(world, chunk, budget = Infinity) {
   const { light } = chunk;
   const baseX = chunk.cx * 16,
     baseZ = chunk.cz * 16;
@@ -265,7 +293,7 @@ export function propagateChunkBorders(world, chunk) {
       }
     }
   }
-  propagateLight(world, seeds);
+  propagateLight(world, seeds, budget);
   world.markChunkDirty(chunk);
 }
 

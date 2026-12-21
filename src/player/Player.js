@@ -36,6 +36,9 @@ export class Player {
     this.fovCurrent = 72;
     this.dead = false;
     this.lastHurtTime = 0;
+    // Reutilizados para evitar allocaciones por frame en lookDir/eyePos.
+    this._lookDir = { x: 0, y: 0, z: -1 };
+    this._eyePos = { x: 0.5, y: 0, z: 0.5 };
   }
 
   setPosition(x, y, z) {
@@ -59,8 +62,8 @@ export class Player {
       );
       return;
     }
-    const sens = this.game.settings.get("sensitivity");
     if (input.locked) {
+      const sens = this.game.settings.get("sensitivity");
       const { dx, dy } = input.consumeMouse();
       this.yaw -= dx * sens;
       this.pitch = clamp(
@@ -92,14 +95,15 @@ export class Player {
       canSprint &&
       !this.inWater;
 
-    const sin = Math.sin(this.yaw),
-      cos = Math.cos(this.yaw);
+    const sin = Math.sin(this.yaw);
+    const cos = Math.cos(this.yaw);
     let wx = -sin * forward + cos * strafe;
     let wz = -cos * forward - sin * strafe;
     const wlen = Math.hypot(wx, wz);
     if (wlen > 0) {
-      wx /= wlen;
-      wz /= wlen;
+      const invLen = 1 / wlen;
+      wx *= invLen;
+      wz *= invLen;
     }
 
     const baseSpeed = this.inWater
@@ -121,7 +125,8 @@ export class Player {
         this.vel.y = Math.min(3.2, this.vel.y + 26 * dt);
       }
     } else {
-      const accel = this.onGround ? 16 : 3.2;
+      // Un poco más de frenado en suelo sin entrada para respuesta más nítida.
+      const accel = this.onGround ? (wlen > 0 ? 16 : 22) : 3.2;
       const k = Math.min(1, dt * accel);
       this.vel.x += (wx * speed - this.vel.x) * k;
       this.vel.z += (wz * speed - this.vel.z) * k;
@@ -181,8 +186,10 @@ export class Player {
     const moving = horizSpeed > 0.6 && this.onGround;
     if (moving) {
       this.stepDistance += horizSpeed * dt;
-      if (this.stepDistance > (this.sprinting ? 2.0 : 1.8)) {
-        this.stepDistance = 0;
+      const stepLen = this.sprinting ? 2.0 : 1.8;
+      if (this.stepDistance >= stepLen) {
+        // Conserva el sobrante para mantener cadencia estable.
+        this.stepDistance -= stepLen;
         const below = world.getBlock(
           Math.floor(this.pos.x),
           Math.floor(this.pos.y - 0.1),
@@ -192,7 +199,8 @@ export class Player {
         this.game.audio?.playStep(def?.sound ?? "stone");
       }
     } else if (this.onGround) {
-      this.stepDistance = Math.min(this.stepDistance, 1.0);
+      // Conserva parte de la fase para no "pisar" al instante al reanudar.
+      this.stepDistance = Math.min(this.stepDistance, 1.2);
     }
 
     // FOV dinámico al correr
@@ -205,16 +213,22 @@ export class Player {
   }
 
   /** Dirección de la mirada (vector unitario). */
-  lookDir() {
-    const cp = Math.cos(this.pitch),
-      sp = Math.sin(this.pitch);
-    const sy = Math.sin(this.yaw),
-      cy = Math.cos(this.yaw);
-    return { x: -sy * cp, y: sp, z: -cy * cp };
+  lookDir(out = this._lookDir) {
+    const cp = Math.cos(this.pitch);
+    const sp = Math.sin(this.pitch);
+    const sy = Math.sin(this.yaw);
+    const cy = Math.cos(this.yaw);
+    out.x = -sy * cp;
+    out.y = sp;
+    out.z = -cy * cp;
+    return out;
   }
 
-  eyePos() {
-    return { x: this.pos.x, y: this.pos.y + this.eye, z: this.pos.z };
+  eyePos(out = this._eyePos) {
+    out.x = this.pos.x;
+    out.y = this.pos.y + this.eye;
+    out.z = this.pos.z;
+    return out;
   }
 
   syncCamera() {

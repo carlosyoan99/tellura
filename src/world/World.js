@@ -19,18 +19,18 @@ export class World {
 
   /** Chunk con bloques cargados (estado generated o lit). */
   getChunkAt(cx, cz) {
-    const c = this.chunks.get(this.key(cx, cz));
+    const c = this.chunks.get(cx + "," + cz);
     if (!c || c.state === "pending") return undefined;
     return c;
   }
 
   /** Chunk existente (incluido placeholder pendiente). */
   getChunkAny(cx, cz) {
-    return this.chunks.get(this.key(cx, cz));
+    return this.chunks.get(cx + "," + cz);
   }
 
   ensureChunk(cx, cz) {
-    const k = this.key(cx, cz);
+    const k = cx + "," + cz;
     let c = this.chunks.get(k);
     if (!c) {
       c = new Chunk(cx, cz);
@@ -40,7 +40,7 @@ export class World {
   }
 
   removeChunk(cx, cz) {
-    this.chunks.delete(this.key(cx, cz));
+    this.chunks.delete(cx + "," + cz);
   }
 
   markChunkDirty(chunk) {
@@ -50,27 +50,26 @@ export class World {
 
   getBlock(wx, wy, wz) {
     if (wy < 0 || wy >= WORLD_HEIGHT) return 0;
-    const c = this.getChunkAt(
-      Math.floor(wx / CHUNK_SIZE),
-      Math.floor(wz / CHUNK_SIZE),
+    const c = this.chunks.get(
+      Math.floor(wx / CHUNK_SIZE) + "," + Math.floor(wz / CHUNK_SIZE),
     );
-    if (!c) return 0;
+    if (!c || c.state === "pending") return 0;
     return c.blocks[(wy << 8) | ((wz & 15) << 4) | (wx & 15)];
   }
 
   isLoadedAt(wx, wz) {
-    return !!this.getChunkAt(
-      Math.floor(wx / CHUNK_SIZE),
-      Math.floor(wz / CHUNK_SIZE),
+    const c = this.chunks.get(
+      Math.floor(wx / CHUNK_SIZE) + "," + Math.floor(wz / CHUNK_SIZE),
     );
+    return !!(c && c.state !== "pending");
   }
 
   setBlock(wx, wy, wz, id) {
     if (wy < 0 || wy >= WORLD_HEIGHT) return 0;
-    const cx = Math.floor(wx / CHUNK_SIZE),
-      cz = Math.floor(wz / CHUNK_SIZE);
-    const c = this.getChunkAt(cx, cz);
-    if (!c) return 0;
+    const cx = Math.floor(wx / CHUNK_SIZE);
+    const cz = Math.floor(wz / CHUNK_SIZE);
+    const c = this.chunks.get(cx + "," + cz);
+    if (!c || c.state === "pending") return 0;
     const i = (wy << 8) | ((wz & 15) << 4) | (wx & 15);
     const old = c.blocks[i];
     if (old === id) return old;
@@ -83,11 +82,10 @@ export class World {
   getLight(wx, wy, wz) {
     if (wy < 0) return 0;
     if (wy >= WORLD_HEIGHT) return 0xf0;
-    const c = this.getChunkAt(
-      Math.floor(wx / CHUNK_SIZE),
-      Math.floor(wz / CHUNK_SIZE),
+    const c = this.chunks.get(
+      Math.floor(wx / CHUNK_SIZE) + "," + Math.floor(wz / CHUNK_SIZE),
     );
-    if (!c) return 0xf0;
+    if (!c || c.state === "pending") return 0xf0;
     return c.light[(wy << 8) | ((wz & 15) << 4) | (wx & 15)];
   }
 
@@ -100,18 +98,23 @@ export class World {
   }
 
   getBiome(wx, wz) {
-    const c = this.getChunkAt(
-      Math.floor(wx / CHUNK_SIZE),
-      Math.floor(wz / CHUNK_SIZE),
+    const c = this.chunks.get(
+      Math.floor(wx / CHUNK_SIZE) + "," + Math.floor(wz / CHUNK_SIZE),
     );
-    if (!c) return 2; // plains
-    return c.biomes[(wz & 15) * CHUNK_SIZE + (wx & 15)];
+    if (!c || c.state === "pending") return 2; // plains
+    return c.biomes[((wz & 15) << 4) | (wx & 15)];
   }
 
   /** Altura del bloque sólido más alto en la columna (o -1). */
   topSolid(wx, wz) {
+    const c = this.chunks.get(
+      Math.floor(wx / CHUNK_SIZE) + "," + Math.floor(wz / CHUNK_SIZE),
+    );
+    if (!c || c.state === "pending") return -1;
+    const base = ((wz & 15) << 4) | (wx & 15);
+    const blocks = c.blocks;
     for (let y = WORLD_HEIGHT - 1; y >= 0; y--) {
-      if (this.getBlock(wx, y, wz) !== 0) return y;
+      if (blocks[(y << 8) | base] !== 0) return y;
     }
     return -1;
   }

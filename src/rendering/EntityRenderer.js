@@ -462,24 +462,32 @@ export class EntityRenderer {
   /** manager: EntityManager; env: { world, daylight, camera, heldLight, dt, sky, fogNear, fogFar } */
   sync(manager, env) {
     this._syncAtmo(env);
+    this._frame = (this._frame || 0) + 1;
     const seen = new Set();
     const cam = env.camera.position;
-    const all = [...manager.mobs, ...manager.items];
-    for (const e of all) {
+    const maxD2 = 90 * 90;
+    const farD2 = 45 * 45;
+    const syncOne = (e) => {
       seen.add(e.id);
       const rig = this.rigs.get(e.id) ?? this._make(e);
-      const dx = e.pos.x - cam.x,
-        dz = e.pos.z - cam.z;
-      const visible = dx * dx + dz * dz < 90 * 90;
+      const dx = e.pos.x - cam.x;
+      const dz = e.pos.z - cam.z;
+      const d2 = dx * dx + dz * dz;
+      const visible = d2 < maxD2;
       rig.root.visible = visible;
       if (rig.shadow) rig.shadow.visible = false;
-      if (!visible) continue;
+      if (!visible) return;
       rig.root.position.set(e.pos.x, e.pos.y, e.pos.z);
-      if (e.kind === "mob") this._animMob(e, rig, env);
+      const far = d2 > farD2;
+      if (far && (this._frame + (e.id | 0)) % 3 !== 0) return; // LOD: animar lejos cada 3 frames
+      if (e.kind === "mob") this._animMob(e, rig, env, far);
       else this._animItem(e, rig);
-    }
-    for (const [id, rig] of [...this.rigs])
+    };
+    for (const e of manager.mobs) syncOne(e);
+    for (const e of manager.items) syncOne(e);
+    for (const [id, rig] of [...this.rigs]) {
       if (!seen.has(id)) this._drop(id, rig);
+    }
   }
 
   _animItem(e, rig) {
@@ -494,7 +502,7 @@ export class EntityRenderer {
       rig.mesh.material = iconMaterial(e.first.id);
   }
 
-  _animMob(m, rig, env) {
+  _animMob(m, rig, env, far = false) {
     const model = rig.model,
       a = rig.anim,
       t = m.age;

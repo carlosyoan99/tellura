@@ -36,6 +36,7 @@ export class Renderer {
     this.particles = new Particles(this.scene);
     this.glows = new GlowLayer(this.scene);
     this._forward = new THREE.Vector3();
+    this._lastUnderwater = false;
 
     // Resaltado del bloque apuntado
     const box = new THREE.BoxGeometry(1.002, 1.002, 1.002);
@@ -53,7 +54,8 @@ export class Renderer {
     this.highlight.renderOrder = 5;
     this.scene.add(this.highlight);
 
-    // Grieta de minado (overlay)
+    // Grieta de minado (overlay) — texturas cacheadas por etapa.
+    this._crackTextures = [null, null, null, null];
     this.crackMat = new THREE.MeshBasicMaterial({
       map: this._crackTexture(atlasCanvas, 0),
       transparent: true,
@@ -81,13 +83,16 @@ export class Renderer {
   }
 
   _crackTexture(atlasCanvas, stage) {
+    const s = Math.max(0, Math.min(3, stage | 0));
+    const cached = this._crackTextures?.[s];
+    if (cached) return cached;
     const c = document.createElement("canvas");
     c.width = 16;
     c.height = 16;
     const ctx = c.getContext("2d");
     ctx.imageSmoothingEnabled = false;
     // tiles crack_0..3 están al final de la lista
-    const i = TEXTURE_COUNT - 4 + stage;
+    const i = TEXTURE_COUNT - 4 + s;
     const col = i % 16,
       row = Math.floor(i / 16);
     ctx.drawImage(atlasCanvas, col * 16, row * 16, 16, 16, 0, 0, 16, 16);
@@ -95,6 +100,7 @@ export class Renderer {
     tex.magFilter = THREE.NearestFilter;
     tex.minFilter = THREE.NearestFilter;
     tex.generateMipmaps = false;
+    if (this._crackTextures) this._crackTextures[s] = tex;
     return tex;
   }
 
@@ -103,14 +109,13 @@ export class Renderer {
       this.crackMesh.visible = false;
       return;
     }
+    const s = Math.min(3, stage | 0);
+    const tex = this._crackTexture(this.atlasCanvas, s);
+    if (this.crackMat.map !== tex) {
+      this.crackMat.map = tex;
+      this.crackMat.needsUpdate = true;
+    }
     this.crackMesh.visible = true;
-    const old = this.crackMat.map;
-    this.crackMat.map = this._crackTexture(
-      this.atlasCanvas,
-      Math.min(3, stage),
-    );
-    this.crackMat.needsUpdate = true;
-    if (old) old.dispose();
   }
 
   resize() {
@@ -140,6 +145,9 @@ export class Renderer {
       geo.setAttribute("uv", new THREE.BufferAttribute(data.uvs, 2));
       geo.setAttribute("aLight", new THREE.BufferAttribute(data.light, 3));
       geo.setAttribute("aTint", new THREE.BufferAttribute(data.tint, 3));
+      if (data.tile) {
+        geo.setAttribute("aTile", new THREE.BufferAttribute(data.tile, 4));
+      }
       if (data.normals) {
         geo.setAttribute("aNormal", new THREE.BufferAttribute(data.normals, 3));
       }
@@ -172,7 +180,8 @@ export class Renderer {
     const u = this.materials.solid.uniforms;
     this.particles?.update(dt);
 
-    if (opts.underwater) {
+    const underwater = !!opts.underwater;
+    if (underwater) {
       sky.setUnderwaterColor(this._waterFog);
       u.uFogColor.value.copy(this._waterFog);
       u.uSunFogColor.value.copy(this._waterFog);
@@ -218,7 +227,9 @@ export class Renderer {
     cam.getWorldDirection(this._forward);
     u.uHeldPos.value.copy(cam.position).addScaledVector(this._forward, 0.75);
     u.uHeldPos.value.y -= 0.2;
-    this.glows.group.visible = !opts.underwater;
+    if (this.glows.group.visible !== !underwater) {
+      this.glows.group.visible = !underwater;
+    }
     this.glows.sync(opts.world ?? null, cam.position, dt, time);
 
     this.renderer.render(this.scene, cam);
