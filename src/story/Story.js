@@ -27,6 +27,7 @@ export function createStory(latido = DEFAULT_LATIDO) {
       milestones: [],
       unlocks: [],
     },
+    achievements: [],
     stats: {
       bloquesRotos: {},
       minerales: 0,
@@ -133,6 +134,12 @@ export function sanitizeStory(raw, fallbackLatido = DEFAULT_LATIDO) {
       typeof v === "string" && /^semilla_vena_[123]$/.test(v) ? v : null,
     ),
   );
+  s.achievements = sanitizeList(raw.achievements, 32, (a) => {
+    const id = typeof a === "string" ? a : a?.id;
+    if (typeof id !== "string" || id.length > 64) return null;
+    const day = Math.max(0, Math.floor(num(a?.day, s.days)));
+    return { id: str(id, 64), day };
+  }).filter((a, i, arr) => arr.findIndex((x) => x.id === a.id) === i);
   s.faros = sanitizeList(raw.faros, 64, (f) => {
     const p = point(f);
     if (!p) return null;

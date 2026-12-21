@@ -9,6 +9,7 @@ import {
 } from "../story/Journal.js";
 import { codexEntries } from "../gameplay/ruins.js";
 import { computeEpilogue, EPILOGUE_TEXT } from "../story/Story.js";
+import { achievementView } from "../story/achievements.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -43,6 +44,7 @@ export class JournalUI {
     this.milestonesEl = $("journal-milestones");
     this.bestiary = $("journal-bestiary");
     this.codex = $("journal-codex");
+    this.achievements = $("journal-achievements");
     this.chronicle = $("journal-chronicle");
     this.closeBtn = $("journal-close");
     if (this.root)
@@ -155,6 +157,27 @@ export class JournalUI {
               ),
             );
           }
+          return card;
+        }),
+      );
+    }
+
+    if (this.achievements) {
+      const ach = achievementView(story);
+      const unlocked = ach.filter((a) => a.unlocked).length;
+      this.achievements.replaceChildren(
+        el("p", "j-sub", `Logros: ${unlocked}/${ach.length}.`),
+        ...ach.map((a) => {
+          const card = el("div", `j-card${a.unlocked ? " done" : ""}`);
+          card.append(
+            el("strong", null, a.name),
+            el(
+              "span",
+              "j-tag",
+              a.unlocked ? `día ${a.day ?? "?"}` : "pendiente",
+            ),
+            el("p", "j-desc", a.desc),
+          );
           return card;
         }),
       );

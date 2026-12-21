@@ -103,6 +103,7 @@ import {
 } from "../story/Story.js";
 import { EventDirector } from "../story/EventDirector.js";
 import { syncJournal, updateJournal } from "../story/Journal.js";
+import { evaluateAchievements } from "../story/achievements.js";
 import {
   DAY_LENGTH,
   AUTOSAVE_SECONDS,
@@ -1396,9 +1397,22 @@ export class Game {
     for (const c of res.completed ?? [])
       msgs.push(`Diario: ${c.name} (+${c.reward} Polvo de Veta)`);
     for (const m of res.milestones ?? []) msgs.push(`Hito: ${m.name}`);
-    if (!msgs.length) return;
+    if (!msgs.length) {
+      this._announceAchievements();
+      return;
+    }
     this.audio?.play("journal_done");
     this.hud.toast(msgs.join(" · "));
+    this._announceAchievements();
+    if (this.journalUI?.isOpen) this.journalUI.refresh();
+  }
+
+  _announceAchievements() {
+    const earned = evaluateAchievements(this.story);
+    if (!earned.length) return;
+    const msg = earned.map((a) => `Logro: ${a.name}`).join(" · ");
+    this.audio?.play("journal_done");
+    this.hud.toast(msg);
     if (this.journalUI?.isOpen) this.journalUI.refresh();
   }
 
