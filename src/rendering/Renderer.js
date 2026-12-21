@@ -138,6 +138,9 @@ export class Renderer {
       geo.setAttribute("uv", new THREE.BufferAttribute(data.uvs, 2));
       geo.setAttribute("aLight", new THREE.BufferAttribute(data.light, 3));
       geo.setAttribute("aTint", new THREE.BufferAttribute(data.tint, 3));
+      if (data.normals) {
+        geo.setAttribute("aNormal", new THREE.BufferAttribute(data.normals, 3));
+      }
       geo.setIndex(new THREE.BufferAttribute(data.indices, 1));
       geo.computeBoundingSphere();
       const mat =
@@ -170,11 +173,23 @@ export class Renderer {
     if (opts.underwater) {
       sky.setUnderwaterColor(this._waterFog);
       u.uFogColor.value.copy(this._waterFog);
+      u.uSunFogColor.value.copy(this._waterFog);
+      u.uSunFogStrength.value = 0;
+      u.uSunStrength.value = 0;
+      u.uMoonStrength.value = 0;
       u.uFogNear.value = 1.0;
       u.uFogFar.value = 22.0;
     } else {
       sky.update(cam.position, time);
       u.uFogColor.value.copy(sky.fogColor);
+      u.uSunFogColor.value.copy(sky.sunFogColor);
+      u.uSunFogStrength.value = sky.sunFogStrength;
+      u.uSunDir.value.copy(sky.sunDir);
+      u.uSunColor.value.copy(sky.sunColor);
+      u.uSunStrength.value = sky.sunStrength;
+      u.uMoonColor.value.copy(sky.moonColor);
+      u.uMoonStrength.value = sky.moonStrength;
+      u.uNightAmbient.value.copy(sky.nightAmbient);
       const rd = opts.renderDistance ?? 6;
       const far = Math.max(24, rd * 16 - 2);
       u.uFogNear.value = far * 0.62;

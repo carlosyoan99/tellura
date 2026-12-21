@@ -16,9 +16,11 @@ export function createAtlasTexture(atlasCanvas) {
 const VERT = /* glsl */ `
   attribute vec3 aLight;
   attribute vec3 aTint;
+  attribute vec3 aNormal;
   varying vec2 vUv;
   varying vec3 vLight;
   varying vec3 vTint;
+  varying vec3 vNormal;
   varying vec3 vWorldPos;
   varying float vFogDepth;
   uniform float uTime;
@@ -27,6 +29,7 @@ const VERT = /* glsl */ `
     vUv = uv;
     vLight = aLight;
     vTint = aTint;
+    vNormal = aNormal;
     vec3 pos = position;
     if (uWave > 0.0) {
       pos.y += sin(pos.x * 0.8 + pos.z * 0.65 + uTime * 1.9) * 0.035;
@@ -44,8 +47,16 @@ const FRAG = /* glsl */ `
   uniform float uTime;
   uniform vec3 uSkyColor;
   uniform vec3 uFogColor;
+  uniform vec3 uSunFogColor;
+  uniform float uSunFogStrength;
   uniform float uFogNear;
   uniform float uFogFar;
+  uniform vec3 uSunDir;
+  uniform vec3 uSunColor;
+  uniform float uSunStrength;
+  uniform vec3 uMoonColor;
+  uniform float uMoonStrength;
+  uniform vec3 uNightAmbient;
   uniform float uAlphaTest;
   uniform float uOpacity;
   uniform float uWaterTint;
@@ -54,6 +65,7 @@ const FRAG = /* glsl */ `
   varying vec2 vUv;
   varying vec3 vLight;
   varying vec3 vTint;
+  varying vec3 vNormal;
   varying vec3 vWorldPos;
   varying float vFogDepth;
 
@@ -64,18 +76,36 @@ const FRAG = /* glsl */ `
     float sky = clamp(vLight.x, 0.0, 1.0);
     float blk = clamp(vLight.y, 0.0, 1.0);
     float shade = vLight.z;
+    vec3 N = normalize(vNormal);
+    vec3 sunDir = normalize(uSunDir);
 
     float skyCurve = pow(sky, 1.4) * uDay;
     float blkCurve = pow(blk, 0.95);
 
-    // La luz de bloque (antorcha, farol, lava) parpadea muy sutilmente.
+    // Luz de bloque: parpadeo sutil y tono que pasa de ámbar profundo a
+    // blanco cálido según la intensidad (antorcha vs. farol/lava cercana).
     float flick =
       0.94 +
       0.06 * sin(uTime * 6.1 + vWorldPos.x * 2.1 + vWorldPos.z * 1.7 + vWorldPos.y * 1.3);
+    vec3 blockCol = vec3(1.0, 0.68 + 0.14 * blk, 0.38 + 0.14 * blk);
     vec3 lightCol =
-      uSkyColor * skyCurve + vec3(0.98, 0.70, 0.40) * blkCurve * flick * 0.92;
-    // Ambiente mínimo: la oscuridad sigue siendo peligrosa, pero no negra plana.
-    vec3 ambient = vec3(0.03, 0.036, 0.056) + uSkyColor * 0.014;
+      uSkyColor * skyCurve + blockCol * blkCurve * flick * 0.94;
+
+    // Sol/moon direccionales sobre las normales del voxel: dan volumen a las
+    // caras y tiñen amanecer/atardecer sin perder el aspecto de bloques.
+    float sunNdl = max(dot(N, sunDir), 0.0);
+    float moonNdl = max(dot(N, -sunDir), 0.0);
+    vec3 direct =
+      uSunColor * uSunStrength * sunNdl * sky * 0.34 +
+      uMoonColor * uMoonStrength * moonNdl * sky * 0.14;
+    lightCol += direct;
+
+    // Ambiente mínimo: la oscuridad sigue siendo peligrosa, pero no negra
+    // plana; de noche toma un matiz azulado frío.
+    vec3 ambient =
+      vec3(0.026, 0.032, 0.05) +
+      uNightAmbient * 0.22 * (1.0 - uDay) +
+      uSkyColor * 0.014;
     lightCol = max(lightCol, ambient);
 
     // Luz portátil (antorcha/farol en mano): halo cálido con parpadeo orgánico.
@@ -90,7 +120,7 @@ const FRAG = /* glsl */ `
 
     vec3 col = tex.rgb * vTint;
     if (uWaterTint > 0.5) {
-      // Agua: tinte profundo y cáusticas procedurales en movimiento.
+      // Agua: tinte profundo, cáusticas procedurales y destello solar.
       float c1 = sin(vWorldPos.x * 1.6 + uTime * 1.1) *
         sin(vWorldPos.z * 1.3 - uTime * 0.9);
       float c2 = sin((vWorldPos.x + vWorldPos.z) * 0.9 + uTime * 1.7);
@@ -101,8 +131,21 @@ const FRAG = /* glsl */ `
     }
     vec3 lit = col * lightCol * shade;
 
+    if (uWaterTint > 0.5) {
+      vec3 V = normalize(cameraPosition - vWorldPos);
+      vec3 H = normalize(sunDir + V);
+      float spec = pow(max(dot(N, H), 0.0), 64.0);
+      lit += uSunColor * uSunStrength * spec * 0.55 * sky;
+      lit += uMoonColor * uMoonStrength * spec * 0.22 * sky;
+    }
+
+    // Niebla: se tiñe hacia el sol en el horizonte (atardecer/amanecer).
+    vec3 viewDir = normalize(vWorldPos - cameraPosition);
+    float sunFog =
+      pow(max(dot(viewDir, sunDir), 0.0), 5.0) * uSunFogStrength;
+    vec3 fogCol = mix(uFogColor, uSunFogColor, sunFog);
     float fogFactor = smoothstep(uFogNear, uFogFar, vFogDepth);
-    lit = mix(lit, uFogColor, fogFactor);
+    lit = mix(lit, fogCol, fogFactor);
 
     gl_FragColor = vec4(lit, tex.a * uOpacity);
   }
@@ -115,8 +158,16 @@ export function createChunkMaterials(atlasTexture) {
     uTime: { value: 0.0 },
     uSkyColor: { value: new THREE.Color(1, 1, 1) },
     uFogColor: { value: new THREE.Color(0.7, 0.82, 1.0) },
+    uSunFogColor: { value: new THREE.Color(0.7, 0.82, 1.0) },
+    uSunFogStrength: { value: 0.12 },
     uFogNear: { value: 60.0 },
     uFogFar: { value: 110.0 },
+    uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+    uSunColor: { value: new THREE.Color(1, 0.95, 0.82) },
+    uSunStrength: { value: 1.0 },
+    uMoonColor: { value: new THREE.Color(0.56, 0.66, 1.0) },
+    uMoonStrength: { value: 0.0 },
+    uNightAmbient: { value: new THREE.Color(0.23, 0.28, 0.47) },
     uHeld: { value: 0.0 },
     uHeldPos: { value: new THREE.Vector3() },
   };

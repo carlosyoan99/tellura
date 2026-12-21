@@ -1,9 +1,12 @@
-// Cielo dinámico: domo con gradiente, sol/luna con halo, estrellas titilantes y
-// nubes procedurales en dos capas con deriva y luz de atardecer.
+// Cielo dinámico: domo con gradiente atmosférico, sol/luna procedurales con
+// halo, estrellas con temperatura de color y nubes procedurales en dos capas
+// a partir de una textura de ruido tileable.
 // El ciclo día/noche se controla con `time` (0..DAY_LENGTH).
 import * as THREE from "three";
 import { DAY_LENGTH } from "../config.js";
-import { clamp, smoothstep, lerp, mulberry32 } from "../core/MathUtils.js";
+import { mulberry32 } from "../core/MathUtils.js";
+import { skyState } from "./atmosphere.js";
+import { generateCloudNoise } from "./cloudNoise.js";
 
 const C = (hex) => new THREE.Color(hex);
 
@@ -21,10 +24,99 @@ function glowTexture(size = 64) {
     size / 2,
   );
   g.addColorStop(0, "rgba(255,255,255,1)");
-  g.addColorStop(0.22, "rgba(255,255,255,0.62)");
-  g.addColorStop(0.5, "rgba(255,255,255,0.16)");
+  g.addColorStop(0.16, "rgba(255,255,255,0.72)");
+  g.addColorStop(0.42, "rgba(255,255,255,0.2)");
   g.addColorStop(1, "rgba(255,255,255,0)");
   ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Disco solar procedural: núcleo brillante con borde suave y leve corona.
+function sunTexture(size = 128) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  const r = size / 2;
+  const g = ctx.createRadialGradient(r, r, 0, r, r, r);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.52, "rgba(255,255,255,1)");
+  g.addColorStop(0.78, "rgba(255,250,235,0.94)");
+  g.addColorStop(0.9, "rgba(255,240,210,0.5)");
+  g.addColorStop(1, "rgba(255,235,200,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+// Disco lunar procedural: cráteres y mares deterministas con borde suave.
+function moonTexture(size = 128) {
+  const c = document.createElement("canvas");
+  c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  const r = size / 2;
+  const cx = r,
+    cy = r;
+  const rng = mulberry32(7731);
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.fillStyle = "#f2f4ff";
+  ctx.fillRect(0, 0, size, size);
+  // Mares (manchas amplias y suaves)
+  for (let i = 0; i < 6; i++) {
+    const a = rng() * Math.PI * 2;
+    const d = rng() * r * 0.5;
+    const rad = r * (0.18 + rng() * 0.24);
+    const g = ctx.createRadialGradient(
+      cx + Math.cos(a) * d,
+      cy + Math.sin(a) * d,
+      0,
+      cx + Math.cos(a) * d,
+      cy + Math.sin(a) * d,
+      rad,
+    );
+    g.addColorStop(0, "rgba(150,164,200,0.34)");
+    g.addColorStop(1, "rgba(150,164,200,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  // Cráteres pequeños
+  for (let i = 0; i < 18; i++) {
+    const a = rng() * Math.PI * 2;
+    const d = Math.sqrt(rng()) * r * 0.76;
+    const x = cx + Math.cos(a) * d;
+    const y = cy + Math.sin(a) * d;
+    const rr = r * (0.03 + rng() * 0.075);
+    ctx.fillStyle = `rgba(120,136,176,${0.16 + rng() * 0.2})`;
+    ctx.beginPath();
+    ctx.arc(x, y, rr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.22)";
+    ctx.beginPath();
+    ctx.arc(x - rr * 0.28, y - rr * 0.28, rr * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Oscurecimiento del limbo
+  const limb = ctx.createRadialGradient(cx, cy, r * 0.35, cx, cy, r * 0.92);
+  limb.addColorStop(0, "rgba(255,255,255,0)");
+  limb.addColorStop(0.75, "rgba(190,205,240,0.28)");
+  limb.addColorStop(1, "rgba(120,140,190,0.7)");
+  ctx.fillStyle = limb;
+  ctx.fillRect(0, 0, size, size);
+  ctx.restore();
+  // Borde suave (alpha)
+  ctx.globalCompositeOperation = "destination-in";
+  const edge = ctx.createRadialGradient(cx, cy, r * 0.72, cx, cy, r * 0.98);
+  edge.addColorStop(0, "rgba(0,0,0,1)");
+  edge.addColorStop(0.85, "rgba(0,0,0,0.9)");
+  edge.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = edge;
   ctx.fillRect(0, 0, size, size);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -41,18 +133,39 @@ const DOME_VERT = /* glsl */ `
 
 const DOME_FRAG = /* glsl */ `
   uniform vec3 uZenith;
+  uniform vec3 uMid;
   uniform vec3 uHorizon;
   uniform vec3 uBottom;
   uniform vec3 uSunDir;
   uniform vec3 uSunGlow;
+  uniform vec3 uTwilight;
   varying vec3 vDir;
   void main() {
     vec3 dir = normalize(vDir);
     float h = dir.y;
-    vec3 col = mix(uHorizon, uZenith, smoothstep(0.0, 0.6, h));
-    col = mix(uBottom, col, smoothstep(-0.14, 0.02, h));
-    float sd = max(dot(dir, normalize(uSunDir)), 0.0);
-    col += uSunGlow * (pow(sd, 10.0) * 0.45 + pow(sd, 42.0) * 0.35);
+    vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.2, h));
+    col = mix(col, uZenith, smoothstep(0.16, 0.72, h));
+    col = mix(uBottom, col, smoothstep(-0.12, 0.015, h));
+
+    // Dispersión cálida alrededor del sol y banda de horizonte
+    vec3 sd = normalize(uSunDir);
+    float sdot = max(dot(dir, sd), 0.0);
+    float band = exp(-pow(max(h, 0.0) / 0.16, 2.0));
+    col += uSunGlow * (
+      pow(sdot, 8.0) * 0.2 +
+      pow(sdot, 44.0) * 0.32 +
+      band * pow(sdot, 3.0) * 0.28
+    );
+
+    // Cinturón de Venus: rosado opuesto al sol cerca del horizonte
+    vec2 dxz = normalize(dir.xz + vec2(1e-5));
+    vec2 sxz = normalize(-sd.xz + vec2(1e-5));
+    float opp = max(dot(dxz, sxz), 0.0);
+    col += uTwilight * band * (0.22 + 0.78 * opp * opp) * 0.34;
+
+    // Dither suave para evitar bandas de gradiente
+    float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    col += dither / 255.0;
     gl_FragColor = vec4(col, 1.0);
   }
 `;
@@ -65,9 +178,11 @@ const CLOUD_VERT = /* glsl */ `
   }
 `;
 
-// Nubes procedurales proyectadas en un plano a la altura del techo de nubes.
-// Dos capas (cuerpo y jirones) con iluminación direccional hacia el sol.
+// Nubes procedurales a partir de una textura de ruido tileable (4 canales).
+// Proyección en plano de nubes, dos capas con deriva, sombreado direccional
+// hacia el sol, bordes plateados y fusión con el horizonte.
 const CLOUD_FRAG = /* glsl */ `
+  uniform sampler2D uNoise;
   uniform float uTime;
   uniform float uCover;
   uniform float uCloudY;
@@ -79,98 +194,80 @@ const CLOUD_FRAG = /* glsl */ `
   uniform vec3 uHorizonColor;
   varying vec3 vDir;
 
-  float hash21(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-  float vnoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    float a = hash21(i);
-    float b = hash21(i + vec2(1.0, 0.0));
-    float c = hash21(i + vec2(0.0, 1.0));
-    float d = hash21(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-  }
-  float fbm4(vec2 p) {
-    float v = 0.0;
-    float a = 0.52;
-    for (int i = 0; i < 4; i++) {
-      v += a * vnoise(p);
-      p = mat2(0.8, -0.6, 0.6, 0.8) * p * 2.03 + vec2(13.7, 7.1);
-      a *= 0.5;
-    }
-    return v;
-  }
-  float fbm3(vec2 p) {
-    float v = 0.0;
-    float a = 0.55;
-    for (int i = 0; i < 3; i++) {
-      v += a * vnoise(p);
-      p = mat2(0.8, -0.6, 0.6, 0.8) * p * 2.07 + vec2(9.2, 4.6);
-      a *= 0.5;
-    }
-    return v;
-  }
-  float density(vec2 p) {
-    float base = fbm4(p * 0.0062) * 0.74 + fbm3(p * 0.014 + vec2(4.1, 8.3)) * 0.26;
-    // Realza cúmulos suaves sin perder el look procedural.
-    return smoothstep(0.18, 0.92, base);
-  }
-
   void main() {
     vec3 dir = normalize(vDir);
     if (dir.y <= 0.0) {
       gl_FragColor = vec4(0.0);
       return;
     }
-    float height = max(uCloudY - uCamPos.y, 8.0);
-    vec2 sunXZ = normalize(uSunDir.xz + vec2(0.0001));
+    float height = max(uCloudY - uCamPos.y, 10.0);
+    float denom = max(dir.y, 0.028);
+    float dist1 = min(height / denom, 2600.0);
+    vec2 p1 = uCamPos.xz + dir.xz * dist1;
+    vec2 sunXZ = normalize(uSunDir.xz + vec2(1e-4, 0.0));
 
-    // Capa principal
-    float t1 = height / max(dir.y, 0.035);
-    vec2 p1 = uCamPos.xz + dir.xz * t1;
-    vec2 wind1 = vec2(uTime * 0.36, uTime * 0.15);
-    float d1 = density(p1 + wind1);
-    float s1 = vnoise((p1 + wind1 + sunXZ * 28.0) * 0.011);
-    float lit1 = clamp(0.46 + (d1 - s1 * 0.68) * 2.4, 0.0, 1.0);
-    float a1 = smoothstep(uCover - 0.02, uCover + 0.24, d1);
+    // Capa principal: forma base + volumen - erosión por detalle
+    vec2 wind1 = vec2(uTime * 0.00030, uTime * 0.00013);
+    vec4 n1 = texture2D(uNoise, p1 * (1.0 / 1500.0) + wind1);
+    vec4 n2 = texture2D(uNoise, p1 * (1.0 / 460.0) + wind1 * 2.3 + vec2(0.37, 0.71));
+    float base = n1.r;
+    float puff = n1.a;
+    float d1 = base * 0.76 + puff * 0.24 - (n2.g - 0.5) * 0.34;
 
-    // Capa alta de jirones, más rápida y fina
-    float t2 = (height + 26.0) / max(dir.y, 0.035);
-    vec2 p2 = uCamPos.xz + dir.xz * t2;
-    vec2 wind2 = vec2(-uTime * 0.52 + 37.0, uTime * 0.22 - 11.0);
-    float d2 = fbm3((p2 + wind2) * 0.0092);
-    float a2 = smoothstep(uCover + 0.1, uCover + 0.36, d2) * 0.62;
+    // Sombreado: densidad hacia el sol para dar volumen y sombra propia
+    vec2 pLight = p1 + sunXZ * 210.0;
+    float towardSun = texture2D(uNoise, pLight * (1.0 / 1500.0) + wind1).r;
+    float lit1 = clamp(0.56 + (base - towardSun) * 3.4 + (puff - 0.5) * 0.9, 0.0, 1.0);
 
+    float a1 = smoothstep(uCover - 0.04, uCover + 0.18, d1);
+
+    // Capa alta de jirones, más fina y rápida
+    float dist2 = min((height + 36.0) / denom, 3000.0);
+    vec2 p2 = uCamPos.xz + dir.xz * dist2;
+    vec2 wind2 = vec2(-uTime * 0.00046 + 0.21, uTime * 0.00021 - 0.13);
+    vec4 n3 = texture2D(uNoise, p2 * (1.0 / 920.0) + wind2);
+    float d2 = n3.b * 0.78 + n3.g * 0.22;
+    float a2 = smoothstep(uCover + 0.08, uCover + 0.32, d2) * 0.55;
+
+    // Color: luz/sombra + borde plateado hacia el sol
+    float ndl = max(dot(dir, normalize(uSunDir)), 0.0);
+    float silver = pow(ndl, 4.0) * (1.0 - a1 * 0.5);
     vec3 c1 = mix(uShadeColor, uLitColor, lit1);
-    vec3 c2 = mix(uShadeColor, uLitColor, clamp(lit1 * 0.62 + 0.28, 0.0, 1.0));
-    float w2 = a2 / max(a1 + a2, 0.001);
-    vec3 col = mix(c1, c2, w2);
+    c1 += uWarmColor * silver * 0.4;
+    c1 += uLitColor * smoothstep(0.55, 0.95, d1) * 0.05;
+    c1 = mix(c1, uHorizonColor, smoothstep(0.2, 0.02, dir.y) * 0.72);
 
-    // Borde plateado hacia el sol y brillo interno suave.
-    float sunFacing = pow(max(dot(dir, normalize(uSunDir)), 0.0), 5.0);
-    col += uWarmColor * sunFacing * (0.26 + 0.34 * lit1);
-    col += uLitColor * smoothstep(0.55, 0.95, d1) * 0.05;
+    vec3 c2 = mix(uShadeColor, uLitColor, 0.68 + 0.32 * n3.r);
+    c2 += uWarmColor * ndl * 0.22;
+    c2 = mix(c2, uHorizonColor, smoothstep(0.24, 0.02, dir.y) * 0.8);
 
-    float alpha = clamp(max(a1, a1 * 0.85 + a2), 0.0, 1.0);
-    alpha *= smoothstep(0.0, 0.08, dir.y);
-    alpha *= mix(1.0, 0.52, smoothstep(0.3, 0.03, dir.y));
-    // A mucha distancia las nubes se funden con el horizonte
-    col = mix(col, uHorizonColor, smoothstep(0.22, 0.0, dir.y) * 0.6);
-    gl_FragColor = vec4(col, alpha);
+    // Composición: jirones detrás, cúmulos delante
+    float alpha = a1 + a2 * (1.0 - a1);
+    vec3 col = alpha > 1e-4
+      ? (c1 * a1 + c2 * a2 * (1.0 - a1)) / alpha
+      : c1;
+
+    alpha *= smoothstep(0.0, 0.075, dir.y);
+    alpha *= mix(1.0, 0.62, smoothstep(0.28, 0.03, dir.y));
+
+    float dither = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+    gl_FragColor = vec4(col + dither / 255.0, clamp(alpha, 0.0, 1.0));
   }
 `;
 
 const STAR_VERT = /* glsl */ `
   attribute float aSize;
   attribute float aPhase;
+  attribute vec3 aColor;
   uniform float uTime;
   varying float vTwinkle;
+  varying vec3 vColor;
+  varying float vHorizon;
   void main() {
     vTwinkle = 0.55 + 0.45 * sin(uTime * 1.7 + aPhase * 12.0);
+    vColor = aColor;
+    vec3 dir = normalize(position);
+    vHorizon = smoothstep(0.01, 0.17, dir.y);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     gl_PointSize = aSize * (0.85 + 0.35 * vTwinkle);
   }
@@ -179,12 +276,14 @@ const STAR_VERT = /* glsl */ `
 const STAR_FRAG = /* glsl */ `
   uniform float uOpacity;
   varying float vTwinkle;
+  varying vec3 vColor;
+  varying float vHorizon;
   void main() {
     vec2 q = gl_PointCoord - 0.5;
     float d = length(q);
     float core = smoothstep(0.5, 0.04, d);
-    float a = core * uOpacity * (0.45 + 0.55 * vTwinkle);
-    gl_FragColor = vec4(vec3(0.86, 0.92, 1.0) * a, a);
+    float a = core * uOpacity * vHorizon * (0.42 + 0.58 * vTwinkle);
+    gl_FragColor = vec4(vColor * a, a);
   }
 `;
 
@@ -198,11 +297,13 @@ export class Sky {
     // --- Domo ---
     this.domeMat = new THREE.ShaderMaterial({
       uniforms: {
-        uZenith: { value: C("#4a7fe0") },
-        uHorizon: { value: C("#c4e0ff") },
-        uBottom: { value: C("#1b2a4a") },
+        uZenith: { value: C("#2b63d6") },
+        uMid: { value: C("#6fa8ee") },
+        uHorizon: { value: C("#bfe2ff") },
+        uBottom: { value: C("#203a5c") },
         uSunDir: { value: new THREE.Vector3(0, 1, 0) },
         uSunGlow: { value: new THREE.Color(0, 0, 0) },
+        uTwilight: { value: new THREE.Color(0, 0, 0) },
       },
       vertexShader: DOME_VERT,
       fragmentShader: DOME_FRAG,
@@ -212,17 +313,18 @@ export class Sky {
       fog: false,
     });
     this.dome = new THREE.Mesh(
-      new THREE.SphereGeometry(450, 24, 16),
+      new THREE.SphereGeometry(450, 32, 20),
       this.domeMat,
     );
     this.dome.renderOrder = -10;
     this.dome.frustumCulled = false;
     this.group.add(this.dome);
 
-    // --- Sol y luna (disco + halo) ---
+    // --- Sol y luna (disco procedural + halo) ---
     this.sun = new THREE.Mesh(
-      new THREE.CircleGeometry(24, 24),
+      new THREE.CircleGeometry(24, 32),
       new THREE.MeshBasicMaterial({
+        map: sunTexture(),
         color: "#fff6c8",
         depthWrite: false,
         fog: false,
@@ -234,7 +336,7 @@ export class Sky {
     this.group.add(this.sun);
 
     this.sunHalo = new THREE.Mesh(
-      new THREE.PlaneGeometry(170, 170),
+      new THREE.PlaneGeometry(190, 190),
       new THREE.MeshBasicMaterial({
         map: glowTex,
         color: "#ffe2a0",
@@ -250,8 +352,9 @@ export class Sky {
     this.group.add(this.sunHalo);
 
     this.moon = new THREE.Mesh(
-      new THREE.CircleGeometry(19, 20),
+      new THREE.CircleGeometry(19, 32),
       new THREE.MeshBasicMaterial({
+        map: moonTexture(),
         color: "#e6ecff",
         depthWrite: false,
         fog: false,
@@ -263,7 +366,7 @@ export class Sky {
     this.group.add(this.moon);
 
     this.moonHalo = new THREE.Mesh(
-      new THREE.PlaneGeometry(100, 100),
+      new THREE.PlaneGeometry(110, 110),
       new THREE.MeshBasicMaterial({
         map: glowTex,
         color: "#a9c2ff",
@@ -280,11 +383,18 @@ export class Sky {
 
     // --- Estrellas ---
     const starGeo = new THREE.BufferGeometry();
-    const STAR_COUNT = 650;
+    const STAR_COUNT = 900;
     const starPos = new Float32Array(STAR_COUNT * 3);
     const starSize = new Float32Array(STAR_COUNT);
     const starPhase = new Float32Array(STAR_COUNT);
+    const starColor = new Float32Array(STAR_COUNT * 3);
     const rnd = mulberry32(4242);
+    const STAR_TINTS = [
+      [0.86, 0.92, 1.0],
+      [1.0, 0.93, 0.82],
+      [0.72, 0.84, 1.0],
+      [0.96, 0.88, 1.0],
+    ];
     for (let i = 0; i < STAR_COUNT; i++) {
       const u = rnd() * 2 - 1;
       const t = rnd() * Math.PI * 2;
@@ -292,12 +402,22 @@ export class Sky {
       starPos[i * 3] = Math.cos(t) * r * 420;
       starPos[i * 3 + 1] = Math.abs(u) * 420;
       starPos[i * 3 + 2] = Math.sin(t) * r * 420;
-      starSize[i] = 1.1 + rnd() * rnd() * 2.4;
+      const bright = rnd();
+      starSize[i] = 1.0 + bright * bright * bright * 2.9;
       starPhase[i] = rnd();
+      const tint =
+        rnd() < 0.78
+          ? STAR_TINTS[0]
+          : STAR_TINTS[1 + Math.floor(rnd() * (STAR_TINTS.length - 1))];
+      const k = 0.55 + rnd() * 0.45;
+      starColor[i * 3] = tint[0] * k;
+      starColor[i * 3 + 1] = tint[1] * k;
+      starColor[i * 3 + 2] = tint[2] * k;
     }
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
     starGeo.setAttribute("aSize", new THREE.BufferAttribute(starSize, 1));
     starGeo.setAttribute("aPhase", new THREE.BufferAttribute(starPhase, 1));
+    starGeo.setAttribute("aColor", new THREE.BufferAttribute(starColor, 3));
     this.starMat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 },
@@ -316,18 +436,34 @@ export class Sky {
     this.stars.frustumCulled = false;
     this.group.add(this.stars);
 
-    // --- Nubes procedurales (dos capas en shader) ---
+    // --- Nubes procedurales (textura de ruido tileable + shader de dos capas) ---
+    const noiseData = generateCloudNoise(256);
+    const noiseTex = new THREE.DataTexture(
+      noiseData,
+      256,
+      256,
+      THREE.RGBAFormat,
+    );
+    noiseTex.wrapS = noiseTex.wrapT = THREE.RepeatWrapping;
+    noiseTex.magFilter = THREE.LinearFilter;
+    noiseTex.minFilter = THREE.LinearMipmapLinearFilter;
+    noiseTex.generateMipmaps = true;
+    noiseTex.colorSpace = THREE.NoColorSpace;
+    noiseTex.needsUpdate = true;
+    this.cloudNoise = noiseTex;
+
     this.cloudMat = new THREE.ShaderMaterial({
       uniforms: {
+        uNoise: { value: noiseTex },
         uTime: { value: 0 },
         uCover: { value: 0.5 },
         uCloudY: { value: 112 },
         uCamPos: { value: new THREE.Vector3() },
         uSunDir: { value: new THREE.Vector3(0, 1, 0) },
-        uLitColor: { value: new THREE.Color("#ffffff") },
-        uShadeColor: { value: new THREE.Color("#9db4d6") },
-        uWarmColor: { value: new THREE.Color(0, 0, 0) },
-        uHorizonColor: { value: new THREE.Color("#c4e0ff") },
+        uLitColor: { value: new THREE.Color("#fffaf2") },
+        uShadeColor: { value: new THREE.Color("#8ea8d4") },
+        uWarmColor: { value: new THREE.Color("#fff2dc") },
+        uHorizonColor: { value: new THREE.Color("#bfe2ff") },
       },
       vertexShader: CLOUD_VERT,
       fragmentShader: CLOUD_FRAG,
@@ -351,129 +487,104 @@ export class Sky {
     // Estado
     this.time = 0;
     this.daylight = 1;
-    this.dayT = 0;
+    this.dayT = 1;
     this.sunset = 0;
     this.sunDir = new THREE.Vector3(0, 1, 0);
     this.fogColor = new THREE.Color();
     this.zenith = new THREE.Color();
     this.horizon = new THREE.Color();
+    this.mid = new THREE.Color();
     this.lightColor = new THREE.Color(1, 1, 1);
+    this.sunColor = new THREE.Color("#fff3cf");
+    this.sunStrength = 1;
+    this.moonColor = new THREE.Color("#8ea8ff");
+    this.moonStrength = 0;
+    this.sunFogColor = new THREE.Color("#cfe4ff");
+    this.sunFogStrength = 0.12;
+    this.nightAmbient = new THREE.Color("#3a486e");
+    this._haloColor = new THREE.Color();
     this._underwater = false;
-
-    // Paletas
-    this._dayZ = C("#3a72dc");
-    this._dayH = C("#b6dcff");
-    this._nightZ = C("#040714");
-    this._nightH = C("#0a1226");
-    this._sunsetH = C("#ff9552");
-    this._sunsetZ = C("#4a4890");
-    this._dayLight = C("#fffaf0");
-    this._nightLight = C("#7288d8");
-    this._sunsetLight = C("#ffb066");
-    this._dayLit = C("#fffaf2");
-    this._nightLit = C("#3a466c");
-    this._sunsetLit = C("#ffc08e");
-    this._dayShade = C("#8fa6ce");
-    this._nightShade = C("#111a2e");
-    this._sunsetShade = C("#6a4f84");
+    this._state = skyState(0, DAY_LENGTH);
   }
 
   /** Avanza el tiempo y actualiza uniformes del cielo. */
   update(cameraPos, time) {
     this.time = time;
     this._underwater = false;
-    const frac = (time / DAY_LENGTH) % 1;
-    const angle = frac * Math.PI * 2; // 0 = amanecer, PI/2 = mediodía
-    const elev = Math.sin(angle);
-    const dayT = smoothstep(clamp((elev + 0.12) / 0.35, 0, 1));
-    this.dayT = dayT;
-    this.daylight = lerp(0.2, 1.0, dayT);
+    const st = skyState(time, DAY_LENGTH);
+    this._state = st;
+    this.dayT = st.dayT;
+    this.daylight = st.daylight;
+    this.sunset = st.sunset;
 
-    // Dirección del sol (sale por +X, se pone por -X)
-    this.sunDir.set(Math.cos(angle), Math.sin(angle), 0.28).normalize();
-
-    // Colores del cielo y del atardecer
-    const sunset = Math.exp(-Math.pow(elev / 0.22, 2));
-    this.sunset = sunset;
-    this.zenith.copy(this._nightZ).lerp(this._dayZ, dayT);
-    this.zenith.lerp(this._sunsetZ, sunset * 0.45 * (1 - dayT * 0.3));
-    this.horizon.copy(this._nightH).lerp(this._dayH, dayT);
-    this.horizon.lerp(this._sunsetH, sunset * 0.75);
-    this.fogColor.copy(this.horizon).lerp(this.zenith, 0.25);
-
-    // Color de la luz del cielo que reciben los chunks
-    this.lightColor.copy(this._nightLight).lerp(this._dayLight, dayT);
-    this.lightColor.lerp(this._sunsetLight, sunset * (1 - dayT * 0.25));
+    this.sunDir.set(st.sunDir[0], st.sunDir[1], st.sunDir[2]);
+    this.zenith.set(st.zenith);
+    this.horizon.set(st.horizon);
+    this.mid.set(st.mid);
+    this.fogColor.set(st.fog);
+    this.lightColor.set(st.lightColor);
+    this.sunColor.set(st.sunColor);
+    this.sunStrength = st.sunStrength;
+    this.moonColor.set(st.moonColor);
+    this.moonStrength = st.moonStrength;
+    this.sunFogColor.set(st.sunFogColor);
+    this.sunFogStrength = st.sunFogStrength;
+    this.nightAmbient.set(st.nightAmbient);
 
     // Domo
     const du = this.domeMat.uniforms;
     du.uZenith.value.copy(this.zenith);
+    du.uMid.value.copy(this.mid);
     du.uHorizon.value.copy(this.horizon);
-    du.uBottom.value.copy(this.horizon).multiplyScalar(0.35);
+    du.uBottom.value.set(st.bottom);
     du.uSunDir.value.copy(this.sunDir);
-    du.uSunGlow.value
-      .copy(this._sunsetLight)
-      .multiplyScalar(sunset * 0.85 + 0.12);
+    du.uSunGlow.value.set(st.sunGlow).multiplyScalar(st.sunGlowStrength);
+    du.uTwilight.value.set(st.twilightGlow);
 
     // Posiciones relativas a la cámara
     this.dome.position.copy(cameraPos);
     const sunDist = 380;
     this.sun.position.copy(cameraPos).addScaledVector(this.sunDir, sunDist);
     this.sun.lookAt(cameraPos);
-    const sunVis = elev > -0.2;
-    this.sun.visible = sunVis;
-    this.sun.material.opacity = clamp((elev + 0.15) / 0.2, 0, 1);
-    this.sun.material.color.copy(C("#ffd27a")).lerp(C("#ff8442"), sunset);
+    this.sun.visible = st.sunVisible;
+    this.sun.material.opacity = st.sunOpacity;
+    this.sun.material.color.set(st.sunDisc);
     this.sunHalo.position.copy(this.sun.position);
     this.sunHalo.lookAt(cameraPos);
-    this.sunHalo.visible = sunVis;
-    this.sunHalo.material.opacity =
-      clamp((elev + 0.25) / 0.35, 0, 1) * (0.55 + 0.4 * sunset);
+    this.sunHalo.visible = st.sunVisible;
+    this.sunHalo.material.opacity = st.sunHaloOpacity;
     this.sunHalo.material.color
-      .copy(C("#ffe8b0"))
-      .lerp(C("#ff8a4c"), sunset * 0.8);
+      .set("#ffe8b0")
+      .lerp(this._haloColor.set(st.sunFogColor), st.sunset * 0.8);
 
     this.moon.position.copy(cameraPos).addScaledVector(this.sunDir, -sunDist);
     this.moon.lookAt(cameraPos);
-    const moonVis = elev < 0.2;
-    this.moon.visible = moonVis;
-    this.moon.material.opacity = clamp((-elev + 0.15) / 0.2, 0, 1);
+    this.moon.visible = st.moonVisible;
+    this.moon.material.opacity = st.moonOpacity;
+    this.moon.material.color.set(st.moonDisc);
     this.moonHalo.position.copy(this.moon.position);
     this.moonHalo.lookAt(cameraPos);
-    this.moonHalo.visible = moonVis;
-    this.moonHalo.material.opacity = clamp((-elev + 0.2) / 0.3, 0, 1) * 0.55;
+    this.moonHalo.visible = st.moonVisible;
+    this.moonHalo.material.opacity = st.moonHaloOpacity;
 
     this.stars.position.copy(cameraPos);
     this.starMat.uniforms.uTime.value = time;
-    this.starMat.uniforms.uOpacity.value = clamp(1 - dayT * 1.55, 0, 1);
-    this.stars.rotation.y = angle * 0.15;
-    this.stars.visible = this.starMat.uniforms.uOpacity.value > 0.01;
+    this.starMat.uniforms.uOpacity.value = st.starsOpacity;
+    this.stars.rotation.y = st.angle * 0.15;
+    this.stars.visible = st.starsOpacity > 0.01;
 
     // Nubes procedurales
     this.cloudMesh.position.copy(cameraPos);
     const cu = this.cloudMat.uniforms;
-    const cover =
-      0.5 +
-      0.055 * Math.sin(time * 0.008) +
-      0.03 * Math.sin(time * 0.021 + 1.2);
     cu.uTime.value = time;
-    cu.uCover.value = clamp(cover, 0.42, 0.6);
+    cu.uCover.value = st.cloudCover;
     cu.uCloudY.value = this.cloudBase;
     cu.uCamPos.value.copy(cameraPos);
     cu.uSunDir.value.copy(this.sunDir);
     cu.uHorizonColor.value.copy(this.horizon);
-    const warm = new THREE.Color()
-      .copy(this._sunsetLight)
-      .multiplyScalar(sunset * 1.15);
-    cu.uWarmColor.value.copy(warm);
-    cu.uLitColor.value
-      .copy(this._nightLit)
-      .lerp(this._dayLit, dayT)
-      .lerp(this._sunsetLit, sunset * 0.8);
-    cu.uShadeColor.value
-      .copy(this._nightShade)
-      .lerp(this._dayShade, dayT)
-      .lerp(this._sunsetShade, sunset * 0.65);
+    cu.uWarmColor.value.set(st.cloudWarm);
+    cu.uLitColor.value.set(st.cloudLit);
+    cu.uShadeColor.value.set(st.cloudShade);
     this.cloudMesh.visible = true;
   }
 
@@ -487,9 +598,11 @@ export class Sky {
     this._underwater = true;
     const du = this.domeMat.uniforms;
     du.uZenith.value.copy(fogColor);
+    du.uMid.value.copy(fogColor);
     du.uHorizon.value.copy(fogColor);
     du.uBottom.value.copy(fogColor);
     du.uSunGlow.value.setRGB(0, 0, 0);
+    du.uTwilight.value.setRGB(0, 0, 0);
     this.fogColor.copy(fogColor);
     this.sun.visible = false;
     this.sunHalo.visible = false;

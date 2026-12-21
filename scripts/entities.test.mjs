@@ -15,6 +15,7 @@ import {
   findNeutralSpawn,
 } from "../src/entities/spawning.js";
 import { MOB_TYPES, MOB_IDS } from "../src/entities/EntityTypes.js";
+import { MODELS } from "../src/entities/EntityModels.js";
 import { getItem } from "../src/items/ItemRegistry.js";
 import { computeChunkVeins } from "../src/gameplay/veins.js";
 import { hasNearbyLight } from "../src/gameplay/light.js";
@@ -757,4 +758,68 @@ test("neutrales: Fanal en cuevas, Cangrejo en agua subterránea y reacción a la
   const crab = em.spawnMob("cangrejo_lacustre", 5.5, g + 1, 5.5);
   crab.hurt(1, { x: 7.5, z: 5.5 });
   assert.ok(crab.fleeTimer > 0);
+});
+
+test("modelos: piezas válidas, pivotes coherentes y animaciones conocidas", () => {
+  const ANIMS = new Set([
+    "legA",
+    "legB",
+    "wingL",
+    "wingR",
+    "head",
+    "tail",
+    "armA",
+    "armB",
+    "sweepA",
+    "sweepB",
+    "wisp",
+  ]);
+  const HEX = /^#[0-9a-f]{6}$/i;
+  for (const id of MOB_IDS) {
+    const model = MODELS[id];
+    assert.ok(model && model.parts.length > 0, `${id} tiene modelo`);
+    const animated = new Set();
+    for (const p of model.parts) {
+      assert.ok(p.s.length === 3 && p.s.every((v) => v > 0), `${id}: tamaño`);
+      assert.ok(
+        p.p.length === 3 && p.p.every(Number.isFinite),
+        `${id}: posición`,
+      );
+      assert.match(p.c, HEX, `${id}: color`);
+      if (p.a) {
+        assert.ok(ANIMS.has(p.a), `${id}: animación ${p.a}`);
+        animated.add(p.a);
+        if (p.a !== "legA" && p.a !== "legB")
+          assert.ok(
+            Array.isArray(p.pivot) && p.pivot.length === 3,
+            `${id}: pivote para ${p.a}`,
+          );
+      }
+    }
+    assert.ok(animated.size > 0, `${id} tiene alguna animación`);
+    // Todas las piezas de la cabeza comparten pivote para moverse juntas.
+    const heads = model.parts.filter((p) => p.a === "head");
+    if (heads.length) {
+      const ref = JSON.stringify(heads[0].pivot);
+      for (const h of heads)
+        assert.equal(JSON.stringify(h.pivot), ref, `${id}: pivote de cabeza`);
+    }
+  }
+});
+
+test("criaturas: atacar activa y agota la animación de ataque", () => {
+  const { w, g } = flat({ range: 2 });
+  const em = new EntityManager(w, lcg(2));
+  const P = player({ x: 5.5, y: g + 1, z: 7.0, radius: 0.3 });
+  const t = em.spawnMob("tejedor", 5.5, g + 1, 5.5);
+  const ctx = ctxFor(w, P, { damagePlayer: () => {} });
+  let attacked = false;
+  for (let i = 0; i < 20 && !attacked; i++) {
+    t.update(0.05, ctx);
+    if (t.attackAnim > 0) attacked = true;
+  }
+  assert.ok(attacked, "attackAnim se activa al golpear");
+  const before = t.attackAnim;
+  t.update(0.1, ctx);
+  assert.ok(t.attackAnim < before, "attackAnim decae con el tiempo");
 });

@@ -142,11 +142,25 @@ test("mesher: geometría válida, caras visibles y atributos coherentes", () => 
   assert.equal(mesh.solid.indices.length % 6, 0);
   assert.equal(mesh.solid.light.length, mesh.solid.positions.length);
   assert.equal(mesh.solid.tint.length, mesh.solid.positions.length);
+  assert.equal(mesh.solid.normals.length, mesh.solid.positions.length);
   assert.equal(mesh.solid.uvs.length / 2, mesh.solid.positions.length / 3);
   for (const layer of [mesh.solid, mesh.water]) {
     for (const v of layer.positions) assert.ok(Number.isFinite(v));
     for (const v of layer.light)
       assert.ok(v >= 0 && v <= 1, `luz fuera de rango: ${v}`);
+    const n = layer.normals;
+    assert.ok(n && n.length === layer.positions.length, "hay normales");
+    for (let i = 0; i < n.length; i += 3) {
+      const len = Math.hypot(n[i], n[i + 1], n[i + 2]);
+      assert.ok(Math.abs(len - 1) < 1e-6, `normal unitaria (${len})`);
+      // Caras de vóxel: cada normal apunta a un eje.
+      const max = Math.max(
+        Math.abs(n[i]),
+        Math.abs(n[i + 1]),
+        Math.abs(n[i + 2]),
+      );
+      assert.ok(max > 0.99, "normal alineada a un eje");
+    }
     const maxIdx = layer.positions.length / 3;
     for (const i of layer.indices) assert.ok(i < maxIdx);
   }

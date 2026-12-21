@@ -51,6 +51,7 @@ self.onmessage = (e) => {
           layer.uvs.buffer,
           layer.light.buffer,
           layer.tint.buffer,
+          layer.normals.buffer,
           layer.indices.buffer,
         );
       }

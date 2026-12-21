@@ -128,15 +128,17 @@ class Builder {
     this.uv = [];
     this.alt = []; // aLight: sky, block, shade
     this.tint = [];
+    this.norm = [];
     this.idx = [];
     this.count = 0;
   }
 
-  vertex(x, y, z, u, v, sky, blk, shade, tr, tg, tb) {
+  vertex(x, y, z, u, v, sky, blk, shade, tr, tg, tb, nx = 0, ny = 1, nz = 0) {
     this.pos.push(x, y, z);
     this.uv.push(u, v);
     this.alt.push(sky, blk, shade);
     this.tint.push(tr, tg, tb);
+    this.norm.push(nx, ny, nz);
     return this.count++;
   }
 
@@ -151,6 +153,7 @@ class Builder {
       uvs: new Float32Array(this.uv),
       light: new Float32Array(this.alt),
       tint: new Float32Array(this.tint),
+      normals: new Float32Array(this.norm),
       indices: new Uint32Array(this.idx),
       vertexCount: this.count,
     };
@@ -341,6 +344,9 @@ export function meshChunk(data) {
                 tint[0],
                 tint[1],
                 tint[2],
+                F.dir[0],
+                F.dir[1],
+                F.dir[2],
               ),
             );
           }
@@ -387,6 +393,9 @@ function emitCross(builder, def, x, y, z, lightAt, chunkBiomes) {
         tint[0],
         tint[1],
         tint[2],
+        0,
+        1,
+        0,
       );
       const b = builder.vertex(
         x + p.b[0],
@@ -400,6 +409,9 @@ function emitCross(builder, def, x, y, z, lightAt, chunkBiomes) {
         tint[0],
         tint[1],
         tint[2],
+        0,
+        1,
+        0,
       );
       const c = builder.vertex(
         x + p.c[0],
@@ -413,6 +425,9 @@ function emitCross(builder, def, x, y, z, lightAt, chunkBiomes) {
         tint[0],
         tint[1],
         tint[2],
+        0,
+        1,
+        0,
       );
       const d = builder.vertex(
         x + p.d[0],
@@ -426,6 +441,9 @@ function emitCross(builder, def, x, y, z, lightAt, chunkBiomes) {
         tint[0],
         tint[1],
         tint[2],
+        0,
+        1,
+        0,
       );
       builder.quad(a, b, c, d, false);
       // lado trasero (mismos vértices, orden invertido)
@@ -469,8 +487,8 @@ function emitLiquid(
     aboveDef && (aboveSame || (aboveDef.opaque && !aboveInfo));
   const hasTop = !aboveBlocks && y + 1 < H;
 
-  const addV = (px, py, pz, u, v, shade) =>
-    target.vertex(px, py, pz, u, v, sky, blk, shade, 1, 1, 1);
+  const addV = (px, py, pz, u, v, shade, nx = 0, ny = 1, nz = 0) =>
+    target.vertex(px, py, pz, u, v, sky, blk, shade, 1, 1, 1, nx, ny, nz);
 
   if (hasTop) {
     const q = [
@@ -551,10 +569,50 @@ function emitLiquid(
     }
     if (top - bottom < 0.002) continue;
     const q = [
-      addV(x + s.c[0][0], y + bottom, z + s.c[0][2], u0, v0, s.shade),
-      addV(x + s.c[1][0], y + bottom, z + s.c[1][2], u1, v0, s.shade),
-      addV(x + s.c[2][0], y + top, z + s.c[2][2], u1, v1, s.shade),
-      addV(x + s.c[3][0], y + top, z + s.c[3][2], u0, v1, s.shade),
+      addV(
+        x + s.c[0][0],
+        y + bottom,
+        z + s.c[0][2],
+        u0,
+        v0,
+        s.shade,
+        s.dx,
+        0,
+        s.dz,
+      ),
+      addV(
+        x + s.c[1][0],
+        y + bottom,
+        z + s.c[1][2],
+        u1,
+        v0,
+        s.shade,
+        s.dx,
+        0,
+        s.dz,
+      ),
+      addV(
+        x + s.c[2][0],
+        y + top,
+        z + s.c[2][2],
+        u1,
+        v1,
+        s.shade,
+        s.dx,
+        0,
+        s.dz,
+      ),
+      addV(
+        x + s.c[3][0],
+        y + top,
+        z + s.c[3][2],
+        u0,
+        v1,
+        s.shade,
+        s.dx,
+        0,
+        s.dz,
+      ),
     ];
     target.quad(q[0], q[1], q[2], q[3], false);
   }
@@ -570,10 +628,10 @@ function emitLiquid(
     } else if (below < 0) showBelow = false;
     if (showBelow) {
       const q = [
-        addV(x, y, z, u0, v0, 0.6),
-        addV(x + 1, y, z, u1, v0, 0.6),
-        addV(x + 1, y, z + 1, u1, v1, 0.6),
-        addV(x, y, z + 1, u0, v1, 0.6),
+        addV(x, y, z, u0, v0, 0.6, 0, -1, 0),
+        addV(x + 1, y, z, u1, v0, 0.6, 0, -1, 0),
+        addV(x + 1, y, z + 1, u1, v1, 0.6, 0, -1, 0),
+        addV(x, y, z + 1, u0, v1, 0.6, 0, -1, 0),
       ];
       target.quad(q[0], q[1], q[2], q[3], false);
     }

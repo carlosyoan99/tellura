@@ -36,8 +36,10 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 ### 0.7 La forma (en curso)
 
 - Menú por pestañas (Mundos, Crear mundo, Configuración, Ayuda, Acerca de) y pulido de HUD.
-- Nubes procedurales en dos capas con deriva y tinte de atardecer/noche, cobertura que varía suavemente, halos de sol y luna y estrellas titilantes; iluminación con tinte dinámico del cielo, parpadeo cálido de bloque, luz en mano y halos aditivos alrededor de antorchas, faroles, lumita, lava y Faros; agua con cáusticas.
-- Criaturas con modelos más detallados, sombreado por caras, ojos y partes emisivas que brillan en la oscuridad, sombras de contacto más suaves y animación con balanceo, inclinación, aterrizaje, vaivén idle y halo del Fanal.
+- **Pase gráfico (iluminación, nubes y criaturas):**
+  - **Iluminación:** el `Mesher` emite normales por cara (`aNormal`, transferidas desde el worker); los chunks reciben sol/luna direccionales, luz de bloque más cálida según intensidad, ambiente nocturno azulado, niebla teñida hacia el sol y destello especular en el agua. `atmosphere.js` (paleta, amanecer/atardecer, estado del cielo) y el nuevo `Sky.js` añaden domo con dispersión crepuscular y cinturón de Venus, sol/luna procedurales con halo y desvanecimiento, estrellas con temperatura de color y parpadeo; `cloudNoise.js` genera la textura de ruido tileable determinista.
+  - **Nubes:** shader en dos capas (cúmulos con volumen base+puff-erosión y jirones altos) con auto-sombra hacia el sol, borde plateado, paleta dinámica día/crepúsculo/noche, deriva y fundido con el horizonte; pruebas puras en `scripts/atmosphere.test.mjs`.
+  - **Criaturas:** modelos más expresivos (cabezas con pivote, orejas, colmillos, cristales, caparazones, patas con casco/pie, ojos con brillo); `EntityRenderer` fusiona por grupo animado y usa un `ShaderMaterial` compartido por criatura con sol/luna, luz de bloque/portátil, rim light, emisivos pulsantes, golpe, niebla coherente y sombra de contacto desplazada; animaciones nuevas de pastoreo/mirada, ataque (`attackAnim` en `Mob`), aleteo y aterrizaje; pruebas en `scripts/entities.test.mjs` y `scripts/world.test.mjs`.
 - Penumbra peligrosa por capas y luz en mano (antorcha/farol) que ilumina alrededor y protege.
 - Colocación con soporte sólido para antorchas y decoraciones (`src/gameplay/placement.js`), y ambiente procedural que varía por bioma, cueva y tensión.
 - Regresión de luz con varias fuentes/chunks (`scripts/light.test.mjs`) y curva de luz de bloque más suave para evitar huecos oscuros.

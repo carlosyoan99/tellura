@@ -1509,10 +1509,14 @@ export class Game {
       if (a) this.renderer.atlasTexture.needsUpdate = true;
     }
 
+    const far = Math.max(24, rd * 16 - 2);
     this.entityRenderer.sync(this.entities, {
       world: this.world,
       daylight: this.renderer.sky.daylight,
       camera: this.renderer.camera,
+      sky: this.renderer.sky,
+      fogNear: far * 0.62,
+      fogFar: far,
       dt,
       heldLight:
         this.state === "playing" ||

@@ -59,6 +59,7 @@ export class Mob {
     this.fleeTimer = 0;
     this.fleeFrom = null;
     this.attackCd = 0;
+    this.attackAnim = 0;
     this.leapCd = 0;
     this.fuse = 0;
     this.provoked = false;
@@ -146,6 +147,7 @@ export class Mob {
     this.hurtTimer = Math.max(0, this.hurtTimer - dt);
     this.kbTimer = Math.max(0, this.kbTimer - dt);
     this.attackCd = Math.max(0, this.attackCd - dt);
+    this.attackAnim = Math.max(0, (this.attackAnim || 0) - dt);
     this.leapCd = Math.max(0, this.leapCd - dt);
     this._leapPending = Math.max(0, this._leapPending - dt);
 
@@ -565,6 +567,7 @@ export class Mob {
       this.attackCd <= 0
     ) {
       this.attackCd = t.attack.cooldown;
+      this.attackAnim = 0.28;
       if (this._leapPending > 0) this._leapHit = true;
       ctx.damagePlayer?.(t.attack.damage, "mob", this.pos);
       if (t.attack.exhaustion) ctx.addExhaustion?.(t.attack.exhaustion);
