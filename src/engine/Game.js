@@ -160,6 +160,15 @@ export class Game {
         pickup: "[recoges objeto]",
         ui_open: "[menú]",
         ui_close: "[menú]",
+        craft: "[fabricas]",
+        place: "[colocas]",
+        break: "[rompes]",
+        step: "[pasos]",
+        eat: "[comes]",
+        pulse: "[pulso]",
+        guardian: "[guardián]",
+        mob: "[criatura]",
+        thunder: "[trueno]",
       };
       const text = labels[name];
       if (text) this.hud?.subtitleAudio?.(text);
@@ -1618,6 +1627,48 @@ export class Game {
     this.hud.toast(`${def.name}: un encuentro comienza.`);
   }
 
+  _updateWeatherEffects(dt, p) {
+    const w = this.renderer?.sky?.weather;
+    if (!w || w === "clear") return;
+    if (this.renderer?.sky?.lightning > 0.98 && !this._thundered) {
+      this._thundered = true;
+      this.audio?.play("weather", { kind: "rain", gain: 1.0 });
+      this.hud?.subtitleAudio?.("[trueno]");
+    }
+    if ((this.renderer?.sky?.lightning ?? 0) < 0.2) this._thundered = false;
+
+    if (w !== "snow") return;
+    this._snowAccT = (this._snowAccT || 0) - dt;
+    if (this._snowAccT > 0) return;
+    this._snowAccT = 3.5;
+    const px = Math.floor(p.pos.x);
+    const pz = Math.floor(p.pos.z);
+    const py = Math.floor(p.pos.y);
+    if (py < SEA_LEVEL - 2) return; // no acumula bajo tierra
+    const snowId = blockByName("snow_block")?.id;
+    if (!snowId) return;
+    for (let i = 0; i < 2; i++) {
+      const x = px + Math.floor((Math.random() - 0.5) * 10);
+      const z = pz + Math.floor((Math.random() - 0.5) * 10);
+      if (!this.world.isLoadedAt(x, z)) continue;
+      const top = this.world.topSolid(x, z);
+      if (top < SEA_LEVEL - 1 || top > py + 8) continue;
+      const id = this.world.getBlock(x, top, z);
+      const name = getBlock(id)?.name;
+      if (
+        name !== "grass_block" &&
+        name !== "dirt" &&
+        name !== "stone" &&
+        name !== "sand" &&
+        name !== "gravel"
+      )
+        continue;
+      const above = this.world.getBlock(x, top + 1, z);
+      if (above !== 0) continue;
+      this.chunks.applyBlockChange(x, top + 1, z, snowId);
+    }
+  }
+
   _updateEncounter(dt, p) {
     const enc = this._encounter;
     if (!enc || enc.done || enc.failed) return;
@@ -1680,6 +1731,7 @@ export class Game {
       }
     }
     this._updateEncounter(dt, p);
+    this._updateWeatherEffects(dt, p);
     const bx = Math.floor(p.pos.x),
       by = Math.floor(p.pos.y),
       bz = Math.floor(p.pos.z);
@@ -1847,27 +1899,30 @@ export class Game {
         this.interaction.select(this.interaction.slot + dir);
     };
     inp.callbacks.onKeyDown = (code, e) => {
-      if (code === "F3") {
+      const kb = this.settings.get("keybinds") || {};
+      const kListen = kb.listen || "KeyQ";
+      const kJournal = kb.journal || "KeyJ";
+      const kInv = kb.inventory || "KeyE";
+      const kPhoto = kb.photo || "F2";
+      const kDebug = kb.debug || "F3";
+      const kFull = kb.fullscreen || "F11";
+      if (code === kDebug) {
         e.preventDefault();
         this.settings.set("showFps", !this.settings.get("showFps"));
         return;
       }
-      if (code === "F11") {
+      if (code === kFull) {
         e.preventDefault();
         this.toggleFullscreen();
         return;
       }
-      if (code === "F2") {
+      if (code === kPhoto) {
         e.preventDefault();
         this.photoMode = !this.photoMode;
         document.body.classList.toggle("photo-mode", !!this.photoMode);
         this.hud.toast(this.photoMode ? "Modo foto" : "");
         return;
       }
-      const kb = this.settings.get("keybinds") || {};
-      const kListen = kb.listen || "KeyQ";
-      const kJournal = kb.journal || "KeyJ";
-      const kInv = kb.inventory || "KeyE";
       if (this.state === "inventory") {
         if (code === kInv || code === "Escape") this.closeInventory();
         return;
@@ -1888,27 +1943,27 @@ export class Game {
         this.openJournal();
       } else if (code === kListen) {
         this._listenPressed = true;
-      } else if (code === "KeyG") {
+      } else if (code === (kb.creative || "KeyG")) {
         this.setCreative(!it.creative);
-      } else if (code === "KeyF") {
+      } else if (code === (kb.fly || "KeyF")) {
         this._setFlying(!p.flying);
       } else if (code === "Space") {
         const now = performance.now();
         if (now - this._lastSpaceTap < 280) this._setFlying(!p.flying);
         this._lastSpaceTap = now;
-      } else if (code === "KeyT") {
+      } else if (code === (kb.time || "KeyT")) {
         this.timePreset = (this.timePreset + 1) % TIME_PRESETS.length;
         const [name, f] = TIME_PRESETS[this.timePreset];
         this.time = DAY_LENGTH * f;
         this.hud.toast(name);
-      } else if (code === "KeyH") {
+      } else if (code === (kb.hostiles || "KeyH")) {
         const v = !this.settings.get("hostiles");
         this.settings.set("hostiles", v);
         this.hud.toast(v ? "Criaturas hostiles: sí" : "Criaturas hostiles: no");
-      } else if (code === "KeyB") {
+      } else if (code === (kb.fastBreak || "KeyB")) {
         it.fastBreak = !it.fastBreak;
         this.hud.toast(it.fastBreak ? "Rotura rápida" : "Rotura normal");
-      } else if (code === "KeyR") {
+      } else if (code === (kb.surface || "KeyR")) {
         this._placeAtSurface(Math.floor(p.pos.x), Math.floor(p.pos.z));
         this.hud.toast("A la superficie");
       } else if (code === "Minus" || code === "Equal") {

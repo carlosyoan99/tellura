@@ -520,6 +520,8 @@ export class Sky {
     this.ending = false;
     this.weather = "clear";
     this.weatherStrength = 0;
+    this.lightning = 0;
+    this._lightningCd = 8;
     // Colores cacheados para el final (evita allocs por frame).
     this._endZenith = new THREE.Color("#7a5a8a");
     this._endHorizon = new THREE.Color("#f0b07a");
@@ -565,6 +567,29 @@ export class Sky {
     this.sunFogColor.set(st.sunFogColor);
     this.sunFogStrength = st.sunFogStrength;
     this.nightAmbient.set(st.nightAmbient);
+
+    const noFlash =
+      typeof document !== "undefined" &&
+      (document.body?.classList?.contains("photosensitive") ||
+        document.body?.classList?.contains("reduced-motion"));
+    if (!this.ending && this.weather === "rain" && !noFlash) {
+      this._lightningCd -= 0.016;
+      if (this._lightningCd <= 0 && Math.random() < 0.01) {
+        this.lightning = 1;
+        this._lightningCd = 8 + Math.random() * 10;
+      }
+    } else {
+      this.lightning = Math.max(0, this.lightning - 0.05);
+      if (this.weather !== "rain") this._lightningCd = 8;
+    }
+    this.lightning = Math.max(0, this.lightning - 0.02);
+    if (this.lightning > 0.01) {
+      const l = this.lightning * 0.35;
+      this.fogColor.lerp(this._snowFog, l);
+      this.horizon.lerp(this._snowFog, l);
+      this.lightColor.lerp(this._snowFog, l);
+      this.sunStrength += l * 0.4;
+    }
 
     if (!this.ending && this.weather !== "clear") {
       const k = 0.15 * (this.weatherStrength || 0);

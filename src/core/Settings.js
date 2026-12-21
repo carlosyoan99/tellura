@@ -34,6 +34,15 @@ const DEFAULTS = {
     listen: "KeyQ",
     journal: "KeyJ",
     inventory: "KeyE",
+    photo: "F2",
+    fullscreen: "F11",
+    debug: "F3",
+    hostiles: "KeyH",
+    fastBreak: "KeyB",
+    surface: "KeyR",
+    creative: "KeyG",
+    fly: "KeyF",
+    time: "KeyT",
   },
 };
 
@@ -76,20 +85,10 @@ export function sanitizeSettings(raw) {
     : DEFAULTS.colorblind;
   const kb =
     src.keybinds && typeof src.keybinds === "object" ? src.keybinds : {};
-  out.keybinds = {
-    listen:
-      typeof kb.listen === "string" && kb.listen
-        ? kb.listen
-        : DEFAULTS.keybinds.listen,
-    journal:
-      typeof kb.journal === "string" && kb.journal
-        ? kb.journal
-        : DEFAULTS.keybinds.journal,
-    inventory:
-      typeof kb.inventory === "string" && kb.inventory
-        ? kb.inventory
-        : DEFAULTS.keybinds.inventory,
-  };
+  out.keybinds = { ...DEFAULTS.keybinds };
+  for (const k of Object.keys(DEFAULTS.keybinds)) {
+    if (typeof kb[k] === "string" && kb[k]) out.keybinds[k] = kb[k];
+  }
   return out;
 }
 

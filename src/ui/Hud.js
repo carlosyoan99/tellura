@@ -105,6 +105,15 @@ export class Hud {
     this.bindListen = $("bind-listen");
     this.bindJournal = $("bind-journal");
     this.bindInv = $("bind-inv");
+    this.bindPhoto = $("bind-photo");
+    this.bindDebug = $("bind-debug");
+    this.bindFullscreen = $("bind-fullscreen");
+    this.bindCreative = $("bind-creative");
+    this.bindFly = $("bind-fly");
+    this.bindHostiles = $("bind-hostiles");
+    this.bindFastBreak = $("bind-fastBreak");
+    this.bindSurface = $("bind-surface");
+    this.bindTime = $("bind-time");
     this.bindHint = $("bind-hint");
     if (this.optVolume) {
       const raw = Number(this.game.settings.get("volume"));
@@ -425,26 +434,31 @@ export class Hud {
 
   _bindKeyRemap() {
     const s = this.game.settings;
-    const labels = {
-      listen: "Escuchar",
-      journal: "Diario",
-      inventory: "Inventario",
-    };
     const pretty = (code) =>
       String(code || "")
         .replace("Key", "")
         .replace("Digit", "");
     const refresh = () => {
       const kb = s.get("keybinds") || {};
-      if (this.bindListen)
-        this.bindListen.textContent = `Escuchar: ${pretty(kb.listen || "KeyQ")}`;
-      if (this.bindJournal)
-        this.bindJournal.textContent = `Diario: ${pretty(kb.journal || "KeyJ")}`;
-      if (this.bindInv)
-        this.bindInv.textContent = `Inventario: ${pretty(kb.inventory || "KeyE")}`;
+      const set = (el, label, key, def) => {
+        if (el) el.textContent = `${label}: ${pretty(kb[key] || def)}`;
+      };
+      set(this.bindListen, "Escuchar", "listen", "KeyQ");
+      set(this.bindJournal, "Diario", "journal", "KeyJ");
+      set(this.bindInv, "Inventario", "inventory", "KeyE");
+      set(this.bindPhoto, "Foto", "photo", "F2");
+      set(this.bindDebug, "FPS", "debug", "F3");
+      set(this.bindFullscreen, "Pantalla", "fullscreen", "F11");
+      set(this.bindCreative, "Creativo", "creative", "KeyG");
+      set(this.bindFly, "Volar", "fly", "KeyF");
+      set(this.bindHostiles, "Hostiles", "hostiles", "KeyH");
+      set(this.bindFastBreak, "Rotura", "fastBreak", "KeyB");
+      set(this.bindSurface, "Superficie", "surface", "KeyR");
+      set(this.bindTime, "Hora", "time", "KeyT");
     };
     const capture = (action) => {
-      if (this.bindHint) this.bindHint.textContent = "Pulsa una tecla...";
+      if (this.bindHint)
+        this.bindHint.textContent = "Pulsa una tecla (Esc cancela)...";
       const onKey = (e) => {
         e.preventDefault();
         window.removeEventListener("keydown", onKey, true);
@@ -460,9 +474,20 @@ export class Hud {
       };
       window.addEventListener("keydown", onKey, true);
     };
-    this.bindListen?.addEventListener("click", () => capture("listen"));
-    this.bindJournal?.addEventListener("click", () => capture("journal"));
-    this.bindInv?.addEventListener("click", () => capture("inventory"));
+    const bind = (el, action) =>
+      el?.addEventListener("click", () => capture(action));
+    bind(this.bindListen, "listen");
+    bind(this.bindJournal, "journal");
+    bind(this.bindInv, "inventory");
+    bind(this.bindPhoto, "photo");
+    bind(this.bindDebug, "debug");
+    bind(this.bindFullscreen, "fullscreen");
+    bind(this.bindCreative, "creative");
+    bind(this.bindFly, "fly");
+    bind(this.bindHostiles, "hostiles");
+    bind(this.bindFastBreak, "fastBreak");
+    bind(this.bindSurface, "surface");
+    bind(this.bindTime, "time");
     refresh();
   }
 
