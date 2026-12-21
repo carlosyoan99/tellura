@@ -34,6 +34,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - **Fase 3 (Vetas con raíz):** la lumita de Mares Huecos nace en vetas con forma determinista por celda global de 12³ (`src/gameplay/veins.js`), con raíz en el bloque más bajo; las formas pueden cruzar chunks. El HUD muestra la salud de la veta apuntada, romper la raíz la mata y el Latido mayor hace rebrotar hasta el 80 % las vetas vivas dañadas (`story.veins`, aditivo).
 - **Fase D (Faros nodo/viaje):** los Faros encendidos acumulan pulso con el tiempo (`story.faros[].pulso`, aditivo), a ≤ 50 bloques el Pulso resuena más en el HUD y el Latido mayor regenera las vetas heridas al 100 %; viaje rápido con **Tab** mantenido junto a un Faro encendido hacia otro Faro encendido (`src/gameplay/faros.js`, `src/engine/Game.js`).
 - **Fase E (Ruinas y Códice):** 5 ruinas deterministas por semilla (`src/gameplay/ruins.js`) estampadas en el mundo, lectura al acercarse con brújula que vibra, fragmentos en el Diario/Códice, `decisions.ruinsRead/codice` y hito `codice_completo` que desbloquea la receta del Yunque de vetas. La ruina 5 lleva un símbolo distinto (gancho de expansión).
+- **Fase F (Altar menor y Polvo de Veta):** bloques `altar_menor`/`altar_mayor`, receta de altar menor, canje de Polvo de Veta por recompensas blandas (mejora de brújula/cosméticos) con evento `altar_canje`; nunca otorga saltos de capa. Colocar/usar altar activa `flags.altar_menor` para el encargo de ofrenda.
 
 ### 0.7 La forma (en curso)
 

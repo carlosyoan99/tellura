@@ -27,6 +27,8 @@ const UNLOCK_LABEL = {
   receta_cosmetica: "receta cosmética",
   estandarte: "estandarte",
   receta_yunque_de_vetas: "receta del Yunque de vetas",
+  mejora_brujula: "mejora de brújula",
+  tinte_faro: "tinte de Faro",
 };
 
 export class JournalUI {

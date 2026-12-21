@@ -82,6 +82,8 @@ const BLOCK_NAMES_ES = {
   puerta: "Puerta",
   anclaje_cuerda: "Anclaje de cuerda",
   veta_telurita: "Veta de telurita",
+  altar_menor: "Altar menor",
+  altar_mayor: "Altar mayor",
 };
 
 // Todo bloque (salvo aire, líquidos y la base) es también un objeto colocable.

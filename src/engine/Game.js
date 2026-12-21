@@ -585,6 +585,10 @@ export class Game {
   /** Cambios de bloque colocados por el jugador (Faro y comodidades). */
   onBlockPlaced(x, y, z, def) {
     if (def.name === "faro") this.events.emit("faro_construido", { x, y, z });
+    if (def.name === "altar_menor" || def.name === "altar_mayor") {
+      this.story.flags.altar_menor = true;
+      this.hud.toast("El altar responde al Polvo de Veta.");
+    }
     if (def.name !== "anclaje_cuerda" && def.name !== "faro_encendido")
       this._refreshFaroComforts();
   }
@@ -676,6 +680,43 @@ export class Game {
       this.hud.toast(this._comfortText(best, "Faro"));
     }
     return max;
+  }
+
+  /** Clic derecho en un altar: canjea Polvo de Veta por cosméticos/mejoras (D7). */
+  useAltar(kind) {
+    const j = this.story.journal;
+    this.story.flags.altar_menor = true;
+    const polvo = Math.max(0, Math.floor(Number(j.polvo) || 0));
+    const cost = 20;
+    if (polvo < cost) {
+      this.hud.toast(
+        `Altar: necesitas ${cost} de Polvo de Veta (${polvo} disponibles).`,
+      );
+      return;
+    }
+    j.polvo = polvo - cost;
+    // Recompensa blanda: mejora de brújula o desbloqueo cosmético. Nunca poder.
+    const unlocks = Array.isArray(j.unlocks) ? j.unlocks : (j.unlocks = []);
+    let reward = "tinte_faro";
+    if (!this.story.flags.brujula_mejorada) {
+      this.story.flags.brujula_mejorada = true;
+      reward = "mejora_brujula";
+      this.hud.toast("El altar afina tu brújula. Vibra más lejos.");
+    } else if (!unlocks.includes("receta_cosmetica")) {
+      unlocks.push("receta_cosmetica");
+      reward = "receta_cosmetica";
+      this.hud.toast("El altar te entrega un adorno para el Faro.");
+    } else if (!unlocks.includes("estandarte")) {
+      unlocks.push("estandarte");
+      reward = "estandarte";
+      this.hud.toast("El altar teje un estandarte para tu refugio.");
+    } else {
+      reward = "tinte_faro";
+      if (!unlocks.includes("tinte_faro")) unlocks.push("tinte_faro");
+      this.hud.toast("El altar tiñe la luz de tu Faro. (-20 polvo)");
+    }
+    this.audio?.play("discover");
+    this.events.emit("altar_canje", { polvo: cost, reward, kind });
   }
 
   /** Clic derecho en una cama: fija el punto de reaparición y duerme de noche. */
@@ -839,7 +880,8 @@ export class Game {
       return;
     }
     // Ruina no leída cercana: la brújula vibra (eco).
-    const ruin = nearestRuin(this.seed, p.pos, 160);
+    const ruinRange = this.story.flags.brujula_mejorada ? 260 : 160;
+    const ruin = nearestRuin(this.seed, p.pos, ruinRange);
     const unreadRuin =
       ruin && !this.story.ruinsRead.includes(ruin.id) ? ruin : null;
 

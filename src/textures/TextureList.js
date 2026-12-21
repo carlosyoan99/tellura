@@ -87,6 +87,9 @@ export const TEXTURE_NAMES = [
   "crack_3",
   // Tellura 0.4: telurita del Corazón
   "veta_telurita",
+  // Tellura 0.4/0.5: altares
+  "altar_menor",
+  "altar_mayor",
 ];
 
 export const TEXTURE_COUNT = TEXTURE_NAMES.length;

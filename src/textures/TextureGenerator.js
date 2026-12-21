@@ -904,6 +904,49 @@ const PAINTERS = {
     crackTile(c, 73, 4);
   },
   veta_telurita: (c) => oreTile(c, 80, "#3fd6c0", "#b8fff2", "#1a7a70"),
+  altar_menor: (c) => {
+    const rand = mulberry32(7771);
+    fillNoise(
+      c,
+      [
+        ["#7a7a86", 5],
+        ["#666672", 4],
+        ["#8d8d98", 2],
+      ],
+      7771,
+    );
+    // runas violetas
+    for (let i = 0; i < 18; i++) {
+      const x = 2 + Math.floor(rand() * 12);
+      const y = 2 + Math.floor(rand() * 12);
+      c.fillStyle = i % 2 ? "#9a7cff" : "#d8c060";
+      c.fillRect(x, y, 1, 1);
+    }
+    c.strokeStyle = "#b9a0ff";
+    c.strokeRect(2.5, 2.5, 11, 11);
+  },
+  altar_mayor: (c) => {
+    const rand = mulberry32(9913);
+    fillNoise(
+      c,
+      [
+        ["#5a4a66", 5],
+        ["#4a3d56", 4],
+        ["#776286", 2],
+      ],
+      9913,
+    );
+    for (let i = 0; i < 24; i++) {
+      const x = 2 + Math.floor(rand() * 12);
+      const y = 2 + Math.floor(rand() * 12);
+      c.fillStyle = i % 3 === 0 ? "#ffd86a" : "#b08cff";
+      c.fillRect(x, y, 1, 1);
+    }
+    c.strokeStyle = "#ffd86a";
+    c.strokeRect(2.5, 2.5, 11, 11);
+    c.fillStyle = "#ffd86a";
+    c.fillRect(7, 7, 2, 2);
+  },
 };
 
 /** Dibuja una animación de agua/lava sobre un tile ya ubicado en el atlas. */

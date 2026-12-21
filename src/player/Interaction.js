@@ -236,6 +236,8 @@ export class Interaction {
       );
     } else if (def.interact === "faro") g.useFaro(hit, def);
     else if (def.interact === "cama") g.useBed(hit);
+    else if (def.interact === "altar_menor" || def.interact === "altar_mayor")
+      g.useAltar(def.interact);
   }
 
   /** Clic derecho con comida en la mano. */

@@ -27,6 +27,11 @@ shaped(["C", "S"], { C: "carbon", S: "palo" }, "torch", 4);
 shaped(["CCC", "C C", "CCC"], { C: "cobblestone" }, "furnace");
 shaped(["PPP", "P P", "PPP"], { P: "#planks" }, "chest");
 shaped(["WWW", "PPP"], { W: "wool_white", P: "#planks" }, "cama");
+shaped(
+  [" L ", "SCS", "SSS"],
+  { L: "lumita", S: "cobblestone", C: "cobre" },
+  "altar_menor",
+);
 shaped(["PP", "PP", "PP"], { P: "#planks" }, "puerta", 3);
 shapeless(["hilo", "hilo"], "cuerda", 1);
 shapeless(["cuerda", "cuerda", "cobre"], "cuerda_reforzada", 1);

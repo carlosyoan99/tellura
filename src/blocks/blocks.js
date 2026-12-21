@@ -448,3 +448,21 @@ flowingLiquid("water_falling", "water", { liquidLevel: 8, falling: true });
 for (const lvl of [1, 2, 3, 4, 5, 6, 7])
   flowingLiquid(`lava_${lvl}`, "lava", { liquidLevel: lvl });
 flowingLiquid("lava_falling", "lava", { liquidLevel: 8, falling: true });
+
+// --- Tellura 0.4/0.5: altares ---
+block("altar_menor", {
+  hardness: 3,
+  tool: "pickaxe",
+  minTier: 1,
+  sound: "stone",
+  interact: "altar_menor",
+  light: 5,
+});
+block("altar_mayor", {
+  hardness: 4,
+  tool: "pickaxe",
+  minTier: 2,
+  sound: "stone",
+  interact: "altar_mayor",
+  light: 8,
+});
