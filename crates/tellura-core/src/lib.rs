@@ -1,12 +1,10 @@
 //! Núcleo Rust/WASM (base ABI) para migrar cómputo pesado de Tellura.
 //!
-//! Objetivo: compartir generación de chunks, malla y luz entre web (WASM) y
-//! escritorio (Tauri/nativo) manteniendo determinismo exacto por semilla.
-//!
-//! Estado: math/hash/noise portados; generación/meshing/luz pendientes.
+//! Estado: math/hash/noise portados con paridad; worldgen en progreso.
 
 pub mod math;
 pub mod noise;
+pub mod worldgen;
 
 pub const CORE_ABI_VERSION: u32 = 1;
 
