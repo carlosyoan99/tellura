@@ -130,9 +130,10 @@ export function veinStatusAt(world, seed, x, y, z, blockId, story) {
 }
 
 /**
- * Bloques que faltan para que una veta rebrote hasta el 80 % de su forma.
- * Nunca rellena la raíz rota (eso lo decide el llamador) ni sustituye bloques
- * que no sean aire. `isLoaded` permite saltar chunks no cargados.
+ * Bloques que faltan para que una veta rebrote hasta `targetRatio` de su forma
+ * (80 % por defecto; un Faro cercano puede acelerar el rebrote). Nunca rellena
+ * la raíz rota (eso lo decide el llamador) ni sustituye bloques que no sean aire.
+ * `isLoaded` permite saltar chunks no cargados.
  */
 export function planVeinRegrow(
   world,
@@ -140,12 +141,14 @@ export function planVeinRegrow(
   id,
   blockId,
   isLoaded = () => true,
+  targetRatio = 0.8,
 ) {
   const p = parseVeinId(id);
   if (!p) return [];
   const shape = veinShape(seed, p.gx, p.gy, p.gz);
   if (!shape) return [];
-  const target = Math.max(1, Math.ceil(shape.cells.length * 0.8));
+  const ratio = Math.max(0, Math.min(1, Number(targetRatio) || 0.8));
+  const target = Math.max(1, Math.ceil(shape.cells.length * ratio));
   let remaining = 0;
   const loaded = new Map();
   for (const c of shape.cells) {

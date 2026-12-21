@@ -43,6 +43,12 @@ import {
   addFaro,
   removeFaro,
   chooseRespawn,
+  advanceFaroPulse,
+  nearestFaroWithin,
+  faroCandidates,
+  findFaroWithin,
+  FARO_TRAVEL_HOLD,
+  FARO_PULSE_RADIUS,
 } from "../gameplay/faros.js";
 import {
   addRope,
@@ -184,6 +190,8 @@ export class Game {
     this._ropeDetached = false;
     this._ropeMark = 0;
     this._ropeRelease = 0;
+    this._faroTravelHold = 0;
+    this._faroTravelFrom = null;
     this._pendingJournal = null;
     this._bindStory();
     this._bindInput();
@@ -340,6 +348,8 @@ export class Game {
     this._ropeRef = null;
     this._ropeDetached = false;
     this._ropeRelease = 0;
+    this._faroTravelHold = 0;
+    this._faroTravelFrom = null;
     this.listen.reset();
     this._listenPressed = false;
     this.listenRenderer.hide();
@@ -736,6 +746,80 @@ export class Game {
     }
   }
 
+  /** Viaje rápido entre Faros encendidos: Tab mantenido junto a un Faro. */
+  _updateFaroTravel(dt, p) {
+    if (this.state !== "playing" || p.dead) {
+      this._faroTravelHold = 0;
+      this._faroTravelFrom = null;
+      return null;
+    }
+    const faros = this.story.faros ?? [];
+    const from = findFaroWithin(faros, p.pos, 6);
+    const holding = this.input.down("Tab");
+    if (!from || !holding) {
+      if (this._faroTravelHold > 0 && !holding) {
+        // soltó antes de completar: silencio
+      }
+      this._faroTravelHold = 0;
+      this._faroTravelFrom = null;
+      return from;
+    }
+    const dests = faroCandidates(faros, from);
+    if (dests.length === 0) {
+      if (this._faroTravelHold === 0)
+        this.hud.toast("Necesitas otro Faro encendido para viajar.");
+      this._faroTravelHold = 0;
+      this._faroTravelFrom = null;
+      return from;
+    }
+    this._faroTravelFrom = from;
+    this._faroTravelHold += dt;
+    const left = Math.max(0, FARO_TRAVEL_HOLD - this._faroTravelHold);
+    if (left > 0) {
+      this.hud.setPulse?.(
+        `Faro · mantén Tab para viajar (${left.toFixed(1)} s)`,
+      );
+      return from;
+    }
+    // Destino: el más alineado con la mirada; si ninguno al frente, el más cercano.
+    const sin = Math.sin(p.yaw),
+      cos = Math.cos(p.yaw);
+    let best = null,
+      bestScore = -Infinity,
+      bestDist = Infinity;
+    for (const f of dests) {
+      const dx = f.x + 0.5 - p.pos.x;
+      const dz = f.z + 0.5 - p.pos.z;
+      const d = Math.hypot(dx, dz) || 1;
+      const fwd = (-sin * dx - cos * dz) / d; // 1 = al frente
+      const score = fwd;
+      if (
+        score > bestScore + 0.05 ||
+        (Math.abs(score - bestScore) <= 0.05 && d < bestDist)
+      ) {
+        bestScore = score;
+        bestDist = d;
+        best = f;
+      }
+    }
+    if (!best) best = dests[0];
+    this.player.setPosition(best.x + 0.5, best.y + 1, best.z + 0.5);
+    this.player.vel.x = 0;
+    this.player.vel.y = 0;
+    this.player.vel.z = 0;
+    this.player.fallPeak = this.player.pos.y;
+    this._faroTravelHold = 0;
+    this._faroTravelFrom = null;
+    this._needSurfaceCheck = false;
+    this.audio?.play("discover");
+    this.hud.toast("El Faro te lleva por la red.");
+    this.events.emit("faro_viaje", {
+      from,
+      to: { x: best.x, y: best.y, z: best.z },
+    });
+    return null;
+  }
+
   /** Brújula de veta: muestra dirección y distancia a la veta más cercana. */
   _updateCompass(dt, p) {
     this._compassTick += dt;
@@ -905,15 +989,21 @@ export class Game {
   }
 
   /** Rebrote de vetas vivas hasta el 80 % en cada Latido mayor. */
-  _regrowVeins(day) {
+  _regrowVeins(day, { nearFaro = false } = {}) {
     const lumitaId = blockByName("veta_lumita")?.id;
     if (lumitaId == null) return 0;
     let addedTotal = 0;
+    const ratio = nearFaro ? 1 : 0.8;
     for (const [id, state] of Object.entries(this.story.veins)) {
       if (!state || state.raizRota || state.viva === false) continue;
       if (state.ultimoRebrote >= day) continue;
-      const add = planVeinRegrow(this.world, this.seed, id, lumitaId, (c) =>
-        this.world.isLoadedAt(c.x, c.z),
+      const add = planVeinRegrow(
+        this.world,
+        this.seed,
+        id,
+        lumitaId,
+        (c) => this.world.isLoadedAt(c.x, c.z),
+        ratio,
       );
       let n = 0;
       for (const c of add)
@@ -943,8 +1033,13 @@ export class Game {
     this.story.latidoUntil = this.time + duration;
     this.story.flags.latido_mayor = true;
     this._latidoOn = true;
-    this._regrowVeins(day);
-    this.events.emit("latido_mayor", { day, mode, duration });
+    const nearFaro = !!nearestFaroWithin(
+      this.story.faros,
+      this.player.pos,
+      FARO_PULSE_RADIUS,
+    );
+    this._regrowVeins(day, { nearFaro });
+    this.events.emit("latido_mayor", { day, mode, duration, nearFaro });
     this.hud.toast(
       mode === "prospector"
         ? "Latido mayor: las vetas laten y las criaturas se agitan."
@@ -1056,6 +1151,14 @@ export class Game {
         nueva: !this.story.stats.capasVistas.includes(layer),
       });
     }
+    // Los Faros encendidos acumulan pulso con el tiempo (P6).
+    for (const f of this.story.faros ?? []) advanceFaroPulse(f, dt);
+    const nearFaro = nearestFaroWithin(
+      this.story.faros,
+      p.pos,
+      FARO_PULSE_RADIUS,
+    );
+
     // Pulso de la capa: ventana de 4 s en la que actuar da bonus.
     const pp = pulsePhase(this.time, layer);
     const pulseKey = `${layer}:${Math.floor(this.time / pp.period)}`;
@@ -1066,11 +1169,17 @@ export class Game {
           layer,
           period: pp.period,
           remaining: pp.remaining,
+          faro: !!nearFaro,
         });
+        if (nearFaro) this.audio?.play("signal", { gain: 0.7 });
       }
-      this.hud.setPulse?.(`Pulso de la capa · ${Math.ceil(pp.remaining)} s`);
+      const faroNote = nearFaro ? " · el Faro resuena" : "";
+      if (this._faroTravelHold <= 0)
+        this.hud.setPulse?.(
+          `Pulso de la capa · ${Math.ceil(pp.remaining)} s${faroNote}`,
+        );
     } else {
-      this.hud.setPulse?.("");
+      if (this._faroTravelHold <= 0) this.hud.setPulse?.("");
     }
     if (this.world.isLoadedAt(bx, bz)) {
       const biome = this.world.getBiome(bx, bz);
@@ -1486,6 +1595,7 @@ export class Game {
           this.interaction.update(dt);
           this.chunks.updateFluids(dt);
           this._updateEntities(dt);
+          this._updateFaroTravel(dt, p);
           this._updateCompass(dt, p);
           this.time += dt;
           this._updateStory(dt, p);

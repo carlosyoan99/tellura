@@ -5,6 +5,12 @@ import { getBlock } from "../blocks/BlockRegistry.js";
 export const FARO_COMFORT_RADIUS = 8;
 export const FARO_COMFORT_TOTAL = 5;
 export const FARO_LIGHT_NEEDED = 4;
+// Viaje rápido y pulso de los Faros (0.4)
+export const FARO_TRAVEL_HOLD = 1.2;
+export const FARO_TRAVEL_RANGE = 6;
+export const FARO_PULSE_RADIUS = 50;
+export const FARO_PULSE_MAX = 100;
+export const FARO_PULSE_RATE = 0.5; // pulso por segundo
 
 const LIGHT_SKIP = new Set(["lava", "faro_encendido"]);
 
@@ -61,7 +67,7 @@ export function checkFaroComforts(
 const same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
 
 export function addFaro(story, pos) {
-  const p = { x: pos.x, y: pos.y, z: pos.z };
+  const p = { x: pos.x, y: pos.y, z: pos.z, pulso: 0 };
   if (!story.faros.some((f) => same(f, p))) story.faros.push(p);
   return p;
 }
@@ -88,6 +94,45 @@ export function nearestFaro(story, pos) {
     }
   }
   return best;
+}
+
+/** Faro encendido a ≤ `range` del jugador (posición de pies; centro del Faro). */
+export function findFaroWithin(faros, pos, range = FARO_TRAVEL_RANGE) {
+  let best = null,
+    bestD = Infinity;
+  for (const f of faros ?? []) {
+    const d = Math.hypot(
+      f.x + 0.5 - pos.x,
+      f.y + 0.5 - pos.y,
+      f.z + 0.5 - pos.z,
+    );
+    if (d <= range && d < bestD) {
+      bestD = d;
+      best = f;
+    }
+  }
+  return best;
+}
+
+/** Faro encendido más cercano a ≤ `radius` (para el Pulso/rebrote amplificados). */
+export function nearestFaroWithin(faros, pos, radius = FARO_PULSE_RADIUS) {
+  return findFaroWithin(faros, pos, radius);
+}
+
+/** Candidatos de viaje rápido: todos los Faros encendidos menos el de origen. */
+export function faroCandidates(faros, origin = null) {
+  return (faros ?? []).filter((f) => f && (!origin || !same(f, origin)));
+}
+
+/** Acumula pulso en un Faro con el tiempo (0..100). Devuelve el nuevo valor. */
+export function advanceFaroPulse(faro, dt) {
+  if (!faro) return 0;
+  const cur = Number.isFinite(+faro.pulso) ? +faro.pulso : 0;
+  faro.pulso = Math.max(
+    0,
+    Math.min(FARO_PULSE_MAX, cur + Math.max(0, dt) * FARO_PULSE_RATE),
+  );
+  return faro.pulso;
 }
 
 /**

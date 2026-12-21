@@ -92,7 +92,7 @@ de `docs/CRONICA.md`.
 ### P6 · Los Faros son nodos de Latido — 0.2 (básico, implementado: `src/gameplay/faros.js`) y 0.4
 
 - **0.2:** un Faro es un bloque encendible con una lumita; fija la **reaparición**; comprueba sus **comodidades** (cama, horno, cofre, ≥ 4 fuentes de luz, puerta).
-- **0.4:** a 50 bloques el Pulso se oye más y las vetas rebrotan más deprisa; los Faros encendidos permiten **viaje rápido** entre ellos (Tab mantenido); acumulan «pulso» con el tiempo.
+- **0.4:** a 50 bloques el Pulso se oye más y las vetas rebrotan más deprisa (regeneración completa en Latido mayor cercano); los Faros encendidos permiten **viaje rápido** entre ellos (Tab mantenido junto al Faro); acumulan «pulso» con el tiempo.
 - **Aceptación:** el Faro se guarda; el viaje rápido solo une Faros encendidos; la reaparición lo usa.
 
 ### P7 · El combate no es el centro — 0.3 **[D6]**

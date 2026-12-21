@@ -12,6 +12,10 @@ import {
   addFaro,
   removeFaro,
   chooseRespawn,
+  findFaroWithin,
+  nearestFaroWithin,
+  faroCandidates,
+  advanceFaroPulse,
 } from "../src/gameplay/faros.js";
 import {
   addRope,
@@ -128,6 +132,32 @@ test("Faro: registro, retirada y elección de reaparición", () => {
   r = chooseRespawn({ start });
   assert.equal(r.kind, "inicio");
   assert.deepEqual(r, { x: 0, y: 64, z: 0, kind: "inicio" });
+});
+
+test("Faro 0.4: pulso acumulado, candidatos y viaje", () => {
+  const story = createStory();
+  const a = addFaro(story, { x: 0, y: 60, z: 0 });
+  const b = addFaro(story, { x: 20, y: 60, z: 0 });
+  const c = addFaro(story, { x: 200, y: 60, z: 0 });
+  assert.equal(a.pulso, 0);
+  assert.equal(advanceFaroPulse(a, 2), 1);
+  assert.equal(advanceFaroPulse(a, 9999), 100);
+  assert.equal(advanceFaroPulse(a, -5), 100);
+
+  const near = findFaroWithin(story.faros, { x: 1, y: 60.5, z: 0.5 }, 6);
+  assert.equal(near, a);
+  assert.equal(findFaroWithin(story.faros, { x: 10, y: 60, z: 0 }, 6), null);
+  assert.equal(nearestFaroWithin(story.faros, { x: 18, y: 60, z: 0 }, 50), b);
+
+  const cand = faroCandidates(story.faros, a);
+  assert.deepEqual(
+    cand.map((f) => f.x).sort((x, y) => x - y),
+    [20, 200],
+  );
+  assert.equal(faroCandidates(story.faros, null).length, 3);
+  // removeFaro no rompe candidatos
+  removeFaro(story, c);
+  assert.equal(faroCandidates(story.faros, a).length, 1);
 });
 
 test("cuerda: anclaje, alcance, desgaste y retirada", () => {

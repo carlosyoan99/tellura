@@ -112,7 +112,17 @@ export function sanitizeStory(raw, fallbackLatido = DEFAULT_LATIDO) {
       if (typeof k === "string" && typeof v === "string")
         s.guardians[k] = str(v, 32);
   }
-  s.faros = sanitizeList(raw.faros, 64, point);
+  s.faros = sanitizeList(raw.faros, 64, (f) => {
+    const p = point(f);
+    if (!p) return null;
+    return {
+      ...p,
+      pulso: Math.max(
+        0,
+        Math.min(100, Number.isFinite(+f.pulso) ? +f.pulso : 0),
+      ),
+    };
+  });
   s.ropes = sanitizeList(raw.ropes, 128, (r) => {
     const p = point(r);
     if (!p) return null;
