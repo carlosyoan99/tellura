@@ -116,6 +116,7 @@ import {
   tickEncounter,
   ENCOUNTER_DEFS,
 } from "../gameplay/encounters.js";
+import { storySiteById } from "../gameplay/storySites.js";
 import { EventDirector } from "../story/EventDirector.js";
 import { syncJournal, updateJournal } from "../story/Journal.js";
 import { evaluateAchievements } from "../story/achievements.js";
@@ -1405,14 +1406,47 @@ export class Game {
       if (evt?.type === "chest" && !this.story.flags.historia_linterna) {
         this.story.flags.historia_linterna_hint = true;
       }
+      if (evt?.type === "chest") {
+        const layer = layerAt(Math.floor(this.player.pos.y)).id;
+        if (layer === "mares") {
+          this.story.flags.historia_cuaderno = true;
+          this.hud.toast("Cuaderno mojado: notas borrosas, pero legibles.");
+        }
+        const linterna = storySiteById(this.seed, "linterna_apagada");
+        if (
+          linterna &&
+          Math.hypot(
+            linterna.x - this.player.pos.x,
+            linterna.z - this.player.pos.z,
+          ) < 30
+        ) {
+          this.story.flags.historia_linterna = true;
+          this.hud.toast("La linterna que no se apagó: alguien dejó una ruta.");
+        }
+      }
     });
     this.events.on("ruina_leida", (evt) => {
-      if (evt?.id === 4) this.story.flags.historia_cuaderno = true;
-      if (evt?.id === 5) this.story.flags.historia_marca = true;
+      if (evt?.id === 4) {
+        this.story.flags.historia_cuaderno = true;
+        this.hud.toast(
+          "Cuaderno mojado: esperar, escuchar, no confundir el eco.",
+        );
+      }
+      if (evt?.id === 5) {
+        this.story.flags.historia_marca = true;
+        this.hud.toast(
+          "La marca no coincide con las demás. La brújula vibra raro.",
+        );
+      }
     });
-    this.events.on("faro_encendido", () => {
+    this.events.on("faro_encendido", (evt) => {
       if ((this.story.decisions?.faros?.lit ?? 0) >= 2)
         this.story.flags.historia_faro_caido = true;
+      const site = storySiteById(this.seed, "faro_caido");
+      if (site && evt && Math.hypot(site.x - evt.x, site.z - evt.z) < 40) {
+        this.story.flags.historia_faro_caido = true;
+        this.hud.toast("El Faro caído vuelve a iluminar la ruta.");
+      }
     });
     this.events.on("veta_rebrota", () => {
       this.story.flags.veta_rebroto = true;

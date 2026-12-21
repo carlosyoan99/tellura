@@ -18,6 +18,7 @@ import {
   specialStructuresForChunk,
   structureBlocks,
 } from "../gameplay/structures.js";
+import { storySites } from "../gameplay/storySites.js";
 
 const CS = CHUNK_SIZE;
 const idx = (x, y, z) => (y << 8) | (z << 4) | x;
@@ -136,6 +137,11 @@ export class WorldGenerator {
       flowerRed: blockByName("flower_red").id,
       flowerYellow: blockByName("flower_yellow").id,
       deadBush: blockByName("dead_bush").id,
+      chest: blockByName("chest").id,
+      torch: blockByName("torch").id,
+      faro: blockByName("faro").id,
+      cobblestone: blockByName("cobblestone").id,
+      planks: blockByName("planks_oak").id,
     };
 
     // 1. Columna base
@@ -245,6 +251,8 @@ export class WorldGenerator {
     this._placeRuins(blocks, heights, baseX, baseZ, B);
     // 6b. Cámaras de guardianes y Altar del Latido (0.5)
     this._placeSpecialStructures(blocks, baseX, baseZ, B);
+    // 6c. Sitios de historias paralelas (XVII)
+    this._placeStorySites(blocks, heights, baseX, baseZ, B);
 
     // 7. Vetas: posiciones compactas (x, y, z locales) para Escuchar y la brújula
     const veinIds = new Set([
@@ -307,6 +315,76 @@ export class WorldGenerator {
     }
   }
 
+  _placeStorySites(blocks, heights, baseX, baseZ, B) {
+    const H = WORLD_HEIGHT;
+    const sites = storySites(this.seed);
+    for (const s of sites) {
+      const lx = s.x - baseX;
+      const lz = s.z - baseZ;
+      if (lx < 2 || lx >= CS - 2 || lz < 2 || lz >= CS - 2) continue;
+      if (s.id === "linterna_apagada") {
+        const y = heights[lz * CS + lx];
+        if (y < SEA_LEVEL + 2 || y >= H - 5) continue;
+        const chest = B.chest ?? B.cobblestone;
+        const torch = B.torch ?? 0;
+        const cob = B.cobblestone;
+        // sendero pequeño y cofre
+        for (let dx = -1; dx <= 1; dx++)
+          for (let dz = -1; dz <= 1; dz++) {
+            const i = idx(lx + dx, y, lz + dz);
+            if (blocks[i] !== B.bedrock) blocks[i] = cob;
+          }
+        blocks[idx(lx, y + 1, lz)] = chest;
+        if (torch) blocks[idx(lx + 1, y + 1, lz)] = torch;
+        blocks[idx(lx - 1, y + 1, lz - 1)] = cob;
+      } else if (s.id === "faro_caido") {
+        const y = heights[lz * CS + lx];
+        if (y < SEA_LEVEL + 1 || y >= H - 6) continue;
+        const faro = B.faro ?? B.cobblestone;
+        const cob = B.cobblestone;
+        const gravel = B.gravel ?? B.cobblestone;
+        // faro caído (apagado) con escombros
+        for (let dx = -1; dx <= 1; dx++)
+          for (let dz = -1; dz <= 1; dz++) {
+            const b =
+              dx === 0 && dz === 0
+                ? cob
+                : hash3(s.x + dx, y, s.z + dz, this.seed) < 0.5
+                  ? gravel
+                  : cob;
+            const i = idx(lx + dx, y, lz + dz);
+            if (blocks[i] !== B.bedrock) blocks[i] = b;
+          }
+        blocks[idx(lx, y + 1, lz)] = faro;
+        blocks[idx(lx + 1, y + 1, lz)] = gravel;
+      } else if (s.id === "cuaderno_mojado") {
+        // campamento en profundidad de Mares Huecos
+        const layers = getLayers();
+        const mares = layers.find((l) => l.id === "mares");
+        if (!mares) continue;
+        const y = Math.max(mares.minY + 4, Math.min(mares.maxY - 4, -20));
+        const cob = B.cobblestone;
+        const plank = B.planks ?? B.cobblestone;
+        const chest = B.chest ?? B.cobblestone;
+        for (let dx = -2; dx <= 2; dx++)
+          for (let dz = -2; dz <= 2; dz++) {
+            const wx = lx + dx,
+              wz = lz + dz;
+            if (wx < 0 || wx >= CS || wz < 0 || wz >= CS) continue;
+            for (let dy = 0; dy <= 3; dy++) {
+              const wy = y + dy;
+              if (wy < 2 || wy >= H - 2) continue;
+              const border = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+              const id = dy === 0 ? plank : border ? (dy < 3 ? cob : 0) : 0;
+              if (dy === 0 || border) blocks[idx(wx, wy, wz)] = id || B.air;
+              else blocks[idx(wx, wy, wz)] = B.air;
+            }
+          }
+        blocks[idx(lx, y + 1, lz)] = chest;
+        blocks[idx(lx + 1, y + 1, lz)] = B.torch ?? 0;
+      }
+    }
+  }
   _placeSpecialStructures(blocks, baseX, baseZ, B) {
     const H = WORLD_HEIGHT;
     const structures = specialStructuresForChunk(
