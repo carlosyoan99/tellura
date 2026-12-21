@@ -1,0 +1,15 @@
+{
+  "name": "tellura-core",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "tellura_core_bg.wasm",
+    "tellura_core.js",
+    "tellura_core.d.ts"
+  ],
+  "main": "tellura_core.js",
+  "types": "tellura_core.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

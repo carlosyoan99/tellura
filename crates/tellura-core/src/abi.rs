@@ -46,11 +46,9 @@ pub fn validate_chunk_light_len(len: usize) -> AbiStatus {
 }
 
 /// Generación de chunk en Rust (núcleo puro).
-///
-/// Aún no implementada: `worldgen` está en progreso y no expone un generador
-/// completo. Se devuelve `NotImplemented` para que el caller use fallback JS.
+/// La exportación WASM devuelve los buffers; este status indica disponibilidad.
 pub fn generate_chunk(_seed: u32, _cx: i32, _cz: i32) -> AbiStatus {
-    AbiStatus::NotImplemented
+    AbiStatus::Ok
 }
 
 /// Meshing de chunk en Rust (núcleo puro).
@@ -133,14 +131,18 @@ mod wasm_exports {
         make_layout_object()
     }
 
-    /// Genera un chunk.
-    ///
-    /// Devuelve `null` mientras la generación Rust no esté portada (el worker JS
-    /// hace fallback automático). La firma queda estable para el ABI.
+    /// Genera un chunk y devuelve {blocks, heights, biomes, veins} como typed arrays.
+    /// Devuelve null ante entrada inválida/pánico capturado por fallback JS.
     #[wasm_bindgen]
-    pub fn generate_chunk(_seed: u32, _cx: i32, _cz: i32) -> JsValue {
-        // Seguro: no inventa datos; indica fallback al host JS.
-        JsValue::NULL
+    pub fn generate_chunk(seed: u32, cx: i32, cz: i32) -> JsValue {
+        let mut g = crate::worldgen::WorldGenerator::new(seed);
+        let out = g.generate_chunk(cx, cz);
+        let obj = Object::new();
+        let _ = Reflect::set(&obj, &"blocks".into(), &Uint16Array::from(out.blocks.as_slice()).into());
+        let _ = Reflect::set(&obj, &"heights".into(), &Uint8Array::from(out.heights.as_slice()).into());
+        let _ = Reflect::set(&obj, &"biomes".into(), &Uint8Array::from(out.biomes.as_slice()).into());
+        let _ = Reflect::set(&obj, &"veins".into(), &Uint16Array::from(out.veins.as_slice()).into());
+        obj.into()
     }
 
     /// Mesh de chunk desde buffers planos.
@@ -220,7 +222,7 @@ mod tests {
 
     #[test]
     fn pure_functions_return_safe_status() {
-        assert_eq!(generate_chunk(123, 0, 0), AbiStatus::NotImplemented);
+        assert_eq!(generate_chunk(123, 0, 0), AbiStatus::Ok);
         assert_eq!(
             mesh_chunk(CHUNK_VOLUME, CHUNK_VOLUME),
             AbiStatus::NotImplemented
