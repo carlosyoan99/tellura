@@ -100,7 +100,15 @@ import {
   serializeStory,
   sanitizeStory,
   applyStoryEvent,
+  computeEpilogue,
 } from "../story/Story.js";
+import {
+  guardianDef,
+  guardianByAltar,
+  guardianOfferText,
+  hasOffer,
+  takeOffer,
+} from "../gameplay/guardians.js";
 import { EventDirector } from "../story/EventDirector.js";
 import { syncJournal, updateJournal } from "../story/Journal.js";
 import { evaluateAchievements } from "../story/achievements.js";
@@ -687,52 +695,8 @@ export class Game {
     return max;
   }
 
-  _guardianDef(id) {
-    const defs = {
-      golem_de_musgo: {
-        id: "golem_de_musgo",
-        name: "Gólem de musgo",
-        altar: "altar_guardian_raices",
-        seed: "semilla_vena_1",
-        offers: { farol_portatil: 1, polvo_espora: 6 },
-        first:
-          "Recuerdo la tierra antes del primer paso. Tómala con cuidado: es lo único que no se repone.",
-        again: "Vuelves. La tierra también.",
-      },
-      tejedora_madre: {
-        id: "tejedora_madre",
-        name: "Tejedora madre",
-        altar: "altar_guardian_mares",
-        seed: "semilla_vena_2",
-        offers: { hilo: 8, lumita: 1 },
-        first:
-          "Escuché al sueño y el sueño me escuchó. Llévate su ritmo; que no se te enrede.",
-        again: "Aún guardo el eco de tu pisada.",
-      },
-      coloso_de_cuarzo: {
-        id: "coloso_de_cuarzo",
-        name: "Coloso de cuarzo",
-        altar: "altar_guardian_corazon",
-        seed: "semilla_vena_3",
-        offers: { fragmento_cuarzo: 4, esencia_raiz: 3, telurita: 1 },
-        first:
-          "Quise que latiera a mi paso. Aprende de mi error: el fuego no se manda.",
-        again: "No me pidas perdón. Pídeselo a él, cuando lata.",
-      },
-    };
-    return defs[id] ?? null;
-  }
-
-  _guardianByAltar(blockName) {
-    for (const id of ["golem_de_musgo", "tejedora_madre", "coloso_de_cuarzo"]) {
-      const d = this._guardianDef(id);
-      if (d && d.altar === blockName) return d;
-    }
-    return null;
-  }
-
   onGuardianSurrender(mob) {
-    const def = this._guardianDef(mob.typeId);
+    const def = guardianDef(mob.typeId);
     if (!def) return;
     const g = (this.story.guardians[def.id] =
       this.story.guardians[def.id] &&
@@ -762,7 +726,7 @@ export class Game {
   }
 
   onGuardianTalk(mob) {
-    const def = this._guardianDef(mob.typeId);
+    const def = guardianDef(mob.typeId);
     if (!def) return;
     const g = this.story.guardians[def.id];
     const inv = Math.max(0, Number(g?.invocations) || 0);
@@ -788,7 +752,7 @@ export class Game {
   }
 
   useGuardianAltar(hit, def) {
-    const gd = this._guardianByAltar(def.name);
+    const gd = guardianByAltar(def.name);
     if (!gd) return;
     // Si ya hay guardián rendido cerca, hablar.
     const near = this.entities.mobs.find(
@@ -805,16 +769,11 @@ export class Game {
       return;
     }
     // Comprobar ofrenda
-    for (const [id, n] of Object.entries(gd.offers)) {
-      if (this._countItem(id) < n) {
-        const names = Object.entries(gd.offers)
-          .map(([k, v]) => `${v} ${getItem(k)?.name ?? k}`)
-          .join(" + ");
-        this.hud.toast(`Ofrenda: ${names}`);
-        return;
-      }
+    if (!hasOffer(this.inventory, gd)) {
+      this.hud.toast(`Ofrenda: ${guardianOfferText(gd)}`);
+      return;
     }
-    for (const [id, n] of Object.entries(gd.offers)) this._takeItem(id, n);
+    takeOffer(this.inventory, gd);
     const mob = this.entities.spawnMob(
       gd.id,
       hit.x + 0.5,

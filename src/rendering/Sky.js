@@ -506,6 +506,14 @@ export class Sky {
     this._underwater = false;
     this._state = skyState(0, DAY_LENGTH);
     this.ending = false;
+    // Colores cacheados para el final (evita allocs por frame).
+    this._endZenith = new THREE.Color("#7a5a8a");
+    this._endHorizon = new THREE.Color("#f0b07a");
+    this._endMid = new THREE.Color("#c98ab0");
+    this._endFog = new THREE.Color("#d8a0a8");
+    this._endLight = new THREE.Color("#ffd8c0");
+    this._endSun = new THREE.Color("#ffccaa");
+    this._endSunFog = new THREE.Color("#f0b090");
   }
 
   /** Avanza el tiempo y actualiza uniformes del cielo. */
@@ -534,13 +542,13 @@ export class Sky {
 
     if (this.ending) {
       // Final canónico: cielo cálido y violeta permanente.
-      this.zenith.lerp(new THREE.Color("#7a5a8a"), 0.65);
-      this.horizon.lerp(new THREE.Color("#f0b07a"), 0.7);
-      this.mid.lerp(new THREE.Color("#c98ab0"), 0.65);
-      this.fogColor.lerp(new THREE.Color("#d8a0a8"), 0.6);
-      this.lightColor.lerp(new THREE.Color("#ffd8c0"), 0.55);
-      this.sunColor.lerp(new THREE.Color("#ffccaa"), 0.5);
-      this.sunFogColor.lerp(new THREE.Color("#f0b090"), 0.6);
+      this.zenith.lerp(this._endZenith, 0.65);
+      this.horizon.lerp(this._endHorizon, 0.7);
+      this.mid.lerp(this._endMid, 0.65);
+      this.fogColor.lerp(this._endFog, 0.6);
+      this.lightColor.lerp(this._endLight, 0.55);
+      this.sunColor.lerp(this._endSun, 0.5);
+      this.sunFogColor.lerp(this._endSunFog, 0.6);
     }
 
     // Domo
