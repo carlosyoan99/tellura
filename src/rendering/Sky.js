@@ -580,12 +580,17 @@ export class Sky {
     this.moon.position.copy(cameraPos).addScaledVector(this.sunDir, -sunDist);
     this.moon.lookAt(cameraPos);
     this.moon.visible = st.moonVisible;
-    this.moon.material.opacity = st.moonOpacity;
+    // Fase lunar simple (8 días) para clima/noches más vivas.
+    const day = Math.floor(time / DAY_LENGTH);
+    const phase = ((day % 8) + 8) % 8;
+    const fullness = 1 - Math.abs(phase - 4) / 4; // 0 nueva, 1 llena
+    this.moon.material.opacity = st.moonOpacity * (0.35 + 0.65 * fullness);
     this.moon.material.color.set(st.moonDisc);
+    this.moon.scale.setScalar(0.75 + 0.25 * fullness);
     this.moonHalo.position.copy(this.moon.position);
     this.moonHalo.lookAt(cameraPos);
     this.moonHalo.visible = st.moonVisible;
-    this.moonHalo.material.opacity = st.moonHaloOpacity;
+    this.moonHalo.material.opacity = st.moonHaloOpacity * (0.3 + 0.7 * fullness);
 
     this.stars.position.copy(cameraPos);
     this.starMat.uniforms.uTime.value = time;
