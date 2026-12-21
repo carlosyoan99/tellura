@@ -81,6 +81,9 @@ export class Mob {
     this.lit = false;
     this._lastX = x;
     this._lastZ = z;
+    // Variante visual determinista (tamaño/tinte) para fauna más viva.
+    this.variant = Math.floor(rng() * 4);
+    this.scale = 0.9 + rng() * 0.2;
   }
 
   get hostile() {

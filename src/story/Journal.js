@@ -410,6 +410,8 @@ export const BESTIARY_NOTES = {
     "Neutral flotante de cueva. Si lo iluminas, te guía y suelta Luz de fanal.",
   cangrejo_lacustre:
     "Neutral de agua subterránea en Mares Huecos. Huye al ser herido.",
+  pez_brillo: "Pez pasivo de aguas y pantanos. Nada en cardúmenes pequeños.",
+  caracol_musgo: "Criatura lenta de cuevas húmedas. Deja restos de musgo.",
 };
 
 function ensureJournal(story) {

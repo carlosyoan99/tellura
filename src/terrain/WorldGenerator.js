@@ -142,6 +142,7 @@ export class WorldGenerator {
       faro: blockByName("faro").id,
       cobblestone: blockByName("cobblestone").id,
       planks: blockByName("planks_oak").id,
+      brownMushroom: blockByName("brown_mushroom")?.id ?? 0,
     };
 
     // 1. Columna base

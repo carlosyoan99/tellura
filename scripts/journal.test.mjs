@@ -52,11 +52,11 @@ function runEvents(seed, events) {
   return { story, done, milestones };
 }
 
-test("diario: catálogo de 15 encargos, 16 hitos y bestiario de 9 criaturas", () => {
+test("diario: catálogo de 15 encargos, 16 hitos y bestiario de 11 criaturas", () => {
   assert.equal(TASKS.length, 15);
   assert.equal(MILESTONES.length, 16);
-  assert.equal(MOB_IDS.length, 9);
-  assert.equal(bestiaryView(createStory()).length, 9);
+  assert.equal(MOB_IDS.length, 11);
+  assert.equal(bestiaryView(createStory()).length, 11);
   assert.equal(knownCreatureCount(createStory()), 0);
   // Todos los encargos dan Polvo de Veta y ninguno exige combate.
   for (const t of TASKS) {

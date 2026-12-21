@@ -252,7 +252,7 @@ function iconMaterial(id) {
 }
 
 function buildMob(typeId, atmo, glowTex, shadowTex, shadowGeo) {
-  const model = MODELS[typeId];
+  const model = MODELS[typeId] || MODELS.lanudo;
   const alpha = model.alpha ?? 1;
   const root = new THREE.Group();
   const body = new THREE.Group();
@@ -594,7 +594,7 @@ export class EntityRenderer {
 
     // Escala: respiración, aterrizaje y pulsos propios.
     const breathe = 1 + Math.sin(t * 2.0 + m.id) * 0.014;
-    let s = breathe;
+    let s = breathe * (m.scale || 1);
     if (model.glow) s *= 0.88 + 0.12 * Math.sin(t * 2.4);
     if (model.swell) {
       const f = m.type.fuse ? m.fuse / m.type.fuse.time : 0;

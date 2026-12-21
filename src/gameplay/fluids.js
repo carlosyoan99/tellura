@@ -276,7 +276,13 @@ export class FluidSimulator {
         const hard = this._solidReactionId(info, belowInfo);
         this._set(world, x, y - 1, z, hard, changes);
       } else if (belowInfo && belowInfo.kind === kind) {
-        if (!belowInfo.source && !belowInfo.falling) this.schedule(x, y - 1, z);
+        if (!belowInfo.source && !belowInfo.falling) {
+          const fallId = liquidBlockId(kind, 8, { falling: true });
+          if (belowId !== fallId)
+            this._set(world, x, y - 1, z, fallId, changes);
+        } else {
+          this.schedule(x, y - 1, z);
+        }
       } else if (
         belowId === 0 ||
         (getBlock(belowId).replaceable && !getBlock(belowId).liquid)

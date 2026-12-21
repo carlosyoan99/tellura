@@ -222,6 +222,34 @@ export const MOB_TYPES = {
     drops: [],
     seed: "semilla_vena_3",
   },
+
+  // ---- Vida marina / cueva ----
+  pez_brillo: {
+    id: "pez_brillo",
+    name: "Pez brillo",
+    kind: "neutral",
+    aquatic: true,
+    health: 4,
+    width: 0.5,
+    height: 0.35,
+    speed: 1.8,
+    fleeSpeed: 3.0,
+    spawn: { layers: ["mares", "altos"], maxLight: 15, weight: 3, water: true },
+    drops: [drop("carne_cruda", 1, 1, 0.8)],
+  },
+  caracol_musgo: {
+    id: "caracol_musgo",
+    name: "Caracol de musgo",
+    kind: "passive",
+    cave: true,
+    health: 6,
+    width: 0.6,
+    height: 0.5,
+    speed: 0.6,
+    fleeSpeed: 1.0,
+    weights: { [BIOME.FOREST]: 1, [BIOME.JUNGLE]: 1 },
+    drops: [drop("polvo_espora", 1, 2, 0.5)],
+  },
 };
 
 export const ALL_MOB_IDS = Object.keys(MOB_TYPES);

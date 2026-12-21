@@ -74,10 +74,12 @@ const run = (m, ctx, seconds, dt = 0.05) => {
 test("criaturas: datos coherentes (botín existe, pacíficas con bioma, hostiles con capa)", () => {
   assert.deepEqual(MOB_IDS.sort(), [
     "cangrejo_lacustre",
+    "caracol_musgo",
     "espectro_raiz",
     "espora",
     "fanal",
     "lanudo",
+    "pez_brillo",
     "pico",
     "tejedor",
     "trufero",
@@ -730,7 +732,7 @@ test("neutrales: Fanal en cuevas, Cangrejo en agua subterránea y reacción a la
     const s = findNeutralSpawn(lake, P, lcg(i + 3), 1);
     if (s) seenLake.add(s.typeId);
   }
-  assert.deepEqual([...seenLake], ["cangrejo_lacustre"]);
+  assert.deepEqual([...seenLake].sort(), ["cangrejo_lacustre", "pez_brillo"]);
 
   // Fanal iluminado: suelta Luz de fanal una sola vez y sigue a Runa
   const { w, g } = flat({ range: 2 });
