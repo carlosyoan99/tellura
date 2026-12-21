@@ -186,6 +186,8 @@ export class WorldGenerator {
     this._placeLumitaVeins(blocks, baseX, baseZ, B);
     // 3b. Rocas propias de las capas profundas (Raíces, Mares Huecos, Corazón)
     this._placeDeepRocks(blocks, baseX, baseZ, B);
+    // 3c. Cuevas vivas: charcos, musgo y vetas expuestas con identidad por capa
+    this._dressCaves(blocks, heights, baseX, baseZ, B);
     // 4. Árboles y cactus (con margen para hojas que cruzan el borde)
     this._placeTrees(blocks, heights, biomes, baseX, baseZ, B);
     // 5. Vegetación baja
@@ -630,6 +632,74 @@ export class WorldGenerator {
           } else if (raices && y >= raices.minY && y <= raices.maxY) {
             const v = n.noise3(wx * 0.15 + 12, y * 0.15 + 37, wz * 0.15 - 23);
             if (v > 0.18) blocks[idx(x, y, z)] = B.piedraPalida;
+          }
+        }
+      }
+    }
+  }
+
+  /** Da vida a cuevas por capa: musgo/grietas en Raíces, charcos en Mares, lava en Corazón. */
+  _dressCaves(blocks, heights, baseX, baseZ, B) {
+    const H = WORLD_HEIGHT;
+    const layers = getLayers();
+    const raices = layers.find((l) => l.id === "raices");
+    const mares = layers.find((l) => l.id === "mares");
+    const corazon = layers.find((l) => l.id === "corazon");
+    const moss = blockByName("mossy_cobblestone")?.id ?? B.cobblestone;
+    for (let z = 0; z < CS; z++) {
+      for (let x = 0; x < CS; x++) {
+        const wx = baseX + x;
+        const wz = baseZ + z;
+        const surface = heights[z * CS + x];
+        const top = Math.min(surface - 3, H - 2);
+        for (let y = 6; y <= top; y++) {
+          const i = idx(x, y, z);
+          const cur = blocks[i];
+          if (cur !== 0) continue; // solo aire de cueva
+          const below = blocks[idx(x, y - 1, z)];
+          const above = y + 1 < H ? blocks[idx(x, y + 1, z)] : 0;
+          if (below === 0 || below === B.water || below === B.lava) continue;
+          const gate = hash3(wx, y, wz, this.seed ^ 0xcafe);
+
+          // Charcos en Mares Huecos
+          if (mares && y >= mares.minY && y <= mares.maxY) {
+            if (gate < 0.012 && below !== B.water) {
+              // pequeño charco si hay depresión local
+              const left = x > 0 ? blocks[idx(x - 1, y, z)] : 1;
+              const right = x < CS - 1 ? blocks[idx(x + 1, y, z)] : 1;
+              const front = z > 0 ? blocks[idx(x, y, z - 1)] : 1;
+              const back = z < CS - 1 ? blocks[idx(x, y, z + 1)] : 1;
+              const walls = [left, right, front, back].filter((v) => v !== 0).length;
+              if (walls >= 2) blocks[i] = B.water;
+            } else if (gate > 0.992 && (below === B.stone || below === B.arenaUmbria)) {
+              blocks[idx(x, y - 1, z)] = moss;
+            }
+            continue;
+          }
+
+          // Raíces: musgo y grava en suelo de cueva
+          if (raices && y >= raices.minY && y <= raices.maxY) {
+            if (
+              gate < 0.02 &&
+              (below === B.stone || below === B.dirt || below === B.piedraPalida)
+            ) {
+              blocks[idx(x, y - 1, z)] = gate < 0.008 ? B.gravel : moss;
+            }
+            continue;
+          }
+
+          // Corazón: lava ocasional en hendiduras profundas
+          if (corazon && y >= corazon.minY && y <= Math.min(corazon.maxY, -30)) {
+            if (gate < 0.01) {
+              const left = x > 0 ? blocks[idx(x - 1, y, z)] : 1;
+              const right = x < CS - 1 ? blocks[idx(x + 1, y, z)] : 1;
+              const front = z > 0 ? blocks[idx(x, y, z - 1)] : 1;
+              const back = z < CS - 1 ? blocks[idx(x, y, z + 1)] : 1;
+              const walls = [left, right, front, back].filter((v) => v !== 0).length;
+              if (walls >= 2 && below !== B.lava) blocks[i] = B.lava;
+            } else if (gate > 0.994 && (below === B.stone || below === B.basalto)) {
+              blocks[idx(x, y - 1, z)] = B.cobblestone;
+            }
           }
         }
       }
