@@ -225,14 +225,22 @@ export class WorldGenerator {
                   ? 0.85
                   : 0.65;
         if (surf === B.grass) {
+          const r2 = hash2(wx, wz, this.seed ^ 0x77cc);
           if (r < bi.flowerChance) {
-            const flower =
-              hash2(wx, wz, this.seed ^ 0x77cc) < 0.5
-                ? B.flowerYellow
-                : B.flowerRed;
+            const flower = r2 < 0.5 ? B.flowerYellow : B.flowerRed;
             blocks[idx(x, h + 1, z)] = flower;
           } else if (r < bi.flowerChance + bi.grassChance * grassMul) {
             blocks[idx(x, h + 1, z)] = B.grassPlant;
+          } else if (
+            (biomeId === BIOME.SWAMP ||
+              biomeId === BIOME.FOREST ||
+              biomeId === BIOME.JUNGLE) &&
+            r2 < 0.012 &&
+            B.brownMushroom
+          ) {
+            blocks[idx(x, h + 1, z)] = B.brownMushroom;
+          } else if (biomeId === BIOME.SWAMP && r2 > 0.985) {
+            blocks[idx(x, h + 1, z)] = B.deadBush;
           }
         } else if (surf === B.sand && biomeId === BIOME.DESERT) {
           if (r < bi.cactusChance) {
@@ -740,10 +748,9 @@ export class WorldGenerator {
           if (below === 0 || below === B.water || below === B.lava) continue;
           const gate = hash3(wx, y, wz, this.seed ^ 0xcafe);
 
-          // Charcos en Mares Huecos
+          // Charcos en Mares Huecos (bioma húmedo/luminoso)
           if (mares && y >= mares.minY && y <= mares.maxY) {
             if (gate < 0.012 && below !== B.water) {
-              // pequeño charco si hay depresión local
               const left = x > 0 ? blocks[idx(x - 1, y, z)] : 1;
               const right = x < CS - 1 ? blocks[idx(x + 1, y, z)] : 1;
               const front = z > 0 ? blocks[idx(x, y, z - 1)] : 1;
@@ -757,15 +764,39 @@ export class WorldGenerator {
               (below === B.stone || below === B.arenaUmbria)
             ) {
               blocks[idx(x, y - 1, z)] = moss;
+            } else if (
+              gate > 0.985 &&
+              gate < 0.99 &&
+              B.brownMushroom &&
+              above === 0 &&
+              (below === B.stone || below === B.arenaUmbria)
+            ) {
+              blocks[i] = B.brownMushroom;
             }
             continue;
           }
 
           // Raíces: bioma de cuevas (musgo/hongo/rocoso)
           if (raices && y >= raices.minY && y <= raices.maxY) {
-            const biomeNoise = hash3((wx / 18) | 0, (y / 10) | 0, (wz / 18) | 0, this.seed ^ 0x77);
-            if ((below === B.stone || below === B.dirt || below === B.piedraPalida) && gate < 0.03) {
-              if (biomeNoise > 0.7 && B.brownMushroom && gate > 0.018 && gate < 0.028 && above === 0) {
+            const biomeNoise = hash3(
+              (wx / 18) | 0,
+              (y / 10) | 0,
+              (wz / 18) | 0,
+              this.seed ^ 0x77,
+            );
+            if (
+              (below === B.stone ||
+                below === B.dirt ||
+                below === B.piedraPalida) &&
+              gate < 0.03
+            ) {
+              if (
+                biomeNoise > 0.7 &&
+                B.brownMushroom &&
+                gate > 0.018 &&
+                gate < 0.028 &&
+                above === 0
+              ) {
                 blocks[idx(x, y - 1, z)] = B.dirt;
                 blocks[i] = B.brownMushroom;
               } else {

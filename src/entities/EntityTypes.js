@@ -247,7 +247,12 @@ export const MOB_TYPES = {
     height: 0.5,
     speed: 0.6,
     fleeSpeed: 1.0,
-    spawn: { layers: ["raices", "mares"], maxLight: 7, weight: 2, water: false },
+    spawn: {
+      layers: ["raices", "mares"],
+      maxLight: 7,
+      weight: 2,
+      water: false,
+    },
     drops: [drop("polvo_espora", 1, 2, 0.5)],
   },
 };
