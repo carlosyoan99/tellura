@@ -717,9 +717,7 @@ export class Game {
         });
       } else {
         // No se marca como entregada: el jugador debe liberar espacio y volver.
-        this.hud.toast(
-          `${def.name}: "Lleva esto... pero no tienes espacio."`,
-        );
+        this.hud.toast(`${def.name}: "Lleva esto... pero no tienes espacio."`);
         this.audio?.play("discover");
         return;
       }
@@ -1124,7 +1122,23 @@ export class Game {
 
     const near = nearVeins(this.world, p.pos.x, p.pos.y, p.pos.z, 24, 1)[0];
     if (!near) {
-      if (unreadRuin) {
+      const faro = nearestFaroWithin(this.story.faros, p.pos, 800);
+      if (faro) {
+        const dx = faro.x + 0.5 - p.pos.x;
+        const dz = faro.z + 0.5 - p.pos.z;
+        const sin = Math.sin(p.yaw),
+          cos = Math.cos(p.yaw);
+        const fwd = -sin * dx - cos * dz,
+          right = cos * dx - sin * dz;
+        const ang = Math.atan2(right, fwd);
+        const arrows = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
+        const idx = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
+        const dist = Math.round(Math.hypot(dx, dz));
+        const vib = unreadRuin
+          ? ` · eco a ${Math.round(unreadRuin.distance)} m`
+          : "";
+        this.hud.setCompass?.(`Brújula: Faro ${arrows[idx]} ${dist} m${vib}`);
+      } else if (unreadRuin) {
         const d = Math.round(unreadRuin.distance);
         this.hud.setCompass?.(`Brújula de veta · vibra (eco a ${d} m)`);
       } else {

@@ -203,6 +203,18 @@ export class WorldGenerator {
         const biomeId = biomes[ci];
         const bi = this._biomeInfo(biomeId, B);
         const r = hash2(wx, wz, this.seed ^ 0x55aa);
+        // Densidad local: menos hierba en llanuras abiertas (mejor FPS/silueta),
+        // más presencia en bosque/jungla/pantano.
+        const grassMul =
+          biomeId === BIOME.PLAINS
+            ? 0.45
+            : biomeId === BIOME.SAVANNA
+              ? 0.35
+              : biomeId === BIOME.SNOWY_TUNDRA
+                ? 0.2
+                : biomeId === BIOME.FOREST || biomeId === BIOME.JUNGLE
+                  ? 0.85
+                  : 0.65;
         if (surf === B.grass) {
           if (r < bi.flowerChance) {
             const flower =
@@ -210,7 +222,7 @@ export class WorldGenerator {
                 ? B.flowerYellow
                 : B.flowerRed;
             blocks[idx(x, h + 1, z)] = flower;
-          } else if (r < bi.flowerChance + bi.grassChance) {
+          } else if (r < bi.flowerChance + bi.grassChance * grassMul) {
             blocks[idx(x, h + 1, z)] = B.grassPlant;
           }
         } else if (surf === B.sand && biomeId === BIOME.DESERT) {
@@ -218,9 +230,11 @@ export class WorldGenerator {
             const ch = 1 + Math.floor(hash2(wx, wz, this.seed ^ 0x99ee) * 3);
             for (let k = 1; k <= ch; k++)
               if (h + k < H) blocks[idx(x, h + k, z)] = B.cactus;
-          } else if (r < bi.cactusChance + 0.01) {
+          } else if (r < bi.cactusChance + 0.008) {
             blocks[idx(x, h + 1, z)] = B.deadBush;
           }
+        } else if (surf === B.sand && biomeId === BIOME.BEACH && r < 0.006) {
+          blocks[idx(x, h + 1, z)] = B.deadBush;
         }
       }
     }
@@ -636,11 +650,11 @@ export class WorldGenerator {
         const r = hash2(wx, wz, this.seed ^ 0x1234);
         // Bosques más densos en grupos
         const density =
-          0.6 + 0.8 * (this.nDetail.noise2(wx / 28, wz / 28) + 0.5);
+          0.55 + 0.75 * (this.nDetail.noise2(wx / 28, wz / 28) + 0.5);
         if (r > bi.treeChance * density) continue;
-        // Evitar árboles junto a otros demasiado pegados
+        // Evitar árboles junto a otros demasiado pegados (menos densidad = mejor FPS en superficie)
         const r2 = hash2(wx, wz, this.seed ^ 0x4321);
-        if (r2 < 0.35) continue;
+        if (r2 < 0.42) continue;
         this._buildTree(
           blocks,
           wx,

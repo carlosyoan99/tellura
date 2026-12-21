@@ -78,7 +78,7 @@ export const FIXED_DT = 1 / 60;
 
 // Render
 export const DEFAULT_RENDER_DISTANCE = 6;
-export const MAX_RENDER_DISTANCE = 12;
+export const MAX_RENDER_DISTANCE = 10;
 export const FOV = 72;
 
 // Guardado
