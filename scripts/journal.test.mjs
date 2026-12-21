@@ -52,9 +52,9 @@ function runEvents(seed, events) {
   return { story, done, milestones };
 }
 
-test("diario: catálogo de 15 encargos, 6 hitos y bestiario de 9 criaturas", () => {
+test("diario: catálogo de 15 encargos, 16 hitos y bestiario de 9 criaturas", () => {
   assert.equal(TASKS.length, 15);
-  assert.equal(MILESTONES.length, 6);
+  assert.equal(MILESTONES.length, 16);
   assert.equal(MOB_IDS.length, 9);
   assert.equal(bestiaryView(createStory()).length, 9);
   assert.equal(knownCreatureCount(createStory()), 0);
@@ -261,8 +261,8 @@ test("diario: hitos permanentes, recompensas e idempotencia", () => {
   story.ruinsRead = [1, 2, 3, 4, 5];
 
   const first = evaluateMilestones(story);
-  assert.equal(first.length, 6);
-  assert.equal(story.journal.milestones.length, 6);
+  assert.equal(first.length, 8);
+  assert.equal(story.journal.milestones.length, 8);
   assert.equal(story.journal.polvo, 350);
   assert.ok(story.journal.unlocks.includes("receta_cosmetica"));
   assert.ok(story.journal.unlocks.includes("estandarte"));

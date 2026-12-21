@@ -1382,12 +1382,33 @@ export class Game {
       if (evt.seconds >= 1 && !this.story.flags.escuchado) {
         this.story.flags.escuchado = true;
       }
+      const layer = layerAt(Math.floor(this.player.pos.y)).id;
+      if (evt.seconds >= 2 && layer === "corazon")
+        this.story.flags.historia_eco_corazon = true;
+      if (evt.seconds >= 2 && layer === "raices" && this._heldLight > 0)
+        this.story.flags.historia_nido = true;
     });
     this.events.on("amanecer", (evt) => {
       this.hud.toast(`Amanece · Día ${evt.day}`);
     });
     this.events.on("veta_fertilizada", () => {
       this.hud.toast("La espora fecunda una veta cercana");
+    });
+    this.events.on("receta", (evt) => {
+      if (evt?.id === "farol_portatil")
+        this.story.flags.historia_linterna = true;
+    });
+    this.events.on("ruina_leida", (evt) => {
+      if (evt?.id === 4) this.story.flags.historia_cuaderno = true;
+      if (evt?.id === 5) this.story.flags.historia_marca = true;
+    });
+    this.events.on("faro_encendido", () => {
+      if ((this.story.decisions?.faros?.lit ?? 0) >= 2)
+        this.story.flags.historia_faro_caido = true;
+    });
+    this.events.on("veta_rebrota", () => {
+      this.story.flags.veta_rebroto = true;
+      this.story.flags.historia_vigilia = true;
     });
   }
 
@@ -1719,6 +1740,7 @@ export class Game {
     if (next.done) {
       this.story.journal.polvo =
         (Number(this.story.journal.polvo) || 0) + (def.rewardPolvo || 0);
+      this.story.flags[`encuentro_${def.id}`] = true;
       this.hud.toast(
         `${def.name}: encuentro completado (+${def.rewardPolvo} polvo).`,
       );
