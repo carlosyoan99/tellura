@@ -92,7 +92,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - **0.3 visual (Fase 7):** partículas de rotura/colocación/golpe y pulido de iluminación/nubes/criaturas hechos; falta sacudida opcional de cámara (con reduced-motion), feedback de comer/daño y más identidad visual en juego.
 - **Luz:** cálculo local hecho en el worker (`computeLocalLight`); bordes en hilo principal (~0,3 ms mediana, ~5 ms p95). Medición en navegador pendiente por el autor.
 - **Sonido:** base procedural hecha (0.3); falta mezcla fina por bioma/profundidad, más variantes, subtítulos/accesibilidad y ajustes avanzados (0.6/0.9).
-- **Encuentros del Director:** anunciados y registrados, pero sin mecánicas completas de seguimiento/comida/guía/recompensa (Trufo, Zorro guía, Fanal perdida).
+- **Encuentros del Director:** base jugable implementada (Trufo/Zorro guía/Fanal con progreso y recompensa); falta pulir variantes y señalización.
 - **Mundo vivo:** sin partículas, sin cría/reproducción, sin clima/luna, sin fluidos dinámicos completos.
 - **Accesibilidad:** falta paletas daltonismo, subtítulos de audio, opciones de movimiento/fotosensibilidad y escala UI.
 - **Guardado/plataforma:** falta exportar/importar `.tellura`; faltan flujos CI de release por bump de versión; Android no configurado.
