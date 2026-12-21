@@ -9,8 +9,9 @@ export async function loadWasmCore() {
   if (!corePromise) {
     corePromise = (async () => {
       try {
-        // Convención futura: /wasm/tellura_core.js generado por wasm-pack.
-        const mod = await import(/* @vite-ignore */ "/wasm/tellura_core.js");
+        // Cargado desde /public en runtime; string no literal para que Vite no lo analice.
+        const wasmUrl = `${location.origin}/wasm/tellura_core.js`;
+        const mod = await import(/* @vite-ignore */ wasmUrl);
         if (typeof mod.default === "function") await mod.default();
         const version = mod.abi_version?.();
         if (version !== 1) return null;
