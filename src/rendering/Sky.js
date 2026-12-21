@@ -726,9 +726,10 @@ export class Sky {
         pos[i * 3] = (Math.random() - 0.5) * 48;
         pos[i * 3 + 2] = (Math.random() - 0.5) * 48;
       } else {
-        if (kind === "snow" && !reduce) {
-          pos[i * 3] += Math.sin(time * 0.7 + i) * 0.003;
-          pos[i * 3 + 2] += Math.cos(time * 0.6 + i) * 0.003;
+        if (!reduce) {
+          const wind = kind === "rain" ? 0.01 : 0.003;
+          pos[i * 3] += Math.sin(time * 0.5 + i * 0.1) * wind;
+          pos[i * 3 + 2] += Math.cos(time * 0.4 + i * 0.13) * wind * 0.5;
         }
       }
       pos[i * 3 + 1] = y;

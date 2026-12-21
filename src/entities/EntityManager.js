@@ -297,12 +297,22 @@ export class EntityManager {
     const P = ctx.player,
       c = this.counts(P);
     const daylight = ctx.daylight ?? 1;
+    const rd = Number(ctx.renderDistance) || 6;
+    const loadFactor = rd >= 10 ? 0.45 : rd >= 8 ? 0.7 : 1;
+    const surfaceFactor = ctx.surface ? 0.75 : 1;
 
-    if (c.passive < CAPS.passive && (this.warmup > 0 || this.rng() < 0.5)) {
+    const passiveCap = Math.max(
+      2,
+      Math.floor(CAPS.passive * loadFactor * surfaceFactor),
+    );
+    if (
+      c.passive < passiveCap &&
+      (this.warmup > 0 || this.rng() < 0.5 * loadFactor)
+    ) {
       const s = findPassiveSpawn(this.world, P.x, P.z, this.rng, daylight);
       if (s) {
-        const pack = 1 + Math.floor(this.rng() * 3);
-        for (let k = 0; k < pack && c.passive + k < CAPS.passive; k++) {
+        const pack = 1 + Math.floor(this.rng() * 2);
+        for (let k = 0; k < pack && c.passive + k < passiveCap; k++) {
           this.spawnMob(
             s.typeId,
             s.x + (this.rng() - 0.5) * 3,

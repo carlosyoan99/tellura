@@ -102,6 +102,10 @@ export class Hud {
     this.optSubtitles = $("opt-subtitles");
     this.optUiScale = $("opt-ui-scale");
     this.optColorblind = $("opt-colorblind");
+    this.bindListen = $("bind-listen");
+    this.bindJournal = $("bind-journal");
+    this.bindInv = $("bind-inv");
+    this.bindHint = $("bind-hint");
     if (this.optVolume) {
       const raw = Number(this.game.settings.get("volume"));
       const pct = Math.round(
@@ -415,7 +419,51 @@ export class Hud {
         apply();
       });
     }
+    this._bindKeyRemap();
     apply();
+  }
+
+  _bindKeyRemap() {
+    const s = this.game.settings;
+    const labels = {
+      listen: "Escuchar",
+      journal: "Diario",
+      inventory: "Inventario",
+    };
+    const pretty = (code) =>
+      String(code || "")
+        .replace("Key", "")
+        .replace("Digit", "");
+    const refresh = () => {
+      const kb = s.get("keybinds") || {};
+      if (this.bindListen)
+        this.bindListen.textContent = `Escuchar: ${pretty(kb.listen || "KeyQ")}`;
+      if (this.bindJournal)
+        this.bindJournal.textContent = `Diario: ${pretty(kb.journal || "KeyJ")}`;
+      if (this.bindInv)
+        this.bindInv.textContent = `Inventario: ${pretty(kb.inventory || "KeyE")}`;
+    };
+    const capture = (action) => {
+      if (this.bindHint) this.bindHint.textContent = "Pulsa una tecla...";
+      const onKey = (e) => {
+        e.preventDefault();
+        window.removeEventListener("keydown", onKey, true);
+        if (e.code === "Escape") {
+          if (this.bindHint) this.bindHint.textContent = "";
+          return;
+        }
+        const kb = { ...(s.get("keybinds") || {}) };
+        kb[action] = e.code;
+        s.set("keybinds", kb);
+        if (this.bindHint) this.bindHint.textContent = "";
+        refresh();
+      };
+      window.addEventListener("keydown", onKey, true);
+    };
+    this.bindListen?.addEventListener("click", () => capture("listen"));
+    this.bindJournal?.addEventListener("click", () => capture("journal"));
+    this.bindInv?.addEventListener("click", () => capture("inventory"));
+    refresh();
   }
 
   subtitleAudio(text) {

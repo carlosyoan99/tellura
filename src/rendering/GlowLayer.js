@@ -109,13 +109,16 @@ export class GlowLayer {
   sync(world, camPos, dt, time) {
     this._scan -= dt;
     const moved = camPos.distanceToSquared(this._last) > 16;
+    const reduced =
+      typeof document !== "undefined" &&
+      document.body?.classList?.contains("reduced-motion");
     if (world && (this._scan <= 0 || moved)) {
-      this._scan = 0.35;
+      this._scan = reduced ? 0.8 : 0.45;
       this._last.copy(camPos);
       const sources = collectGlowSources(world, camPos, {
-        radius: 24,
-        vertical: 11,
-        max: this.max,
+        radius: 20,
+        vertical: 10,
+        max: reduced ? Math.min(this.max, 18) : this.max,
       });
       this._assign(sources, camPos);
     } else if (!world) {

@@ -641,6 +641,8 @@ export class Game {
     c.latido = this.world.latido;
     c.latidoActive = latidoActive(this.story, this.time);
     c.ending = !!this.story.flags.ending;
+    c.renderDistance = this.settings.get("renderDistance");
+    c.surface = layerAt(Math.floor(p.pos.y)).id === "altos";
     const stack = this.inventory.slots[this.interaction.slot];
     const held = stack ? heldLightOf(getItem(stack.id)) : 0;
     this._heldLight = held;
