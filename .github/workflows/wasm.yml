@@ -1,0 +1,30 @@
+name: WASM
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "crates/tellura-core/**"
+      - ".github/workflows/wasm.yml"
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install wasm-pack
+        run: cargo install wasm-pack --locked
+      - name: Build wasm
+        run: |
+          cd crates/tellura-core
+          wasm-pack build --target web --out-dir ../../public/wasm --features wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tellura-wasm
+          path: public/wasm
