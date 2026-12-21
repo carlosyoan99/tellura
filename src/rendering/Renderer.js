@@ -191,8 +191,20 @@ export class Renderer {
       u.uMoonStrength.value = sky.moonStrength;
       u.uNightAmbient.value.copy(sky.nightAmbient);
       const rd = opts.renderDistance ?? 6;
-      const far = Math.max(24, rd * 16 - 2);
-      u.uFogNear.value = far * 0.62;
+      let far = Math.max(24, rd * 16 - 2);
+      let near = far * 0.62;
+      const w = sky.weather;
+      if (w === "fog") {
+        far *= 0.55;
+        near = far * 0.25;
+      } else if (w === "rain") {
+        far *= 0.82;
+        near = far * 0.45;
+      } else if (w === "snow") {
+        far *= 0.75;
+        near = far * 0.4;
+      }
+      u.uFogNear.value = near;
       u.uFogFar.value = far;
     }
     u.uDay.value = sky.daylight;

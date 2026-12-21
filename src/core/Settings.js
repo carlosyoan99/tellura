@@ -3,7 +3,12 @@ const KEY = "tellura.settings";
 const WORLD_HEIGHTS = new Set([128, 192, 256]);
 const LATIDOS = new Set(["explorador", "prospector"]);
 
-const COLORBLIND = new Set(["none", "protanopia", "deuteranopia", "tritanopia"]);
+const COLORBLIND = new Set([
+  "none",
+  "protanopia",
+  "deuteranopia",
+  "tritanopia",
+]);
 
 const DEFAULTS = {
   renderDistance: 6,
@@ -25,6 +30,11 @@ const DEFAULTS = {
   subtitles: true,
   uiScale: 1,
   colorblind: "none",
+  keybinds: {
+    listen: "KeyQ",
+    journal: "KeyJ",
+    inventory: "KeyE",
+  },
 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -61,7 +71,25 @@ export function sanitizeSettings(raw) {
   out.photosensitive = bool(src.photosensitive, DEFAULTS.photosensitive);
   out.subtitles = bool(src.subtitles, DEFAULTS.subtitles);
   out.uiScale = clamp(num(src.uiScale, DEFAULTS.uiScale), 0.85, 1.3);
-  out.colorblind = COLORBLIND.has(src.colorblind) ? src.colorblind : DEFAULTS.colorblind;
+  out.colorblind = COLORBLIND.has(src.colorblind)
+    ? src.colorblind
+    : DEFAULTS.colorblind;
+  const kb =
+    src.keybinds && typeof src.keybinds === "object" ? src.keybinds : {};
+  out.keybinds = {
+    listen:
+      typeof kb.listen === "string" && kb.listen
+        ? kb.listen
+        : DEFAULTS.keybinds.listen,
+    journal:
+      typeof kb.journal === "string" && kb.journal
+        ? kb.journal
+        : DEFAULTS.keybinds.journal,
+    inventory:
+      typeof kb.inventory === "string" && kb.inventory
+        ? kb.inventory
+        : DEFAULTS.keybinds.inventory,
+  };
   return out;
 }
 

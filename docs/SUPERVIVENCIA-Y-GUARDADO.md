@@ -70,3 +70,9 @@ Estado: fases 7 y 11. Lo descrito funciona en el juego salvo lo marcado como pen
 
 - Exportar e importar mundos, y migraciones cuando cambie el formato.
 - Equilibrio fino de hambre y regeneración tras probarlo en juego.
+
+## Persistencia de entidades
+
+- Los mobs y objetos sueltos se guardan solo dentro de un radio cercano al jugador (aprox. 16 chunks) para limitar coste y tamaño del guardado.
+- Al cargar un mundo, se restauran las entidades guardadas y se eliminan las instancias previas en memoria.
+- Las entidades lejanas no persisten. Esto es una decisión de rendimiento/alcance (ver `docs/DECISIONES.md` D13).

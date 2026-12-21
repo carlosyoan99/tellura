@@ -95,27 +95,28 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - **Encuentros del Director:** base jugable implementada (Trufo/Zorro guía/Fanal con progreso y recompensa); falta pulir variantes y señalización.
 - **Mundo vivo:** sin partículas, sin cría/reproducción, sin clima/luna, sin fluidos dinámicos completos.
 - **Accesibilidad:** falta paletas daltonismo, subtítulos de audio, opciones de movimiento/fotosensibilidad y escala UI.
-- **Guardado/plataforma:** falta exportar/importar `.tellura`; faltan flujos CI de release por bump de versión; Android no configurado.
+- **Guardado/plataforma:** exportar/importar mundo JSON (`.tellura.json`) implementado (base); faltan flujos CI de release por bump de versión; Android no configurado.
+- **Persistencia de entidades (decisión):** se guardan mobs/ítems cercanos al jugador (radio ~16 chunks) para rendimiento; entidades lejanas no persisten. Re-evaluar si se amplía radio o se añade persistencia por chunk.
 - **Calidad:** faltan pruebas de rendimiento/humos manuales guiados y verificación real en navegador/Tauri por el autor (incluye 0.4/0.5).
 
 ## Versiones del juego (propuesta)
 
 Cada nombre es un criterio de cierre: la versión se da por terminada cuando su frase funciona de principio a fin. Las decisiones que la condicionan están en `docs/DECISIONES.md`.
 
-| Versión | Nombre               | Contenido                                                                                                                                                              | Estado      |
-| ------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| 0.1     | **La primera noche** | Prototipo jugable                                                                                                                                                      | ✅          |
-| 0.2     | **El Faro**          | Hecho: supervivencia, guardado, horno, objetos sueltos, Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos       | ✅          |
-| 0.3     | **Los que laten**    | Hecho: IA no obligatoria, Fanal y Cangrejo, encuentros, Diario/hitos/bestiario, cobre, tablones de jungla y base de sonido procedural. Falta: pulido visual (Fase 7)   | 🟡          |
-| 0.4     | **Las capas**        | Lumita/telurita/rocas profundas, Pulso/Latido mayor, vetas con raíz, Faros nodo/viaje, ruinas/Códice, Altar menor y canje de Polvo de Veta                             | ✅          |
-| 0.5     | **El Corazón**       | Tres guardianes, Semillas de Vena, Altar del Latido, final/modo abierto, Crónica y Yunque de vetas                                                                     | ✅          |
-| 0.6     | **La escucha**       | Sonido completo, accesibilidad, dificultad, clima y luna, exportar mundos, modo foto, rendimiento con altura 256 y escritorio empaquetado                              | ⬜          |
-| 0.7     | **La forma**         | Pulido visual/juice e identidad: menú/HUD, feedback de daño y vida baja, animaciones UI, sonido/ambiente más legible, ajustes saneados y limpieza menor de rendimiento | 🟡          |
-| 0.8     | **El oficio**        | Rendimiento y robustez: presupuestos FPS/chunks, menos asignaciones en bucles calientes, validación defensiva, pruebas de regresión y revisión de seguridad web/Tauri  | ⬜          |
-| 0.9     | **El camino**        | Huecos de juego: partículas/feedback de bloques, encuentros con mecánica real, opciones de accesibilidad, exportar/importar y verificación manual guiada               | ⬜          |
-| 0.10    | **La puerta**        | Publicación: repo GitHub, CI por bump de versión, empaquetado desktop (Linux/Windows/macOS) y evaluación/soporte Android en Tauri v2 sin builds locales                | ⬜          |
-| 1.0     | **Tellura**          | Pulido final y lanzamiento (solo tras revisión/aprobación del autor)                                                                                                   | ⬜          |
-| 1.1–1.4 | **Más Tellura**      | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                               | ⬜ diferido |
+| Versión | Nombre               | Contenido                                                                                                                                                                                                                   | Estado      |
+| ------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 0.1     | **La primera noche** | Prototipo jugable                                                                                                                                                                                                           | ✅          |
+| 0.2     | **El Faro**          | Hecho: supervivencia, guardado, horno, objetos sueltos, Faro con reaparición y comodidades, cama, cuerda, Escuchar v1, primera noche guionizada y bus de eventos                                                            | ✅          |
+| 0.3     | **Los que laten**    | Hecho: IA no obligatoria, Fanal y Cangrejo, encuentros, Diario/hitos/bestiario, cobre, tablones de jungla y base de sonido procedural. Falta: pulido visual (Fase 7)                                                        | 🟡          |
+| 0.4     | **Las capas**        | Lumita/telurita/rocas profundas, Pulso/Latido mayor, vetas con raíz, Faros nodo/viaje, ruinas/Códice, Altar menor y canje de Polvo de Veta                                                                                  | ✅          |
+| 0.5     | **El Corazón**       | Tres guardianes, Semillas de Vena, Altar del Latido, final/modo abierto, Crónica y Yunque de vetas                                                                                                                          | ✅          |
+| 0.6     | **La escucha**       | Base: audio procedural, clima (lluvia/nieve/niebla) + fase lunar, subtítulos/accesibilidad base, exportar/importar mundo, modo foto. Falta: pulido audio por bioma/profundidad, remapeo UI completo, empaquetado/altura 256 | 🟡          |
+| 0.7     | **La forma**         | Pulido visual/juice e identidad: menú/HUD, feedback de daño y vida baja, animaciones UI, sonido/ambiente más legible, ajustes saneados y limpieza menor de rendimiento                                                      | 🟡          |
+| 0.8     | **El oficio**        | Rendimiento y robustez: presupuestos FPS/chunks, menos asignaciones en bucles calientes, validación defensiva, pruebas de regresión y revisión de seguridad web/Tauri                                                       | ⬜          |
+| 0.9     | **El camino**        | Huecos de juego: partículas/feedback de bloques, encuentros con mecánica real, opciones de accesibilidad, exportar/importar y verificación manual guiada                                                                    | ⬜          |
+| 0.10    | **La puerta**        | Publicación: repo GitHub, CI por bump de versión, empaquetado desktop (Linux/Windows/macOS) y evaluación/soporte Android en Tauri v2 sin builds locales                                                                     | ⬜          |
+| 1.0     | **Tellura**          | Pulido final y lanzamiento (solo tras revisión/aprobación del autor)                                                                                                                                                        | ⬜          |
+| 1.1–1.4 | **Más Tellura**      | El Sueño, Otras Telluras, El Vacío y El Origen (ver `docs/EXPANSION.md`)                                                                                                                                                    | ⬜ diferido |
 
 ## Criterio de cierre de fase
 

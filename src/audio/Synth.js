@@ -404,6 +404,7 @@ export const SOUND_COOLDOWNS = {
   craft: 0.08,
   bloom: 0.2,
   mob: 0.12,
+  weather: 1.6,
 };
 
 export function cooldownFor(name) {
@@ -415,6 +416,66 @@ export function getRecipe(name, opts = {}) {
   if (name === "step" || name === "place" || name === "break")
     return blockRecipe(name, opts.material);
   if (name === "mob") return mobRecipe(opts.typeId, opts.mode ?? "call");
+  if (name === "weather") {
+    const kind = opts.kind || "rain";
+    if (kind === "snow")
+      return {
+        gain: 0.18,
+        bus: "ambient",
+        layers: [
+          {
+            type: "noise",
+            dur: 0.7,
+            gain: 0.16,
+            lp: 1800,
+            hp: 500,
+            attack: 0.2,
+            release: 0.35,
+          },
+        ],
+      };
+    if (kind === "fog")
+      return {
+        gain: 0.12,
+        bus: "ambient",
+        layers: [
+          {
+            type: "noise",
+            dur: 0.9,
+            gain: 0.1,
+            lp: 900,
+            hp: 120,
+            attack: 0.3,
+            release: 0.5,
+          },
+        ],
+      };
+    return {
+      gain: 0.28,
+      bus: "ambient",
+      layers: [
+        {
+          type: "noise",
+          dur: 0.35,
+          gain: 0.28,
+          lp: 5200,
+          hp: 900,
+          attack: 0.02,
+          release: 0.18,
+        },
+        {
+          type: "noise",
+          dur: 0.25,
+          gain: 0.12,
+          lp: 2200,
+          hp: 300,
+          attack: 0.01,
+          release: 0.2,
+          delay: 0.05,
+        },
+      ],
+    };
+  }
   return Object.hasOwn(SFX, name) ? SFX[name] : null;
 }
 

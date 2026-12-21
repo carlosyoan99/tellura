@@ -41,3 +41,10 @@
 1. Proponer el cambio en este archivo indicando la decisión afectada.
 2. Actualizar todos los documentos que la citen (`HISTORIA`, `DISENO`, `CARACTERISTICAS`, `EVENTOS`, `MISIONES-Y-OBJETIVOS`, `HOJA-DE-RUTA`).
 3. Registrar el cambio en Git; el estado inmediatamente anterior queda en el historial.
+
+## D13 - Persistencia de entidades (0.8)
+
+- Se guardan mobs y objetos sueltos cercanos al jugador (radio ~16 chunks alrededor de Runa) al serializar.
+- Al cargar, las entidades guardadas se restauran; las lejanas no persisten.
+- **Motivo:** limitar tamaño de guardado y coste de simulación/restauración.
+- **Pendiente de evaluar:** persistencia por chunk o radio configurable si el juego lo necesita.

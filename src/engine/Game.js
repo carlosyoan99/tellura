@@ -143,6 +143,27 @@ export class Game {
     this.state = "create";
     this.settings = new Settings();
     this.audio = new AudioEngine(this.settings);
+    this.audio.onPlay = (name, opts = {}) => {
+      if (!this.settings.get("subtitles")) return;
+      const labels = {
+        weather:
+          opts.kind === "rain"
+            ? "[lluvia]"
+            : opts.kind === "snow"
+              ? "[nieve]"
+              : opts.kind === "fog"
+                ? "[niebla]"
+                : "[clima]",
+        hurt: "[daño]",
+        discover: "[descubrimiento]",
+        faro_lit: "[faro encendido]",
+        pickup: "[recoges objeto]",
+        ui_open: "[menú]",
+        ui_close: "[menú]",
+      };
+      const text = labels[name];
+      if (text) this.hud?.subtitleAudio?.(text);
+    };
     this.canvas = document.getElementById("game");
     this.atlas = createAtlas();
     setIconAtlas(this.atlas.canvas);
@@ -500,7 +521,9 @@ export class Game {
         record,
         chunks: [...chunks.values()],
       };
-      const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(payload)], {
+        type: "application/json",
+      });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `${(record.name || "mundo").replace(/[^a-z0-9-_]+/gi, "_")}.tellura.json`;
@@ -632,8 +655,10 @@ export class Game {
   /** Avanza Escuchar (Q), su coste y la percepción de vetas/criaturas. */
   _updateListen(dt, p) {
     const toggle = !!this.settings.get("listenToggle");
+    const kb = this.settings.get("keybinds") || {};
+    const kListen = kb.listen || "KeyQ";
     const evt = this.listen.update(dt, {
-      held: this.input.down("KeyQ"),
+      held: this.input.down(kListen),
       pressed: this._listenPressed,
       toggle,
     });
@@ -1512,6 +1537,30 @@ export class Game {
       this.state === "playing" ||
       this.state === "inventory" ||
       this.state === "journal";
+    const weather = this.renderer?.sky?.weather ?? "clear";
+    if (weather !== this._lastWeather) {
+      const prev = this._lastWeather;
+      this._lastWeather = weather;
+      if (prev && active) {
+        const names = {
+          rain: "Lluvia",
+          snow: "Nieve",
+          fog: "Niebla",
+          clear: "Cielo despejado",
+        };
+        this.hud.toast(names[weather] || weather);
+      }
+    }
+    if (active && weather !== "clear") {
+      this._weatherSoundT = (this._weatherSoundT || 0) - dt;
+      if (this._weatherSoundT <= 0) {
+        this._weatherSoundT = weather === "rain" ? 0.9 : 1.6;
+        this.audio?.play("weather", {
+          kind: weather,
+          gain: weather === "fog" ? 0.4 : 0.7,
+        });
+      }
+    }
     const bx = Math.floor(p.pos.x);
     const by = Math.floor(p.pos.y + p.eye);
     const bz = Math.floor(p.pos.z);
@@ -1813,12 +1862,16 @@ export class Game {
         this.hud.toast(this.photoMode ? "Modo foto" : "");
         return;
       }
+      const kb = this.settings.get("keybinds") || {};
+      const kListen = kb.listen || "KeyQ";
+      const kJournal = kb.journal || "KeyJ";
+      const kInv = kb.inventory || "KeyE";
       if (this.state === "inventory") {
-        if (code === "KeyE" || code === "Escape") this.closeInventory();
+        if (code === kInv || code === "Escape") this.closeInventory();
         return;
       }
       if (this.state === "journal") {
-        if (code === "KeyJ" || code === "Escape") this.closeJournal();
+        if (code === kJournal || code === "Escape") this.closeJournal();
         return;
       }
       if (this.state !== "playing") return;
@@ -1827,11 +1880,11 @@ export class Game {
       if (code.startsWith("Digit")) {
         const n = Number(code.slice(5));
         if (n >= 1 && n <= 9) it.select(n - 1);
-      } else if (code === "KeyE") {
+      } else if (code === kInv) {
         this.openInventory(2);
-      } else if (code === "KeyJ") {
+      } else if (code === kJournal) {
         this.openJournal();
-      } else if (code === "KeyQ") {
+      } else if (code === kListen) {
         this._listenPressed = true;
       } else if (code === "KeyG") {
         this.setCreative(!it.creative);

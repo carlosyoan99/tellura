@@ -436,6 +436,18 @@ export class Sky {
     this.stars.frustumCulled = false;
     this.group.add(this.stars);
 
+    // --- Clima (lluvia/nieve) partículas simples ---
+    this.weatherGroup = new THREE.Group();
+    this.group.add(this.weatherGroup);
+    this._weatherKind = "clear";
+    this._weatherGeo = null;
+    this._weatherMat = null;
+    this._weatherPoints = null;
+    this._weatherPos = null;
+    this._weatherVel = null;
+    this._weatherCount = 0;
+    this._lastWeatherTime = 0;
+
     // --- Nubes procedurales (textura de ruido tileable + shader de dos capas) ---
     const noiseData = generateCloudNoise(256);
     const noiseTex = new THREE.DataTexture(
@@ -506,6 +518,8 @@ export class Sky {
     this._underwater = false;
     this._state = skyState(0, DAY_LENGTH);
     this.ending = false;
+    this.weather = "clear";
+    this.weatherStrength = 0;
     // Colores cacheados para el final (evita allocs por frame).
     this._endZenith = new THREE.Color("#7a5a8a");
     this._endHorizon = new THREE.Color("#f0b07a");
@@ -514,6 +528,8 @@ export class Sky {
     this._endLight = new THREE.Color("#ffd8c0");
     this._endSun = new THREE.Color("#ffccaa");
     this._endSunFog = new THREE.Color("#f0b090");
+    this._snowFog = new THREE.Color("#d7deea");
+    this._snowHorizon = new THREE.Color("#cfd8ea");
   }
 
   /** Avanza el tiempo y actualiza uniformes del cielo. */
@@ -525,6 +541,16 @@ export class Sky {
     this.dayT = st.dayT;
     this.daylight = st.daylight;
     this.sunset = st.sunset;
+
+    // Clima determinista suave (sin assets).
+    const day = Math.floor(time / DAY_LENGTH);
+    const wr = (((Math.sin(day * 127.1 + 311.7) * 43758.5453) % 1) + 1) % 1;
+    this.weather =
+      wr < 0.18 ? "rain" : wr < 0.3 ? "fog" : wr < 0.38 ? "snow" : "clear";
+    this.weatherStrength =
+      this.weather === "clear"
+        ? 0
+        : 0.6 + 0.4 * ((((Math.sin(day * 91.7) * 10000) % 1) + 1) % 1);
 
     this.sunDir.set(st.sunDir[0], st.sunDir[1], st.sunDir[2]);
     this.zenith.set(st.zenith);
@@ -539,6 +565,23 @@ export class Sky {
     this.sunFogColor.set(st.sunFogColor);
     this.sunFogStrength = st.sunFogStrength;
     this.nightAmbient.set(st.nightAmbient);
+
+    if (!this.ending && this.weather !== "clear") {
+      const k = 0.15 * (this.weatherStrength || 0);
+      if (this.weather === "rain") {
+        this.fogColor.lerp(this.mid, 0.25 + k);
+        this.horizon.lerp(this.mid, 0.2 + k);
+        this.sunStrength *= 0.7;
+      } else if (this.weather === "fog") {
+        this.fogColor.lerp(this.horizon, 0.35 + k);
+        this.horizon.lerp(this.zenith, 0.1);
+        this.sunStrength *= 0.85;
+      } else if (this.weather === "snow") {
+        this.fogColor.lerp(this._snowFog, 0.25 + k);
+        this.horizon.lerp(this._snowHorizon, 0.25 + k);
+        this.sunStrength *= 0.8;
+      }
+    }
 
     if (this.ending) {
       // Final canónico: cielo cálido y violeta permanente.
@@ -581,7 +624,6 @@ export class Sky {
     this.moon.lookAt(cameraPos);
     this.moon.visible = st.moonVisible;
     // Fase lunar simple (8 días) para clima/noches más vivas.
-    const day = Math.floor(time / DAY_LENGTH);
     const phase = ((day % 8) + 8) % 8;
     const fullness = 1 - Math.abs(phase - 4) / 4; // 0 nueva, 1 llena
     this.moon.material.opacity = st.moonOpacity * (0.35 + 0.65 * fullness);
@@ -590,7 +632,8 @@ export class Sky {
     this.moonHalo.position.copy(this.moon.position);
     this.moonHalo.lookAt(cameraPos);
     this.moonHalo.visible = st.moonVisible;
-    this.moonHalo.material.opacity = st.moonHaloOpacity * (0.3 + 0.7 * fullness);
+    this.moonHalo.material.opacity =
+      st.moonHaloOpacity * (0.3 + 0.7 * fullness);
 
     this.stars.position.copy(cameraPos);
     this.starMat.uniforms.uTime.value = time;
@@ -611,12 +654,87 @@ export class Sky {
     cu.uLitColor.value.set(st.cloudLit);
     cu.uShadeColor.value.set(st.cloudShade);
     this.cloudMesh.visible = true;
+
+    this._updateWeather(cameraPos, time);
   }
 
   /** Las nubes siguen al nivel de nubes del mundo actual. */
   setCloudHeight(y) {
     this.cloudBase = y;
     this.cloudMat.uniforms.uCloudY.value = y;
+  }
+
+  _ensureWeather(kind) {
+    if (this._weatherKind === kind && this._weatherPoints) return;
+    this._weatherKind = kind;
+    if (this._weatherPoints) {
+      this.weatherGroup.remove(this._weatherPoints);
+      this._weatherGeo?.dispose?.();
+      this._weatherMat?.dispose?.();
+      this._weatherPoints = null;
+    }
+    if (kind === "clear" || kind === "fog") {
+      this._weatherCount = 0;
+      return;
+    }
+    const count = kind === "rain" ? 450 : 260;
+    this._weatherCount = count;
+    const pos = new Float32Array(count * 3);
+    const vel = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (Math.random() - 0.5) * 48;
+      pos[i * 3 + 1] = Math.random() * 28;
+      pos[i * 3 + 2] = (Math.random() - 0.5) * 48;
+      vel[i] =
+        kind === "rain" ? 10 + Math.random() * 8 : 1.2 + Math.random() * 1.2;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({
+      color: kind === "rain" ? 0x9bb7d6 : 0xf2f6ff,
+      size: kind === "rain" ? 0.08 : 0.12,
+      transparent: true,
+      opacity: kind === "rain" ? 0.55 : 0.75,
+      depthWrite: false,
+      fog: false,
+    });
+    const points = new THREE.Points(geo, mat);
+    points.frustumCulled = false;
+    this._weatherGeo = geo;
+    this._weatherMat = mat;
+    this._weatherPos = pos;
+    this._weatherVel = vel;
+    this._weatherPoints = points;
+    this.weatherGroup.add(points);
+  }
+
+  _updateWeather(cameraPos, time) {
+    const kind = this._underwater ? "clear" : this.weather || "clear";
+    this._ensureWeather(kind);
+    this._lastWeatherTime = time;
+    if (!this._weatherPoints || !this._weatherPos) return;
+    const reduce =
+      typeof document !== "undefined" &&
+      document.body?.classList?.contains("reduced-motion");
+    const speedMul = kind === "rain" ? 1 : 0.35;
+    const pos = this._weatherPos;
+    for (let i = 0; i < this._weatherCount; i++) {
+      let y = pos[i * 3 + 1];
+      y -= this._weatherVel[i] * 0.016 * speedMul * (reduce ? 0.4 : 2.2);
+      if (y < -2) {
+        y = 24 + Math.random() * 4;
+        pos[i * 3] = (Math.random() - 0.5) * 48;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 48;
+      } else {
+        if (kind === "snow" && !reduce) {
+          pos[i * 3] += Math.sin(time * 0.7 + i) * 0.003;
+          pos[i * 3 + 2] += Math.cos(time * 0.6 + i) * 0.003;
+        }
+      }
+      pos[i * 3 + 1] = y;
+    }
+    this._weatherGeo.attributes.position.needsUpdate = true;
+    this.weatherGroup.position.set(cameraPos.x, cameraPos.y, cameraPos.z);
   }
 
   setUnderwaterColor(fogColor) {

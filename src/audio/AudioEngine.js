@@ -268,6 +268,7 @@ export class AudioEngine {
     const last = this._last.get(key);
     if (last !== undefined && now - last < cooldownFor(name)) return false;
     this._last.set(key, now);
+    this.onPlay?.(name, opts);
     const bus =
       opts.bus === "music"
         ? this.musicBus
