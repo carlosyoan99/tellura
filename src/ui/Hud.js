@@ -97,6 +97,11 @@ export class Hud {
     this.btnExportWorld = $("btn-export-world");
     this.btnImportWorld = $("btn-import-world");
     this.importWorldFile = $("import-world-file");
+    this.optReducedMotion = $("opt-reduced-motion");
+    this.optPhotosensitive = $("opt-photosensitive");
+    this.optSubtitles = $("opt-subtitles");
+    this.optUiScale = $("opt-ui-scale");
+    this.optColorblind = $("opt-colorblind");
     if (this.optVolume) {
       const raw = Number(this.game.settings.get("volume"));
       const pct = Math.round(
@@ -145,6 +150,7 @@ export class Hud {
         this.importWorldFile.value = "";
       });
     }
+    this._bindAccessibility();
     this.hurtEl = $("hurt");
     this.deathMsg = "";
     this._toastTimer = 0;
@@ -351,6 +357,39 @@ export class Hud {
     }
   }
 
+  _bindAccessibility() {
+    const s = this.game.settings;
+    const apply = () => {
+      document.body.classList.toggle("reduced-motion", !!s.get("reducedMotion"));
+      document.body.classList.toggle("photosensitive", !!s.get("photosensitive"));
+      document.body.classList.toggle("subtitles-on", !!s.get("subtitles"));
+      document.documentElement.style.setProperty("--ui-scale", String(s.get("uiScale") || 1));
+      const cb = s.get("colorblind") || "none";
+      document.body.dataset.colorblind = cb;
+    };
+    if (this.optReducedMotion) {
+      this.optReducedMotion.checked = !!s.get("reducedMotion");
+      this.optReducedMotion.addEventListener("change", () => { s.set("reducedMotion", this.optReducedMotion.checked); apply(); });
+    }
+    if (this.optPhotosensitive) {
+      this.optPhotosensitive.checked = !!s.get("photosensitive");
+      this.optPhotosensitive.addEventListener("change", () => { s.set("photosensitive", this.optPhotosensitive.checked); apply(); });
+    }
+    if (this.optSubtitles) {
+      this.optSubtitles.checked = !!s.get("subtitles");
+      this.optSubtitles.addEventListener("change", () => { s.set("subtitles", this.optSubtitles.checked); apply(); });
+    }
+    if (this.optUiScale) {
+      this.optUiScale.value = String(Math.round((s.get("uiScale") || 1) * 100));
+      this.optUiScale.addEventListener("input", () => { s.set("uiScale", Number(this.optUiScale.value) / 100); apply(); });
+    }
+    if (this.optColorblind) {
+      this.optColorblind.value = s.get("colorblind") || "none";
+      this.optColorblind.addEventListener("change", () => { s.set("colorblind", this.optColorblind.value); apply(); });
+    }
+    apply();
+  }
+
   toast(text) {
     this.toastEl.textContent = text;
     this.toastEl.classList.add("on");
@@ -359,6 +398,19 @@ export class Hud {
       () => this.toastEl.classList.remove("on"),
       1600,
     );
+    // Subtítulos (accesibilidad): espejo del mensaje en pantalla.
+    if (this.game.settings?.get("subtitles")) {
+      let el = document.getElementById("subtitle");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "subtitle";
+        document.body.appendChild(el);
+      }
+      el.textContent = text || "";
+      el.classList.toggle("show", !!text);
+      clearTimeout(this._subtitleTimer);
+      this._subtitleTimer = setTimeout(() => el.classList.remove("show"), 1800);
+    }
   }
 
   hurt() {

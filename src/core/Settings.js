@@ -3,6 +3,8 @@ const KEY = "tellura.settings";
 const WORLD_HEIGHTS = new Set([128, 192, 256]);
 const LATIDOS = new Set(["explorador", "prospector"]);
 
+const COLORBLIND = new Set(["none", "protanopia", "deuteranopia", "tritanopia"]);
+
 const DEFAULTS = {
   renderDistance: 6,
   fov: 72,
@@ -17,6 +19,12 @@ const DEFAULTS = {
   worldHeight: 192,
   latido: "explorador",
   hostiles: true,
+  // Accesibilidad
+  reducedMotion: false,
+  photosensitive: false,
+  subtitles: true,
+  uiScale: 1,
+  colorblind: "none",
 };
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -49,6 +57,11 @@ export function sanitizeSettings(raw) {
   out.worldHeight = WORLD_HEIGHTS.has(h) ? h : DEFAULTS.worldHeight;
   out.latido = LATIDOS.has(src.latido) ? src.latido : DEFAULTS.latido;
   out.hostiles = bool(src.hostiles, DEFAULTS.hostiles);
+  out.reducedMotion = bool(src.reducedMotion, DEFAULTS.reducedMotion);
+  out.photosensitive = bool(src.photosensitive, DEFAULTS.photosensitive);
+  out.subtitles = bool(src.subtitles, DEFAULTS.subtitles);
+  out.uiScale = clamp(num(src.uiScale, DEFAULTS.uiScale), 0.85, 1.3);
+  out.colorblind = COLORBLIND.has(src.colorblind) ? src.colorblind : DEFAULTS.colorblind;
   return out;
 }
 

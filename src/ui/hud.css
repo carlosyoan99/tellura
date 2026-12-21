@@ -981,3 +981,15 @@ body.photo-mode #compass,
 body.photo-mode #listen {
   display: none !important;
 }
+
+/* Accesibilidad */
+:root { --ui-scale: 1; }
+#hud { transform: scale(var(--ui-scale)); transform-origin: top left; width: calc(100% / var(--ui-scale)); height: calc(100% / var(--ui-scale)); }
+body.reduced-motion * { animation: none !important; transition: none !important; }
+body.photosensitive #hurt { opacity: 0.25 !important; }
+body.photosensitive .damage-flash { display: none !important; }
+body[data-colorblind="protanopia"] #hud { filter: saturate(0.8) sepia(0.15) hue-rotate(-10deg); }
+body[data-colorblind="deuteranopia"] #hud { filter: saturate(0.8) sepia(0.15) hue-rotate(10deg); }
+body[data-colorblind="tritanopia"] #hud { filter: saturate(0.85) sepia(0.1) hue-rotate(45deg); }
+#subtitle { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); color: #fff; background: rgba(0,0,0,.55); padding: 6px 10px; border-radius: 4px; font-size: 14px; display: none; z-index: 30; }
+body.subtitles-on #subtitle.show { display: block; }
