@@ -5,6 +5,7 @@ import { getBlock } from "../blocks/BlockRegistry.js";
 import { getItem } from "../items/ItemRegistry.js";
 import { harvestInfo, rollBonusDrops } from "../items/harvest.js";
 import { canAnchorAt, addRope } from "../gameplay/ropes.js";
+import { canPlaceBlock } from "../gameplay/placement.js";
 
 // Bloques que el modo creativo de pruebas reparte en la barra rápida.
 export const CREATIVE_KIT = [
@@ -253,8 +254,8 @@ export class Interaction {
     const x = hit.x + hit.nx,
       y = hit.y + hit.ny,
       z = hit.z + hit.nz;
-    if (!getBlock(g.world.getBlock(x, y, z)).replaceable) return false;
     const def = getBlock(item.block);
+    if (!canPlaceBlock(g.world, x, y, z, def)) return false;
     if (def.collision !== false) {
       const hw = p.width / 2;
       const overlaps =

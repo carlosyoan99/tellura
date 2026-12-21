@@ -583,3 +583,45 @@ test("audio: selección determinista de criaturas cercanas para voces de ambient
     null,
   );
 });
+
+test("audio: ambiente varía por bioma, cueva y tensión", () => {
+  const plains = ambienceTargets({
+    active: true,
+    layer: "altos",
+    biome: "plains",
+    night: false,
+  });
+  const desert = ambienceTargets({
+    active: true,
+    layer: "altos",
+    biome: "desert",
+    night: false,
+  });
+  const swamp = ambienceTargets({
+    active: true,
+    layer: "altos",
+    biome: "swamp",
+    night: false,
+  });
+  const cave = ambienceTargets({
+    active: true,
+    layer: "raices",
+    biome: "forest",
+    cave: true,
+    night: false,
+  });
+  const tense = ambienceTargets({
+    active: true,
+    layer: "altos",
+    biome: "plains",
+    threat: 1,
+  });
+  assert.ok(desert.wind > plains.wind, "desierto más ventoso");
+  assert.ok(desert.birds < plains.birds, "desierto con menos aves");
+  assert.ok(swamp.drip > plains.drip, "pantano con más goteo");
+  assert.equal(cave.birds, 0, "cueva sin aves");
+  assert.ok(cave.drip > LAYER_AMBIENCE.raices.drip, "cueva refuerza goteo");
+  assert.ok(cave.wind < LAYER_AMBIENCE.raices.wind, "cueva amortigua viento");
+  assert.ok(tense.hum > plains.hum, "tensión sube zumbido");
+  assert.ok(tense.pulse > plains.pulse, "tensión sube pulso");
+});

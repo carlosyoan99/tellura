@@ -53,6 +53,22 @@ function zeroMix() {
   return out;
 }
 
+const BIOME_AMBIENCE = {
+  ocean: { water: 0.35, wind: 0.1, birds: -0.15 },
+  beach: { water: 0.25, wind: 0.1, birds: -0.05 },
+  plains: { wind: 0.08, birds: 0.1 },
+  forest: { birds: 0.12, wind: -0.08, drip: 0.04 },
+  birch_forest: { birds: 0.1, wind: -0.06 },
+  taiga: { wind: 0.12, birds: -0.05, drip: 0.04 },
+  jungle: { birds: 0.12, drip: 0.12, hum: 0.05, wind: -0.1 },
+  desert: { wind: 0.18, birds: -0.25, drip: -0.08 },
+  savanna: { wind: 0.1, birds: 0.04 },
+  swamp: { water: 0.12, drip: 0.18, birds: -0.08, hum: 0.06 },
+  mountains: { wind: 0.2, birds: -0.1 },
+  snowy_tundra: { wind: 0.22, birds: -0.2, drip: -0.05 },
+  river: { water: 0.3, birds: 0.04 },
+};
+
 /** Objetivos de ambiente para el estado actual del jugador y el mundo. */
 export function ambienceTargets(state = {}) {
   const base = Object.hasOwn(LAYER_AMBIENCE, state.layer)
@@ -61,10 +77,30 @@ export function ambienceTargets(state = {}) {
   const t = zeroMix();
   if (!state.active || state.dead) return t;
   for (const ch of AMBIENCE_CHANNELS) t[ch] = clamp01(base[ch]);
+
+  const biome = typeof state.biome === "string" ? state.biome : "";
+  const mod = BIOME_AMBIENCE[biome];
+  if (mod)
+    for (const [ch, delta] of Object.entries(mod))
+      t[ch] = clamp01((t[ch] ?? 0) + delta);
+
+  if (state.cave) {
+    t.wind *= 0.18;
+    t.birds = 0;
+    t.drip = clamp01(t.drip + 0.18);
+    t.hum = clamp01(t.hum + 0.12);
+    t.pulse = clamp01(t.pulse + 0.06);
+  }
   if (state.night) {
     t.birds = 0;
     t.wind = clamp01(t.wind * 1.15);
     t.pulse = clamp01(t.pulse + 0.05);
+  }
+  const threat = clamp01(state.threat);
+  if (threat > 0) {
+    t.hum = clamp01(t.hum + threat * 0.16);
+    t.pulse = clamp01(t.pulse + threat * 0.18);
+    t.birds *= 1 - threat * 0.5;
   }
   if (state.underwater) {
     t.wind *= 0.25;

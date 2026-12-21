@@ -36,6 +36,7 @@ import {
 } from "../persistence/serialize.js";
 import { setIconAtlas } from "../items/ItemIcons.js";
 import { getBlock, isSolid, blockByName } from "../blocks/BlockRegistry.js";
+import { biomes } from "../world/biomes.js";
 import { getItem } from "../items/ItemRegistry.js";
 import {
   checkFaroComforts,
@@ -867,14 +868,37 @@ export class Game {
       this.state === "playing" ||
       this.state === "inventory" ||
       this.state === "journal";
+    const bx = Math.floor(p.pos.x);
+    const by = Math.floor(p.pos.y + p.eye);
+    const bz = Math.floor(p.pos.z);
+    const layer = layerAt(Math.floor(p.pos.y)).id;
+    const biomeId = this.world.isLoadedAt(bx, bz)
+      ? this.world.getBiome(bx, bz)
+      : 2;
+    const biome = biomes[biomeId]?.name ?? "plains";
+    const sky = this.world.isLoadedAt(bx, bz)
+      ? this.world.getSky(bx, by, bz)
+      : 15;
+    const cave = layer !== "altos" || (sky <= 4 && by < SEA_LEVEL - 2);
+    let threat = 0;
+    for (const m of this.entities.mobs) {
+      if (m.dead || m.type.kind !== "hostile") continue;
+      const dx = m.pos.x - p.pos.x;
+      const dz = m.pos.z - p.pos.z;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < 18 * 18) threat = Math.max(threat, 1 - Math.sqrt(d2) / 18);
+    }
     this.audio.update(dt, {
       active,
       dead: this.state === "dead" || this.survival.dead,
-      layer: layerAt(Math.floor(p.pos.y)).id,
+      layer,
       night: isNight(this.time, DAY_LENGTH),
       underwater: p.submerged,
       listening: this.listen.active,
       health: this.survival.health,
+      biome,
+      cave,
+      threat,
       mobs: this.entities.mobs,
     });
   }
