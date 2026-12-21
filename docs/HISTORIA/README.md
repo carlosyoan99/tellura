@@ -7,7 +7,7 @@
 ## Índice
 
 ### Prefacio
-- [Nota de canon, cronología y glosario](00-indice-y-nota-canon.md)
+- [Nota de canon, cronología, tesis y matriz](00-indice-y-nota-canon.md)
 
 ### Primera parte — El mundo antes de Runa
 - [Capítulo I. Tellura, el cuerpo dormido](01-capitulo-i-tellura-el-cuerpo-dormido.md)

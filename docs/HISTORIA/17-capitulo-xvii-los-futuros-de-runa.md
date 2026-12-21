@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Exponer cómo las huellas de Runa condicionan sus posibles futuros.  
 > **Términos clave:** huellas; epílogos; Farera; Escucha; Sembradora; Última Prospectora; Durmiente.
-
+> **Periodo:** Era del Recuerdo y futuros condicionados  
+> **Pregunta central:** ¿Cómo las huellas de Runa se convierten en porvenir?  
+> **Eje dominante:** Consecuencia / destino  
+> **Función narrativa:** Proyección  
+> **Cierre/transición:** Ningún futuro corrige el pasado; todos lo continúan.
 
 ### XVII.1. La historia después de la historia
 

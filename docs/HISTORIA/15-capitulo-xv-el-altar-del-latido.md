@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Relatar el acto final en el Altar y la corrección de la creencia inicial de Runa.  
 > **Términos clave:** Altar del Latido; silencio; recuerdo; verdad final.
-
+> **Periodo:** Era de Runa, ciclo final del descenso  
+> **Pregunta central:** ¿Qué ocurre cuando Runa intenta “despertar” el Corazón?  
+> **Eje dominante:** Revelación  
+> **Función narrativa:** Clímax y resolución  
+> **Cierre/transición:** El mundo recuerda y la soledad cambia de sentido.
 
 ### XV.1. La última cámara
 

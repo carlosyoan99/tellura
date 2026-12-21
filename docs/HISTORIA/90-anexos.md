@@ -101,6 +101,7 @@
 ## Anexo H. Índice de figuras, lugares y artefactos
 
 ### Figuras
+
 - **Runa** — Prospectora protagonista; heredera de la brújula de veta.
 - **Los Antiguos Prospectores** — Pueblo de oficio que escuchó Tellura y levantó los Faros.
 - **El que halló el Corazón** — Antiguo que se quedó en el umbral; luego Gólem de musgo.
@@ -109,6 +110,7 @@
 - **El prospector de la última lámpara** — Figura anónima que dejó la brújula y la advertencia.
 
 ### Lugares
+
 - **Tellura** — Cuerpo vivo dormido.
 - **Altos** — Superficie; puerta del mundo.
 - **Raíces** — Primer estrato profundo; umbral de la vigilia.
@@ -117,6 +119,7 @@
 - **Altar del Latido** — Cámara final donde se reúnen las Semillas.
 
 ### Artefactos y símbolos
+
 - **Brújula de veta** — Herencia de oficio; señala vetas y resonancias.
 - **Faro** — Luz, refugio, escucha y orientación.
 - **Semillas de Vena** — Tres fragmentos del ritmo roto.

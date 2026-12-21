@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Relatar la decisión del prospector anónimo que dejó la brújula y la advertencia final.  
 > **Términos clave:** última lámpara; brújula de veta; advertencia; decisión.
-
+> **Periodo:** Era de los Ecos, ciclos finales  
+> **Pregunta central:** ¿Quién deja la brújula y por qué convierte la reparación en una decisión?  
+> **Eje dominante:** Legado / decisión  
+> **Función narrativa:** Puente  
+> **Cierre/transición:** La herencia pasa a manos de Runa.
 
 ### IX.1. El prospector anónimo (Era de los Ecos, ciclos finales)
 

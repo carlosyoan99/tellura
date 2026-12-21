@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Describir las consecuencias inmediatas del recuerdo y el estado del mundo abierto.  
 > **Términos clave:** modo abierto; soledad habitada; continuidad; oficio.
-
+> **Periodo:** Era del Recuerdo, inicio  
+> **Pregunta central:** ¿Qué cambia en Tellura después de que el Corazón recuerda?  
+> **Eje dominante:** Consecuencia / mundo abierto  
+> **Función narrativa:** Desenlace  
+> **Cierre/transición:** El oficio de Runa continúa en la presencia, no en la conquista.
 
 ### XVI.1. El modo abierto
 

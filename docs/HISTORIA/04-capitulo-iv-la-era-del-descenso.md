@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Mostrar por qué el seguimiento del Latido condujo al descenso y al hallazgo del Corazón.  
 > **Términos clave:** descenso; Raíces; Mares Huecos; umbral; riesgo.
-
+> **Periodo:** Transición de la Era de los Faros a la Era del Descenso  
+> **Pregunta central:** ¿Por qué bajar al fondo se vuelve inevitable y peligroso?  
+> **Eje dominante:** Exploración / riesgo  
+> **Función narrativa:** Complicación  
+> **Cierre/transición:** El Corazón ya no es mito: es una decisión pendiente.
 
 ### IV.1. El llamado de la profundidad (EF tardío / tránsito a la Era del Descenso)
 

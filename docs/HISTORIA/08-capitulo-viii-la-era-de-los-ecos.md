@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Registrar el largo periodo en que la historia sobrevivió solo como eco y ruina.  
 > **Términos clave:** Era de los Ecos; ruinas; brújula; prospectores anónimos.
-
+> **Periodo:** Era de los Ecos (duración indeterminada)  
+> **Pregunta central:** ¿Cómo sobrevive una historia cuando ya no quedan testigos?  
+> **Eje dominante:** Memoria / transmisión  
+> **Función narrativa:** Transición  
+> **Cierre/transición:** Solo fragmentos esperan a quien sepa leerlos.
 
 ### VIII.1. El largo silencio
 

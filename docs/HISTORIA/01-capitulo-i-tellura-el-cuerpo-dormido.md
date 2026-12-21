@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Comprender la naturaleza viva de Tellura y la ley del Latido que rige toda la historia.  
 > **Términos clave:** Tellura; Latido; vetas; capas; escucha.
-
+> **Periodo:** Era anterior a toda memoria prospectiva / fundamento atemporal  
+> **Pregunta central:** ¿Qué es Tellura y qué significa que un mundo “lata”?  
+> **Eje dominante:** Mitología del mundo  
+> **Función narrativa:** Apertura  
+> **Cierre/transición:** Si el mundo vive, escucharlo será una obligación ética.
 
 ### I.1. Naturaleza de Tellura
 

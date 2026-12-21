@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Presentar a Runa, su oficio, su herencia y la creencia inicial que mueve su viaje.  
 > **Términos clave:** Runa; oficio; origen abierto; brújula; Despertar el Corazón.
-
+> **Periodo:** Era de Runa, comienzo  
+> **Pregunta central:** ¿Quién es Runa y qué cree que ha venido a hacer?  
+> **Eje dominante:** Personaje / propósito  
+> **Función narrativa:** Apertura del presente  
+> **Cierre/transición:** Su creencia inicial contiene la misma tentación de la ruptura.
 
 ### X.1. La llegada
 

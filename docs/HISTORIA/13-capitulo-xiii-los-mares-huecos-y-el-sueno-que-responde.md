@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Narrar el paso por los Mares Huecos, el encuentro con la Tejedora y la segunda Semilla.  
 > **Términos clave:** Mares Huecos; embarcadero; paciencia; rendición; Semilla II.
-
+> **Periodo:** Era de Runa, descenso a Mares Huecos  
+> **Pregunta central:** ¿Qué cambia cuando escuchar exige paciencia y no avance?  
+> **Eje dominante:** Encuentro / ritmo  
+> **Función narrativa:** Prueba  
+> **Cierre/transición:** El Corazón no debe interrumpirse: debe acompañarse.
 
 ### XIII.1. El cambio de ritmo
 

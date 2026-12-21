@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Cerrar la crónica con los misterios pendientes y los límites del canon reservado.  
 > **Términos clave:** misterios; grieta de memoria; expansión reservada; canon.
-
+> **Periodo:** Horizonte reservado / posrecuerdo  
+> **Pregunta central:** ¿Qué preguntas deja abiertas la historia sin traicionar su canon?  
+> **Eje dominante:** Misterio / reserva  
+> **Función narrativa:** Cierre abierto  
+> **Cierre/transición:** La historia termina, pero el mundo no queda agotado.
 
 ### XVIII.1. Lo que el recuerdo no explicó
 

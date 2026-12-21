@@ -42,37 +42,71 @@ Las fechas de Tellura se registran por **eras** y **ciclos de veta**. Un ciclo d
 ## Sobre esta obra
 
 ### Naturaleza del libro
+
 Este libro es la **crónica canónica** de Tellura: una historia oficial redactada para fijar con claridad el origen del mundo, los hechos que lo marcaron, la vida y descenso de Runa, y las consecuencias que sus decisiones dejaron abiertas. No es un resumen promocional ni una ficha técnica; es un libro de historia de mundo.
 
 ### Método y fuentes
+
 La obra se construye a partir del canon establecido en los documentos base del proyecto (`HISTORIA.md` y `CRONICA.md`) y se armoniza con las decisiones de diseño cerradas. Cuando un hecho pertenece al diseño pero no debe revelarse dentro del juego base, se marca explícitamente como **canon reservado**.
 
 ### Criterio de lectura
+
 - La narración sigue un **orden cronológico**.
 - Cada capítulo distingue causas, hechos y consecuencias.
 - Las fechas se expresan en **eras** y **ciclos de veta**, la medida histórica tradicional de Tellura.
 - Las citas entre comillas angulares (« ») conservan textos canónicos de ruinas, guardianes o del final.
 
+### Tesis
+Tellura narra cómo un mundo vivo fue herido por la prisa de forzar su corazón y cómo una prospectora, Runa, transforma la herencia de esa fractura en un acto de escucha: no despertar por la fuerza, sino ayudar al mundo a recordar.
+
+### Alcance
+- **Objeto:** historia canónica del mundo de Tellura y del viaje de Runa.
+- **Límites temporales:** desde el origen reservado de los Antiguos hasta los futuros condicionados tras el Recuerdo.
+- **Ejes:** mitología del mundo, conflicto ético (cuidado/paciencia/fuerza), transmisión de memoria, viaje de Runa y consecuencias.
+- **Fuentes:** canon base (`HISTORIA.md`, `CRONICA.md`) y decisiones cerradas; lo no revelable se marca como canon reservado.
+
+### Matriz de capítulos
+
+| Cap. | Título | Periodo | Pregunta central | Función |
+|---|---|---|---|---|
+| I | Tellura, el cuerpo dormido | Fundamento atemporal | ¿Qué significa que un mundo lata? | Apertura |
+| II | La diáspora de Tellus Primigenia | Era anterior a la memoria *(reservado)* | ¿De dónde vienen los Antiguos? | Antecedente |
+| III | La Era de los Faros | Era de los Faros | ¿Cómo nace el oficio de escuchar? | Fundación |
+| IV | La Era del Descenso | Tránsito al Descenso | ¿Por qué bajar se vuelve inevitable? | Complicación |
+| V | Los tres que tocaron el Corazón | Era de la Ruptura | ¿Qué tres respuestas produce el Corazón? | Giro trágico |
+| VI | La fractura de las Semillas | Era de la Ruptura | ¿Cómo se quiebra el ritmo? | Catástrofe |
+| VII | El Sueño de los Antiguos | Era de la Ruptura tardía | ¿Qué ocurre con los Antiguos? | Consecuencia |
+| VIII | La Era de los Ecos | Era de los Ecos | ¿Cómo sobrevive la memoria sin testigos? | Transición |
+| IX | La última lámpara | Era de los Ecos final | ¿Quién deja la decisión a Runa? | Puente |
+| X | Runa hereda la brújula | Era de Runa, comienzo | ¿Quién es Runa y qué busca? | Apertura del presente |
+| XI | La primera noche en los Altos | Primer ciclo de Runa | ¿Cómo aprende Runa a escuchar? | Iniciación |
+| XII | Las Raíces y la vigilia del musgo | Descenso a Raíces | ¿Qué enseña el cuidado? | Prueba |
+| XIII | Los Mares Huecos y el sueño que responde | Descenso a Mares Huecos | ¿Qué enseña la paciencia? | Prueba |
+| XIV | El Corazón y la culpa del fuego | Descenso al Corazón | ¿Cómo enfrentar la fuerza sin repetirla? | Clímax moral |
+| XV | El Altar del Latido | Cierre del descenso | ¿Despertar o recordar? | Clímax/resolución |
+| XVI | El mundo que recuerda | Era del Recuerdo | ¿Qué cambia tras el recuerdo? | Desenlace |
+| XVII | Los futuros de Runa | Posrecuerdo | ¿Cómo las huellas se vuelven futuro? | Proyección |
+| XVIII | Los misterios que permanecen | Horizonte reservado | ¿Qué queda abierto? | Cierre abierto |
+
 ### Glosario de términos clave
-| Término | Significado |
-|---|---|
-| **Tellura** | Cuerpo antiguo y dormido cuyo interior late con energía cristalina. |
-| **Latido** | Pulso vital de Tellura; se percibe como vibración, luz y sonido. |
-| **Veta** | Raíz de energía cristalina que recorre la piedra. |
-| **Faro** | Estructura de luz, refugio y escucha construida por los prospectores. |
-| **Antiguos Prospectores** | Pueblos de oficio que aprendieron a escuchar Tellura y levantaron los Faros. |
-| **Corazón** | Fuente profunda del Latido, en el fondo del mundo. |
-| **Semilla de Vena** | Fragmento del ritmo del Corazón, partido en tres tras la fractura. |
-| **Guardián** | Antiguo transformado en custodia de una Semilla; combate, se rinde y permanece. |
-| **Runa** | Prospectora protagonista; nombre de oficio, no de nacimiento. |
-| **Brújula de veta** | Herramienta heredada que responde a vetas y resonancias profundas. |
-| **Códice** | Memoria reunida por Runa al leer las ruinas. |
-| **Altar del Latido** | Lugar donde las tres Semillas pueden volver a reunirse. |
-| **Recuerdo** | Evento final: el Corazón no despierta, recuerda cómo latir. |
-| **Era / Ciclo de veta** | Sistema de datación histórica de Tellura. |
-| **Tellus Primigenia** | Cuerpo apagado de origen de los Antiguos. **Canon reservado**. |
 
-
+| Término                   | Significado                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| **Tellura**               | Cuerpo antiguo y dormido cuyo interior late con energía cristalina.             |
+| **Latido**                | Pulso vital de Tellura; se percibe como vibración, luz y sonido.                |
+| **Veta**                  | Raíz de energía cristalina que recorre la piedra.                               |
+| **Faro**                  | Estructura de luz, refugio y escucha construida por los prospectores.           |
+| **Antiguos Prospectores** | Pueblos de oficio que aprendieron a escuchar Tellura y levantaron los Faros.    |
+| **Corazón**               | Fuente profunda del Latido, en el fondo del mundo.                              |
+| **Semilla de Vena**       | Fragmento del ritmo del Corazón, partido en tres tras la fractura.              |
+| **Guardián**              | Antiguo transformado en custodia de una Semilla; combate, se rinde y permanece. |
+| **Runa**                  | Prospectora protagonista; nombre de oficio, no de nacimiento.                   |
+| **Brújula de veta**       | Herramienta heredada que responde a vetas y resonancias profundas.              |
+| **Códice**                | Memoria reunida por Runa al leer las ruinas.                                    |
+| **Altar del Latido**      | Lugar donde las tres Semillas pueden volver a reunirse.                         |
+| **Recuerdo**              | Evento final: el Corazón no despierta, recuerda cómo latir.                     |
+| **Era / Ciclo de veta**   | Sistema de datación histórica de Tellura.                                       |
+| **Tellus Primigenia**     | Cuerpo apagado de origen de los Antiguos. **Canon reservado**.                  |
 
 # Primera parte — El mundo antes de Runa
 
@@ -80,7 +114,11 @@ La obra se construye a partir del canon establecido en los documentos base del p
 
 > **Objetivo del capítulo:** Comprender la naturaleza viva de Tellura y la ley del Latido que rige toda la historia.  
 > **Términos clave:** Tellura; Latido; vetas; capas; escucha.
-
+> **Periodo:** Era anterior a toda memoria prospectiva / fundamento atemporal  
+> **Pregunta central:** ¿Qué es Tellura y qué significa que un mundo “lata”?  
+> **Eje dominante:** Mitología del mundo  
+> **Función narrativa:** Apertura  
+> **Cierre/transición:** Si el mundo vive, escucharlo será una obligación ética.
 
 ### I.1. Naturaleza de Tellura
 
@@ -123,7 +161,11 @@ La naturaleza viva de Tellura define el límite moral de toda su historia. El mu
 
 > **Objetivo del capítulo:** Explicar el origen reservado de los Antiguos y la razón de su vínculo con mundos vivos.  
 > **Términos clave:** Tellus Primigenia; diáspora; refugio; canon reservado.
-
+> **Periodo:** Era anterior a la memoria (canon reservado)  
+> **Pregunta central:** ¿De dónde vienen los Antiguos y por qué saben reconocer un mundo vivo?  
+> **Eje dominante:** Origen / contexto  
+> **Función narrativa:** Antecedente  
+> **Cierre/transición:** Tellura es refugio, pero también una segunda oportunidad que puede perderse.
 
 > **SOLO DISEÑO / NO REVELAR EN EL JUEGO BASE**  
 > Todo este capítulo pertenece al canon reservado. Ningún personaje, ruina, interfaz ni texto del juego base debe revelar su contenido.
@@ -162,7 +204,11 @@ Esa mezcla de cuidado y miedo fue la semilla de todo lo que ocurrió en la Era d
 
 > **Objetivo del capítulo:** Narrar el nacimiento del oficio prospectivo y la construcción de los primeros Faros.  
 > **Términos clave:** Antiguos Prospectores; Faro; brújula; ritmo; lámpara.
-
+> **Periodo:** Era de los Faros, ciclos tempranos a tardíos  
+> **Pregunta central:** ¿Cómo nace el oficio de escuchar y para qué se construyen los Faros?  
+> **Eje dominante:** Cultural / técnico  
+> **Función narrativa:** Fundación  
+> **Cierre/transición:** La pregunta por el origen del Latido empuja al descenso.
 
 ### III.1. Los Antiguos Prospectores
 
@@ -226,7 +272,11 @@ Sin Faros, nadie habría bajado tan lejos. Sin la pregunta del Corazón, nadie h
 
 > **Objetivo del capítulo:** Mostrar por qué el seguimiento del Latido condujo al descenso y al hallazgo del Corazón.  
 > **Términos clave:** descenso; Raíces; Mares Huecos; umbral; riesgo.
-
+> **Periodo:** Transición de la Era de los Faros a la Era del Descenso  
+> **Pregunta central:** ¿Por qué bajar al fondo se vuelve inevitable y peligroso?  
+> **Eje dominante:** Exploración / riesgo  
+> **Función narrativa:** Complicación  
+> **Cierre/transición:** El Corazón ya no es mito: es una decisión pendiente.
 
 ### IV.1. El llamado de la profundidad (EF tardío / tránsito a la Era del Descenso)
 
@@ -292,7 +342,11 @@ La pregunta era qué debía hacerse frente a ese latido.
 
 > **Objetivo del capítulo:** Detallar las tres decisiones frente al Corazón y su transformación en custodias.  
 > **Términos clave:** Gólem de musgo; Tejedora madre; Coloso de cuarzo; umbral; sueño; fuerza.
-
+> **Periodo:** Era de la Ruptura, ciclos iniciales  
+> **Pregunta central:** ¿Qué tres respuestas humanas produce el encuentro con el Corazón?  
+> **Eje dominante:** Carácter / ética  
+> **Función narrativa:** Giro trágico  
+> **Cierre/transición:** Una de las respuestas romperá el ritmo del mundo.
 
 ### V.1. El Corazón
 
@@ -426,7 +480,11 @@ Solo la tercera rompió el Corazón. Pero las tres dejaron huella.
 
 > **Objetivo del capítulo:** Explicar cómo y por qué el Corazón se partió en tres Semillas de Vena.  
 > **Términos clave:** fractura; Semillas de Vena; ritmo roto; consecuencias.
-
+> **Periodo:** Era de la Ruptura, ciclo central  
+> **Pregunta central:** ¿Cómo se quiebra el Corazón y qué queda en su lugar?  
+> **Eje dominante:** Crisis / consecuencia  
+> **Función narrativa:** Catástrofe  
+> **Cierre/transición:** Las Semillas existen, pero reunirlas exigirá juicio.
 
 ### VI.1. El momento de la ruptura (Era de la Ruptura, ciclo central)
 
@@ -471,7 +529,11 @@ La historia posterior de Tellura nace de esta consecuencia: el mundo no necesita
 
 > **Objetivo del capítulo:** Describir el destino de los Antiguos y la nueva condición del mundo.  
 > **Términos clave:** Sueño de los Antiguos; vetas; memoria; soledad habitada.
-
+> **Periodo:** Era de la Ruptura, ciclos tardíos  
+> **Pregunta central:** ¿Qué ocurre con los Antiguos después del desastre?  
+> **Eje dominante:** Consecuencia / memoria  
+> **Función narrativa:** Caída y permanencia  
+> **Cierre/transición:** Tellura queda sola, pero no vacía.
 
 ### VII.1. El agotamiento (Era de la Ruptura, ciclos tardíos)
 
@@ -511,7 +573,11 @@ No hay ciudades esperando a Runa. No hay maestros que le expliquen qué hacer. P
 
 > **Objetivo del capítulo:** Registrar el largo periodo en que la historia sobrevivió solo como eco y ruina.  
 > **Términos clave:** Era de los Ecos; ruinas; brújula; prospectores anónimos.
-
+> **Periodo:** Era de los Ecos (duración indeterminada)  
+> **Pregunta central:** ¿Cómo sobrevive una historia cuando ya no quedan testigos?  
+> **Eje dominante:** Memoria / transmisión  
+> **Función narrativa:** Transición  
+> **Cierre/transición:** Solo fragmentos esperan a quien sepa leerlos.
 
 ### VIII.1. El largo silencio
 
@@ -552,7 +618,11 @@ La Era de los Ecos convirtió la historia en arqueología. Cuando Runa llega, no
 
 > **Objetivo del capítulo:** Relatar la decisión del prospector anónimo que dejó la brújula y la advertencia final.  
 > **Términos clave:** última lámpara; brújula de veta; advertencia; decisión.
-
+> **Periodo:** Era de los Ecos, ciclos finales  
+> **Pregunta central:** ¿Quién deja la brújula y por qué convierte la reparación en una decisión?  
+> **Eje dominante:** Legado / decisión  
+> **Función narrativa:** Puente  
+> **Cierre/transición:** La herencia pasa a manos de Runa.
 
 ### IX.1. El prospector anónimo (Era de los Ecos, ciclos finales)
 
@@ -606,7 +676,11 @@ La Era de los Ecos no terminó con una respuesta. Terminó con una herencia.
 
 > **Objetivo del capítulo:** Presentar a Runa, su oficio, su herencia y la creencia inicial que mueve su viaje.  
 > **Términos clave:** Runa; oficio; origen abierto; brújula; Despertar el Corazón.
-
+> **Periodo:** Era de Runa, comienzo  
+> **Pregunta central:** ¿Quién es Runa y qué cree que ha venido a hacer?  
+> **Eje dominante:** Personaje / propósito  
+> **Función narrativa:** Apertura del presente  
+> **Cierre/transición:** Su creencia inicial contiene la misma tentación de la ruptura.
 
 ### X.1. La llegada
 
@@ -658,7 +732,11 @@ Esta frase contiene toda su diferencia respecto a la violencia extractiva: baja,
 
 > **Objetivo del capítulo:** Contar la llegada de Runa a los Altos y la formación de su primer vínculo con Tellura.  
 > **Términos clave:** Altos; Faro; primera noche; escucha; ruinas.
-
+> **Periodo:** Era de Runa, primer ciclo  
+> **Pregunta central:** ¿Cómo aprende Runa las primeras leyes del mundo?  
+> **Eje dominante:** Supervivencia / aprendizaje  
+> **Función narrativa:** Iniciación  
+> **Cierre/transición:** El descenso deja de ser botín y se vuelve memoria.
 
 ### XI.1. Supervivencia y orientación (Era de Runa, primer ciclo)
 
@@ -716,7 +794,11 @@ Los Altos convirtieron a Runa en heredera. Aún no conocía la fractura ni el Co
 
 > **Objetivo del capítulo:** Narrar el primer descenso profundo, el encuentro con el Gólem y la primera Semilla.  
 > **Términos clave:** Raíces; grieta del musgo; ofrenda; rendición; Semilla I.
-
+> **Periodo:** Era de Runa, descenso a Raíces  
+> **Pregunta central:** ¿Qué enseña el primer guardián sobre la tierra y el cuidado?  
+> **Eje dominante:** Encuentro / ética  
+> **Función narrativa:** Prueba  
+> **Cierre/transición:** La primera Semilla es una responsabilidad, no un trofeo.
 
 ### XII.1. El umbral subterráneo
 
@@ -782,7 +864,11 @@ Las Raíces dieron a Runa la primera Semilla y la primera lección grave: la tie
 
 > **Objetivo del capítulo:** Narrar el paso por los Mares Huecos, el encuentro con la Tejedora y la segunda Semilla.  
 > **Términos clave:** Mares Huecos; embarcadero; paciencia; rendición; Semilla II.
-
+> **Periodo:** Era de Runa, descenso a Mares Huecos  
+> **Pregunta central:** ¿Qué cambia cuando escuchar exige paciencia y no avance?  
+> **Eje dominante:** Encuentro / ritmo  
+> **Función narrativa:** Prueba  
+> **Cierre/transición:** El Corazón no debe interrumpirse: debe acompañarse.
 
 ### XIII.1. El cambio de ritmo
 
@@ -842,7 +928,11 @@ Los Mares Huecos dieron a Runa la segunda Semilla y una certeza más: el Corazó
 
 > **Objetivo del capítulo:** Narrar el descenso al Corazón, la última lámpara y el encuentro con el Coloso.  
 > **Términos clave:** Corazón; última lámpara; culpa; rendición; Semilla III.
-
+> **Periodo:** Era de Runa, descenso al Corazón  
+> **Pregunta central:** ¿Puede Runa enfrentar el error de la fuerza sin repetirlo?  
+> **Eje dominante:** Conflicto / límite  
+> **Función narrativa:** Clímax moral  
+> **Cierre/transición:** Con las tres Semillas, solo falta decidir.
 
 ### XIV.1. El descenso final
 
@@ -910,7 +1000,11 @@ El Corazón dejó de ser un destino abstracto. Runa tenía las tres Semillas y l
 
 > **Objetivo del capítulo:** Relatar el acto final en el Altar y la corrección de la creencia inicial de Runa.  
 > **Términos clave:** Altar del Latido; silencio; recuerdo; verdad final.
-
+> **Periodo:** Era de Runa, ciclo final del descenso  
+> **Pregunta central:** ¿Qué ocurre cuando Runa intenta “despertar” el Corazón?  
+> **Eje dominante:** Revelación  
+> **Función narrativa:** Clímax y resolución  
+> **Cierre/transición:** El mundo recuerda y la soledad cambia de sentido.
 
 ### XV.1. La última cámara
 
@@ -968,7 +1062,11 @@ Tellura recordó.
 
 > **Objetivo del capítulo:** Describir las consecuencias inmediatas del recuerdo y el estado del mundo abierto.  
 > **Términos clave:** modo abierto; soledad habitada; continuidad; oficio.
-
+> **Periodo:** Era del Recuerdo, inicio  
+> **Pregunta central:** ¿Qué cambia en Tellura después de que el Corazón recuerda?  
+> **Eje dominante:** Consecuencia / mundo abierto  
+> **Función narrativa:** Desenlace  
+> **Cierre/transición:** El oficio de Runa continúa en la presencia, no en la conquista.
 
 ### XVI.1. El modo abierto
 
@@ -1004,7 +1102,11 @@ El mundo ya no necesitaba un despertar forzado. Necesitaba presencia, cuidado y 
 
 > **Objetivo del capítulo:** Exponer cómo las huellas de Runa condicionan sus posibles futuros.  
 > **Términos clave:** huellas; epílogos; Farera; Escucha; Sembradora; Última Prospectora; Durmiente.
-
+> **Periodo:** Era del Recuerdo y futuros condicionados  
+> **Pregunta central:** ¿Cómo las huellas de Runa se convierten en porvenir?  
+> **Eje dominante:** Consecuencia / destino  
+> **Función narrativa:** Proyección  
+> **Cierre/transición:** Ningún futuro corrige el pasado; todos lo continúan.
 
 ### XVII.1. La historia después de la historia
 
@@ -1100,7 +1202,11 @@ La consecuencia de este futuro es profunda: el Latido ganaría un nuevo pulso y 
 
 > **Objetivo del capítulo:** Cerrar la crónica con los misterios pendientes y los límites del canon reservado.  
 > **Términos clave:** misterios; grieta de memoria; expansión reservada; canon.
-
+> **Periodo:** Horizonte reservado / posrecuerdo  
+> **Pregunta central:** ¿Qué preguntas deja abiertas la historia sin traicionar su canon?  
+> **Eje dominante:** Misterio / reserva  
+> **Función narrativa:** Cierre abierto  
+> **Cierre/transición:** La historia termina, pero el mundo no queda agotado.
 
 ### XVIII.1. Lo que el recuerdo no explicó
 
@@ -1234,10 +1340,10 @@ Las historias futuras deben nacer de lo que Runa hizo. No pueden contradecir el 
 11. **El origen de Runa permanece abierto.** Su nombre no revela de dónde vino.
 12. **Tellus Primigenia no se revela en el juego base.** Es canon reservado de diseño.
 
-
 ## Anexo H. Índice de figuras, lugares y artefactos
 
 ### Figuras
+
 - **Runa** — Prospectora protagonista; heredera de la brújula de veta.
 - **Los Antiguos Prospectores** — Pueblo de oficio que escuchó Tellura y levantó los Faros.
 - **El que halló el Corazón** — Antiguo que se quedó en el umbral; luego Gólem de musgo.
@@ -1246,6 +1352,7 @@ Las historias futuras deben nacer de lo que Runa hizo. No pueden contradecir el 
 - **El prospector de la última lámpara** — Figura anónima que dejó la brújula y la advertencia.
 
 ### Lugares
+
 - **Tellura** — Cuerpo vivo dormido.
 - **Altos** — Superficie; puerta del mundo.
 - **Raíces** — Primer estrato profundo; umbral de la vigilia.
@@ -1254,6 +1361,7 @@ Las historias futuras deben nacer de lo que Runa hizo. No pueden contradecir el 
 - **Altar del Latido** — Cámara final donde se reúnen las Semillas.
 
 ### Artefactos y símbolos
+
 - **Brújula de veta** — Herencia de oficio; señala vetas y resonancias.
 - **Faro** — Luz, refugio, escucha y orientación.
 - **Semillas de Vena** — Tres fragmentos del ritmo roto.

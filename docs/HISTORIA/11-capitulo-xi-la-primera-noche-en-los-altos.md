@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Contar la llegada de Runa a los Altos y la formación de su primer vínculo con Tellura.  
 > **Términos clave:** Altos; Faro; primera noche; escucha; ruinas.
-
+> **Periodo:** Era de Runa, primer ciclo  
+> **Pregunta central:** ¿Cómo aprende Runa las primeras leyes del mundo?  
+> **Eje dominante:** Supervivencia / aprendizaje  
+> **Función narrativa:** Iniciación  
+> **Cierre/transición:** El descenso deja de ser botín y se vuelve memoria.
 
 ### XI.1. Supervivencia y orientación (Era de Runa, primer ciclo)
 

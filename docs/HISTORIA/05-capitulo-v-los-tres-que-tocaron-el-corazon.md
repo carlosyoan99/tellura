@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Detallar las tres decisiones frente al Corazón y su transformación en custodias.  
 > **Términos clave:** Gólem de musgo; Tejedora madre; Coloso de cuarzo; umbral; sueño; fuerza.
-
+> **Periodo:** Era de la Ruptura, ciclos iniciales  
+> **Pregunta central:** ¿Qué tres respuestas humanas produce el encuentro con el Corazón?  
+> **Eje dominante:** Carácter / ética  
+> **Función narrativa:** Giro trágico  
+> **Cierre/transición:** Una de las respuestas romperá el ritmo del mundo.
 
 ### V.1. El Corazón
 

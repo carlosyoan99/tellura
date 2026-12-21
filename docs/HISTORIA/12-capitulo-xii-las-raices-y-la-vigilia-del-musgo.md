@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Narrar el primer descenso profundo, el encuentro con el Gólem y la primera Semilla.  
 > **Términos clave:** Raíces; grieta del musgo; ofrenda; rendición; Semilla I.
-
+> **Periodo:** Era de Runa, descenso a Raíces  
+> **Pregunta central:** ¿Qué enseña el primer guardián sobre la tierra y el cuidado?  
+> **Eje dominante:** Encuentro / ética  
+> **Función narrativa:** Prueba  
+> **Cierre/transición:** La primera Semilla es una responsabilidad, no un trofeo.
 
 ### XII.1. El umbral subterráneo
 

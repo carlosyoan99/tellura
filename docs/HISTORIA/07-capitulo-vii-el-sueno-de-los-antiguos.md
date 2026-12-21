@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Describir el destino de los Antiguos y la nueva condición del mundo.  
 > **Términos clave:** Sueño de los Antiguos; vetas; memoria; soledad habitada.
-
+> **Periodo:** Era de la Ruptura, ciclos tardíos  
+> **Pregunta central:** ¿Qué ocurre con los Antiguos después del desastre?  
+> **Eje dominante:** Consecuencia / memoria  
+> **Función narrativa:** Caída y permanencia  
+> **Cierre/transición:** Tellura queda sola, pero no vacía.
 
 ### VII.1. El agotamiento (Era de la Ruptura, ciclos tardíos)
 

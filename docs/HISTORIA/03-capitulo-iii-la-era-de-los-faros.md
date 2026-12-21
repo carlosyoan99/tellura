@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Narrar el nacimiento del oficio prospectivo y la construcción de los primeros Faros.  
 > **Términos clave:** Antiguos Prospectores; Faro; brújula; ritmo; lámpara.
-
+> **Periodo:** Era de los Faros, ciclos tempranos a tardíos  
+> **Pregunta central:** ¿Cómo nace el oficio de escuchar y para qué se construyen los Faros?  
+> **Eje dominante:** Cultural / técnico  
+> **Función narrativa:** Fundación  
+> **Cierre/transición:** La pregunta por el origen del Latido empuja al descenso.
 
 ### III.1. Los Antiguos Prospectores
 

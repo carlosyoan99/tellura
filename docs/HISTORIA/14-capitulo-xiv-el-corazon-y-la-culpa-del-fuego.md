@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Narrar el descenso al Corazón, la última lámpara y el encuentro con el Coloso.  
 > **Términos clave:** Corazón; última lámpara; culpa; rendición; Semilla III.
-
+> **Periodo:** Era de Runa, descenso al Corazón  
+> **Pregunta central:** ¿Puede Runa enfrentar el error de la fuerza sin repetirlo?  
+> **Eje dominante:** Conflicto / límite  
+> **Función narrativa:** Clímax moral  
+> **Cierre/transición:** Con las tres Semillas, solo falta decidir.
 
 ### XIV.1. El descenso final
 

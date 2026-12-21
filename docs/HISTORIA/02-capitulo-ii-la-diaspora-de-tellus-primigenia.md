@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Explicar el origen reservado de los Antiguos y la razón de su vínculo con mundos vivos.  
 > **Términos clave:** Tellus Primigenia; diáspora; refugio; canon reservado.
-
+> **Periodo:** Era anterior a la memoria (canon reservado)  
+> **Pregunta central:** ¿De dónde vienen los Antiguos y por qué saben reconocer un mundo vivo?  
+> **Eje dominante:** Origen / contexto  
+> **Función narrativa:** Antecedente  
+> **Cierre/transición:** Tellura es refugio, pero también una segunda oportunidad que puede perderse.
 
 > **SOLO DISEÑO / NO REVELAR EN EL JUEGO BASE**  
 > Todo este capítulo pertenece al canon reservado. Ningún personaje, ruina, interfaz ni texto del juego base debe revelar su contenido.

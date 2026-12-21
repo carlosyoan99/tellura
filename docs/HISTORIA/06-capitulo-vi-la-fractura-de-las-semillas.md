@@ -4,7 +4,11 @@
 
 > **Objetivo del capítulo:** Explicar cómo y por qué el Corazón se partió en tres Semillas de Vena.  
 > **Términos clave:** fractura; Semillas de Vena; ritmo roto; consecuencias.
-
+> **Periodo:** Era de la Ruptura, ciclo central  
+> **Pregunta central:** ¿Cómo se quiebra el Corazón y qué queda en su lugar?  
+> **Eje dominante:** Crisis / consecuencia  
+> **Función narrativa:** Catástrofe  
+> **Cierre/transición:** Las Semillas existen, pero reunirlas exigirá juicio.
 
 ### VI.1. El momento de la ruptura (Era de la Ruptura, ciclo central)
 
