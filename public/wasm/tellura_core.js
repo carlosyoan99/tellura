@@ -52,14 +52,15 @@ export function empty_chunk_light() {
 
 /**
  * Genera un chunk y devuelve {blocks, heights, biomes, veins} como typed arrays.
- * Devuelve null ante entrada inválida/pánico capturado por fallback JS.
+ * Devuelve null ante entrada inválida o altura no soportada (fallback JS).
  * @param {number} seed
  * @param {number} cx
  * @param {number} cz
+ * @param {number | null} [world_height]
  * @returns {any}
  */
-export function generate_chunk(seed, cx, cz) {
-    const ret = wasm.generate_chunk(seed, cx, cz);
+export function generate_chunk(seed, cx, cz, world_height) {
+    const ret = wasm.generate_chunk(seed, cx, cz, isLikeNone(world_height) ? Number.MAX_SAFE_INTEGER : (world_height) >> 0);
     return ret;
 }
 
@@ -178,6 +179,10 @@ function handleError(f, args) {
         const idx = addToExternrefTable0(e);
         wasm.__wbindgen_exn_store(idx);
     }
+}
+
+function isLikeNone(x) {
+    return x === undefined || x === null;
 }
 
 function passArray16ToWasm0(arg, malloc) {

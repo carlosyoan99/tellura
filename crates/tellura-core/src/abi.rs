@@ -132,13 +132,19 @@ mod wasm_exports {
     }
 
     /// Genera un chunk y devuelve {blocks, heights, biomes, veins} como typed arrays.
-    /// Devuelve null ante entrada inválida/pánico capturado por fallback JS.
+    /// Devuelve null ante entrada inválida o altura no soportada (fallback JS).
     #[wasm_bindgen]
-    pub fn generate_chunk(seed: u32, cx: i32, cz: i32) -> JsValue {
+    pub fn generate_chunk(seed: u32, cx: i32, cz: i32, world_height: Option<i32>) -> JsValue {
+        let h = world_height.unwrap_or(crate::worldgen::WORLD_HEIGHT);
+        if h != crate::worldgen::WORLD_HEIGHT {
+            return JsValue::NULL;
+        }
         let mut g = crate::worldgen::WorldGenerator::new(seed);
         let out = g.generate_chunk(cx, cz);
+        // JS runtime usa Uint8Array para bloques (IDs < 256). Convertimos para compatibilidad.
+        let blocks_u8: Vec<u8> = out.blocks.iter().map(|&v| v as u8).collect();
         let obj = Object::new();
-        let _ = Reflect::set(&obj, &"blocks".into(), &Uint16Array::from(out.blocks.as_slice()).into());
+        let _ = Reflect::set(&obj, &"blocks".into(), &Uint8Array::from(blocks_u8.as_slice()).into());
         let _ = Reflect::set(&obj, &"heights".into(), &Uint8Array::from(out.heights.as_slice()).into());
         let _ = Reflect::set(&obj, &"biomes".into(), &Uint8Array::from(out.biomes.as_slice()).into());
         let _ = Reflect::set(&obj, &"veins".into(), &Uint16Array::from(out.veins.as_slice()).into());

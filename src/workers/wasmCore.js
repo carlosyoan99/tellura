@@ -31,9 +31,17 @@ export async function wasmAbiVersion() {
 
 function toUint8(raw) {
   if (raw instanceof Uint8Array) return new Uint8Array(raw);
+  if (raw instanceof Uint16Array) {
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw[i] & 0xff;
+    return out;
+  }
   if (raw instanceof ArrayBuffer) return new Uint8Array(raw.slice(0));
   if (ArrayBuffer.isView(raw)) {
-    return new Uint8Array(raw.buffer, raw.byteOffset, raw.byteLength).slice();
+    // No reinterpretar bytes de tipos no-u8 (p. ej. Uint16Array).
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = Number(raw[i]) & 0xff;
+    return out;
   }
   if (Array.isArray(raw)) return new Uint8Array(raw);
   return null;
@@ -80,11 +88,17 @@ export function normalizeWasmChunk(raw) {
 }
 
 // Genera un chunk usando un núcleo WASM ya cargado. Devuelve shape normalizado o null.
-export async function generateChunkWithCore(core, seed, cx, cz) {
+export async function generateChunkWithCore(core, seed, cx, cz, height = 192) {
   const fn = core?.generate_chunk ?? core?.generateChunk;
   if (typeof fn !== "function") return null;
   try {
-    const raw = await fn.call(core, seed >>> 0, cx | 0, cz | 0);
+    // ABI actual: (seed,cx,cz,height?) ; se intenta con height y se cae a 3 args.
+    let raw;
+    try {
+      raw = await fn.call(core, seed >>> 0, cx | 0, cz | 0, height | 0);
+    } catch {
+      raw = await fn.call(core, seed >>> 0, cx | 0, cz | 0);
+    }
     return normalizeWasmChunk(raw);
   } catch {
     return null;

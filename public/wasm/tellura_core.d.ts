@@ -28,9 +28,9 @@ export function empty_chunk_light(): Uint8Array;
 
 /**
  * Genera un chunk y devuelve {blocks, heights, biomes, veins} como typed arrays.
- * Devuelve null ante entrada inválida/pánico capturado por fallback JS.
+ * Devuelve null ante entrada inválida o altura no soportada (fallback JS).
  */
-export function generate_chunk(seed: number, cx: number, cz: number): any;
+export function generate_chunk(seed: number, cx: number, cz: number, world_height?: number | null): any;
 
 /**
  * Mesh de chunk desde buffers planos.
@@ -49,7 +49,7 @@ export interface InitOutput {
     readonly compute_light: (a: number, b: number) => any;
     readonly empty_chunk_blocks: () => any;
     readonly empty_chunk_light: () => any;
-    readonly generate_chunk: (a: number, b: number, c: number) => any;
+    readonly generate_chunk: (a: number, b: number, c: number, d: number) => any;
     readonly mesh_chunk: (a: number, b: number, c: number, d: number) => any;
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;

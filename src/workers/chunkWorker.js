@@ -4,6 +4,7 @@ import { setWorldHeight } from "../config.js";
 import { WorldGenerator } from "../terrain/WorldGenerator.js";
 import { meshChunk } from "../rendering/Mesher.js";
 import { computeLocalLight } from "../lighting/LightEngine.js";
+import { WORLD_HEIGHT } from "../config.js";
 import { generateChunkWithCore, loadWasmCore } from "./wasmCore.js";
 
 let generator = null;
@@ -29,6 +30,7 @@ self.onmessage = async (e) => {
           generator.seed,
           msg.cx,
           msg.cz,
+          WORLD_HEIGHT,
         );
       }
       if (!r) r = generator.generateChunk(msg.cx, msg.cz);
