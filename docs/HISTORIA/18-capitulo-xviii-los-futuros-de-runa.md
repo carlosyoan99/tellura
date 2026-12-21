@@ -1,6 +1,6 @@
 # TELLURA — Historia canónica oficial
 
-## Capítulo XVII. Los futuros de Runa
+## Capítulo XVIII. Los futuros de Runa
 
 > **Objetivo del capítulo:** Exponer cómo las huellas de Runa condicionan sus posibles futuros.  
 > **Términos clave:** huellas; epílogos; Farera; Escucha; Sembradora; Última Prospectora; Durmiente.

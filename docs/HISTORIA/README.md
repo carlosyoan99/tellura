@@ -28,8 +28,9 @@
 - [Capítulo XIV. El Corazón y la culpa del fuego](14-capitulo-xiv-el-corazon-y-la-culpa-del-fuego.md)
 - [Capítulo XV. El Altar del Latido](15-capitulo-xv-el-altar-del-latido.md)
 - [Capítulo XVI. El mundo que recuerda](16-capitulo-xvi-el-mundo-que-recuerda.md)
-- [Capítulo XVII. Los futuros de Runa](17-capitulo-xvii-los-futuros-de-runa.md)
-- [Capítulo XVIII. Los misterios que permanecen](18-capitulo-xviii-los-misterios-que-permanecen.md)
+- [Capítulo XVII. Historias paralelas del descenso](17-capitulo-xvii-historias-paralelas-del-descenso.md)
+- [Capítulo XVIII. Los futuros de Runa](18-capitulo-xviii-los-futuros-de-runa.md)
+- [Capítulo XIX. Los misterios que permanecen](19-capitulo-xix-los-misterios-que-permanecen.md)
 
 ### Tercera parte — Anexos canónicos
 - [Anexos (compilado)](90-anexos.md)

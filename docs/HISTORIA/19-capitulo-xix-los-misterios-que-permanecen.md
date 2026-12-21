@@ -1,6 +1,6 @@
 # TELLURA — Historia canónica oficial
 
-## Capítulo XVIII. Los misterios que permanecen
+## Capítulo XIX. Los misterios que permanecen
 
 > **Objetivo del capítulo:** Cerrar la crónica con los misterios pendientes y los límites del canon reservado.  
 > **Términos clave:** misterios; grieta de memoria; expansión reservada; canon.

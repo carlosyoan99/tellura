@@ -85,8 +85,9 @@ Tellura narra cómo un mundo vivo fue herido por la prisa de forzar su corazón 
 | XIV | El Corazón y la culpa del fuego | Descenso al Corazón | ¿Cómo enfrentar la fuerza sin repetirla? | Clímax moral |
 | XV | El Altar del Latido | Cierre del descenso | ¿Despertar o recordar? | Clímax/resolución |
 | XVI | El mundo que recuerda | Era del Recuerdo | ¿Qué cambia tras el recuerdo? | Desenlace |
-| XVII | Los futuros de Runa | Posrecuerdo | ¿Cómo las huellas se vuelven futuro? | Proyección |
-| XVIII | Los misterios que permanecen | Horizonte reservado | ¿Qué queda abierto? | Cierre abierto |
+| XVII | Historias paralelas del descenso | Era de Runa, durante el viaje | ¿Qué otras historias acompañan la misión principal? | Expansión del mundo |
+| XVIII | Los futuros de Runa | Posrecuerdo | ¿Cómo las huellas se vuelven futuro? | Proyección |
+| XIX | Los misterios que permanecen | Horizonte reservado | ¿Qué queda abierto? | Cierre abierto |
 
 ### Glosario de términos clave
 
