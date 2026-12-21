@@ -118,6 +118,7 @@
           </button>
           <button type="button" class="tab" data-tab="help">Ayuda</button>
           <button type="button" class="tab" data-tab="about">Acerca de</button>
+          <button type="button" class="tab" data-tab="credits">Créditos</button>
         </div>
 
         <section class="tab-panel" data-tab-panel="worlds">
@@ -340,10 +341,44 @@
           </div>
         </section>
 
+        <section class="tab-panel" data-tab-panel="credits" hidden>
+          <div class="about credits">
+            <p><b>Tellura</b> — una historia de <b>Runa</b>, prospectora.</p>
+            <div class="credits-rule" aria-hidden="true"><span></span></div>
+            <p class="credits-heading">Créditos y assets</p>
+            <ul class="credits-list">
+              <li>
+                <b>Cinzel</b> — fuente tipográfica (SIL Open Font License, OFL).
+              </li>
+              <li><b>Pleasing Bell</b> — sonido (CC0).</li>
+            </ul>
+            <p class="note">
+              Texturas y sonido procedural generados por código. Los assets
+              externos se usan con licencia clara y se registran en
+              <code>CREDITS.md</code>.
+            </p>
+          </div>
+        </section>
+
         <div class="menu-actions">
-          <button id="ov-btn" hidden>Jugar</button>
-          <button id="ov-save" class="ghost" hidden>Guardar</button>
-          <button id="ov-new" class="ghost" hidden>Salir al menú</button>
+          <div class="menu-actions-main">
+            <button type="button" id="ov-btn" hidden>Jugar</button>
+            <button type="button" id="ov-save" class="ghost" hidden>
+              Guardar
+            </button>
+            <button type="button" id="ov-new" class="ghost" hidden>
+              Salir al menú
+            </button>
+          </div>
+          <button
+            type="button"
+            id="ov-quit"
+            class="ghost menu-quit"
+            title="Cerrar el juego"
+            hidden
+          >
+            Salir del juego
+          </button>
         </div>
       </div>
     </div>

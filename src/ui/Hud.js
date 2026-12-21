@@ -65,6 +65,7 @@ export class Hud {
     this.btn = $("ov-btn");
     this.btnSave = $("ov-save");
     this.btnNew = $("ov-new");
+    this.btnQuit = $("ov-quit");
     this.debug = $("debug");
     this.toastEl = $("toast");
     this.hotbar = $("hotbar");
@@ -212,6 +213,24 @@ export class Hud {
     this.btn.addEventListener("click", () => game.primaryAction());
     this.btnSave.addEventListener("click", () => game.saveWorld(true));
     this.btnNew.addEventListener("click", () => game.exitToMenu());
+    if (this.btnQuit) {
+      this.btnQuit.addEventListener("click", async () => {
+        try {
+          await game.saveWorld?.();
+        } catch {}
+        if (game.storage?.exitApp) {
+          try {
+            await game.storage.exitApp();
+          } catch {}
+          return;
+        }
+        // Web: intenta cerrar la pestaña; si no, vuelve al menú.
+        try {
+          window.close();
+        } catch {}
+        if (!window.closed) game.exitToMenu?.();
+      });
+    }
     this.overlay.addEventListener("click", (e) => {
       if (
         !this.btn.hidden &&
@@ -246,7 +265,12 @@ export class Hud {
     this.bar.style.display = fraction === null ? "none" : "";
     if (fraction !== null)
       this.bar.firstElementChild.style.width = `${Math.round(fraction * 100)}%`;
-    for (const el of [this.btn, this.btnSave, this.btnNew]) el.hidden = true;
+    for (const el of [this.btn, this.btnSave, this.btnNew, this.btnQuit].filter(
+      Boolean,
+    ))
+      el.hidden = true;
+    const mainActions = this.btn.closest(".menu-actions-main");
+    if (mainActions) mainActions.hidden = true;
     if (this.menuTabs) this.menuTabs.hidden = true;
     for (const panel of this.tabPanels ?? []) panel.hidden = true;
     this.overlay.classList.remove("hide");
@@ -341,6 +365,7 @@ export class Hud {
       settings: true,
       help: true,
       about: inCreate || s === "menu" || s === "paused",
+      credits: inCreate || s === "menu" || s === "paused",
     };
     if (this.menuTabs) this.menuTabs.hidden = false;
     for (const btn of this.tabButtons) {
@@ -361,20 +386,30 @@ export class Hud {
       this.sub.textContent = "Elige un mundo o crea uno nuevo";
       this.bar.style.display = "none";
       this.btn.hidden = this.btnSave.hidden = this.btnNew.hidden = true;
+      if (this.btnQuit) this.btnQuit.hidden = false;
     } else if (s === "dead") {
       this.sub.textContent = this.deathMsg || "Has muerto.";
       this.btn.textContent = "Reaparecer";
       this.bar.style.display = "none";
       this.btn.hidden = false;
       this.btnSave.hidden = this.btnNew.hidden = true;
+      if (this.btnQuit) this.btnQuit.hidden = false;
     } else if (s === "menu" || s === "paused") {
       this.sub.textContent =
-        s === "menu" ? "Mundo listo. Haz clic para jugar." : "Pausa";
+        s === "menu"
+          ? "Mundo listo. Haz clic para jugar."
+          : "Pausa — el mundo sigue latiendo.";
       this.btn.textContent = s === "menu" ? "Jugar" : "Continuar";
       this.bar.style.display = "none";
       this.btn.hidden = false;
       this.btnSave.hidden = !(s === "paused" && canSave);
       this.btnNew.hidden = false;
+      if (this.btnQuit) this.btnQuit.hidden = false;
+    }
+    const mainActions = this.btn.closest(".menu-actions-main");
+    if (mainActions) {
+      mainActions.hidden =
+        this.btn.hidden && this.btnSave.hidden && this.btnNew.hidden;
     }
   }
 

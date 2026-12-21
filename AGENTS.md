@@ -12,9 +12,10 @@ proyecto. La especificación completa está en `docs/`.
    una acción del usuario. Sí se pueden ejecutar `npm test` y los formateadores.
 2. **No tocar el punto de restauración**: el commit `d6c80a3` y la etiqueta
    anotada `punto-restauracion-inicial` no se mueven, borran ni reescriben.
-3. **Sin assets externos**: texturas, iconos, modelos y sonidos se generan por
-   código (atlas 2D, geometrías Three.js, Web Audio). Nada de imágenes, fuentes,
-   audio ni librerías de contenido descargadas.
+3. **Assets con licencia clara**: se prioriza generación por código (atlas 2D,
+   geometrías Three.js, Web Audio), pero se permiten assets externos cuando aporten
+   mejora real, tengan licencia clara (CC0/CC-BY/OFL/MIT u otra compatible) y se
+   registren en `CREDITS.md` con autor, URL y licencia. Mantener identidad propia.
 4. **Identidad original**: protagonista canónica **Runa**, prospectora
    (`PLAYER_NAME` en `src/config.js`). Nada de nombres, texturas ni mecánicas
    copiadas de otros juegos. Sin minimapa, marcadores, misiones con NPC ni

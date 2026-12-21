@@ -715,7 +715,12 @@ export class Game {
 
   /** Cambios de bloque colocados por el jugador (Faro y comodidades). */
   onBlockPlaced(x, y, z, def) {
-    if (def.name === "faro") this.events.emit("faro_construido", { x, y, z });
+    if (def.name === "faro") {
+      this.events.emit("faro_construido", { x, y, z });
+      // Campana de faro (si el motor la soporta); el bus también la dispara.
+      this.audio?.playFaroEvent?.({ type: "faro_construido", x, y, z });
+      this.hud.toast("Faro colocado. Necesita una lumita para encenderse.");
+    }
     if (def.name === "altar_menor" || def.name === "altar_mayor") {
       this.story.flags.altar_menor = true;
       this.hud.toast("El altar responde al Polvo de Veta.");
@@ -745,7 +750,7 @@ export class Game {
     const stack = this.inventory.slots[this.interaction.slot];
     if (def.name === "faro") {
       if (!stack || stack.id !== "lumita") {
-        this.hud.toast("Un Faro necesita una lumita para encenderse");
+        this.hud.toast("Este Faro necesita una lumita para encenderse.");
         return;
       }
       const id = blockByName("faro_encendido").id;
@@ -753,14 +758,13 @@ export class Game {
       if (!this.interaction.creative)
         this.inventory.take(this.interaction.slot, 1);
       addFaro(this.story, hit);
-      this.events.emit("faro_encendido", {
-        x: hit.x,
-        y: hit.y,
-        z: hit.z,
-      });
+      const faroEvt = { type: "faro_encendido", x: hit.x, y: hit.y, z: hit.z };
+      this.events.emit("faro_encendido", faroEvt);
+      // Campana de faro (si el motor la soporta); el bus también la dispara.
+      this.audio?.playFaroEvent?.(faroEvt);
       const info = checkFaroComforts(this.world, hit.x, hit.y, hit.z);
       this._recordComforts(info);
-      this.hud.toast(this._comfortText(info, "Faro encendido"));
+      this.hud.toast(this._comfortText(info, "El Faro se enciende"));
     } else {
       // Uso extra de polvo: cargar el Faro (mecánica propia).
       if (stack?.id === "polvo_espora") {
@@ -780,7 +784,7 @@ export class Game {
       }
       const info = checkFaroComforts(this.world, hit.x, hit.y, hit.z);
       this._recordComforts(info);
-      this.hud.toast(this._comfortText(info, "Faro encendido"));
+      this.hud.toast(this._comfortText(info, "El Faro arde"));
     }
   }
 
@@ -1185,7 +1189,7 @@ export class Game {
     const dests = faroCandidates(faros, from);
     if (dests.length === 0) {
       if (this._faroTravelHold === 0)
-        this.hud.toast("Necesitas otro Faro encendido para viajar.");
+        this.hud.toast("Este Faro no encuentra otro encendido en la red.");
       this._faroTravelHold = 0;
       this._faroTravelFrom = null;
       return from;
@@ -1195,7 +1199,7 @@ export class Game {
     const left = Math.max(0, FARO_TRAVEL_HOLD - this._faroTravelHold);
     if (left > 0) {
       this.hud.setPulse?.(
-        `Faro · mantén Tab para viajar (${left.toFixed(1)} s)`,
+        `Sostén Tab: el Faro prepara el viaje (${left.toFixed(1)} s)`,
       );
       return from;
     }
@@ -1229,12 +1233,15 @@ export class Game {
     this._faroTravelHold = 0;
     this._faroTravelFrom = null;
     this._needSurfaceCheck = false;
-    this.audio?.play("discover");
-    this.hud.toast("El Faro te lleva por la red.");
-    this.events.emit("faro_viaje", {
+    const travelEvt = {
+      type: "faro_viaje",
       from,
       to: { x: best.x, y: best.y, z: best.z },
-    });
+    };
+    this.events.emit("faro_viaje", travelEvt);
+    // Campana de faro (si el motor la soporta); el bus también la dispara.
+    this.audio?.playFaroEvent?.(travelEvt);
+    this.hud.toast("La campana suena y la red de Faros te lleva.");
     return null;
   }
 
