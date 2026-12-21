@@ -718,7 +718,7 @@ test("neutrales: Fanal en cuevas, Cangrejo en agua subterránea y reacción a la
       assert.ok(Math.hypot(s.x - P.x, (s.y - P.y) * 1.5, s.z - P.z) >= 12);
     }
   }
-  assert.deepEqual([...seenCave], ["fanal"]);
+  assert.deepEqual([...seenCave].sort(), ["caracol_musgo", "fanal"]);
 
   // Lago subterráneo en Mares Huecos
   const { w: lake } = flat({ range: 2 });

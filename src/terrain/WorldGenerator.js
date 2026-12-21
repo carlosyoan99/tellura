@@ -761,15 +761,18 @@ export class WorldGenerator {
             continue;
           }
 
-          // Raíces: musgo y grava en suelo de cueva
+          // Raíces: bioma de cuevas (musgo/hongo/rocoso)
           if (raices && y >= raices.minY && y <= raices.maxY) {
-            if (
-              gate < 0.02 &&
-              (below === B.stone ||
-                below === B.dirt ||
-                below === B.piedraPalida)
-            ) {
-              blocks[idx(x, y - 1, z)] = gate < 0.008 ? B.gravel : moss;
+            const biomeNoise = hash3((wx / 18) | 0, (y / 10) | 0, (wz / 18) | 0, this.seed ^ 0x77);
+            if ((below === B.stone || below === B.dirt || below === B.piedraPalida) && gate < 0.03) {
+              if (biomeNoise > 0.7 && B.brownMushroom && gate > 0.018 && gate < 0.028 && above === 0) {
+                blocks[idx(x, y - 1, z)] = B.dirt;
+                blocks[i] = B.brownMushroom;
+              } else {
+                blocks[idx(x, y - 1, z)] = gate < 0.008 ? B.gravel : moss;
+              }
+            } else if (biomeNoise < 0.18 && gate > 0.985 && below === B.stone) {
+              blocks[idx(x, y - 1, z)] = B.cobblestone;
             }
             continue;
           }

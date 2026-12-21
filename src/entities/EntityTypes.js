@@ -240,14 +240,14 @@ export const MOB_TYPES = {
   caracol_musgo: {
     id: "caracol_musgo",
     name: "Caracol de musgo",
-    kind: "passive",
+    kind: "neutral",
     cave: true,
     health: 6,
     width: 0.6,
     height: 0.5,
     speed: 0.6,
     fleeSpeed: 1.0,
-    weights: { [BIOME.FOREST]: 1, [BIOME.JUNGLE]: 1 },
+    spawn: { layers: ["raices", "mares"], maxLight: 7, weight: 2, water: false },
     drops: [drop("polvo_espora", 1, 2, 0.5)],
   },
 };

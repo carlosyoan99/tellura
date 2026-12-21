@@ -73,6 +73,8 @@ export class Renderer {
 
     this._fogColor = new THREE.Color();
     this._waterFog = new THREE.Color("#1d4e89");
+    this._warmTint = new THREE.Color("#ffcf8a");
+    this._coolTint = new THREE.Color("#d7ecff");
 
     window.addEventListener("resize", () => this.resize());
     this.resize();
@@ -185,11 +187,11 @@ export class Renderer {
       u.uSunFogColor.value.copy(sky.sunFogColor);
       u.uSunFogStrength.value = sky.sunFogStrength;
       u.uSunDir.value.copy(sky.sunDir);
-      u.uSunColor.value.copy(sky.sunColor);
-      u.uSunStrength.value = sky.sunStrength;
-      u.uMoonColor.value.copy(sky.moonColor);
+      u.uSunColor.value.copy(sky.sunColor).lerp(this._warmTint, 0.12);
+      u.uSunStrength.value = sky.sunStrength * 1.05;
+      u.uMoonColor.value.copy(sky.moonColor).lerp(this._coolTint, 0.06);
       u.uMoonStrength.value = sky.moonStrength;
-      u.uNightAmbient.value.copy(sky.nightAmbient);
+      u.uNightAmbient.value.copy(sky.nightAmbient).lerp(this._warmTint, 0.05);
       const rd = opts.renderDistance ?? 6;
       let far = Math.max(24, rd * 16 - 2);
       let near = far * 0.62;
