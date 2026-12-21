@@ -94,6 +94,7 @@ export const TEXTURE_NAMES = [
   "altar_guardian_mares",
   "altar_guardian_corazon",
   "altar_del_latido",
+  "yunque_de_vetas",
 ];
 
 export const TEXTURE_COUNT = TEXTURE_NAMES.length;

@@ -498,3 +498,10 @@ block("altar_del_latido", {
   interact: "altar_del_latido",
   light: 10,
 });
+block("yunque_de_vetas", {
+  hardness: 4,
+  tool: "pickaxe",
+  minTier: 2,
+  sound: "stone",
+  interact: "yunque_de_vetas",
+});

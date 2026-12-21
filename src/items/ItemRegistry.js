@@ -88,6 +88,7 @@ const BLOCK_NAMES_ES = {
   altar_guardian_mares: "Altar de la Tejedora",
   altar_guardian_corazon: "Altar del Coloso",
   altar_del_latido: "Altar del Latido",
+  yunque_de_vetas: "Yunque de vetas",
 };
 
 // Todo bloque (salvo aire, líquidos y la base) es también un objeto colocable.

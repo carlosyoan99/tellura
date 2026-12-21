@@ -27,7 +27,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 
 ## Hecho recientemente
 
-### 0.4 Las capas (en curso)
+### 0.4 Las capas ✅
 
 - **Fase 1:** generación de **lumita** en Mares Huecos, **telurita** y rocas profundas por capa (`basalto_hueco` en Corazón, `arena_umbria` en Mares Huecos, `piedra_palida` en Raíces), y herramientas de **lumita** (nivel 4) y **telurita** (nivel 5).
 - **Fase 2 (Pulso y Latido mayor):** `src/gameplay/pulse.js` con fase pura por capa (90/60/45/30 s) y ventana de 4 s; indicador en el HUD, evento `pulso`, bandera `pulso_visto`, bonus de +25 % de velocidad y 20 % de objeto extra dentro de la ventana. Latido mayor cada 3 días (`lastLatidoDay`, `latidoUntil`): aviso/duración según modo (Explorador 120 s, Prospector 60 s), criaturas de cueva agitadas (más cupo; en Prospector más agresivas) y encargos diarios/semanales dobles mientras dura.
@@ -35,6 +35,14 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - **Fase D (Faros nodo/viaje):** los Faros encendidos acumulan pulso con el tiempo (`story.faros[].pulso`, aditivo), a ≤ 50 bloques el Pulso resuena más en el HUD y el Latido mayor regenera las vetas heridas al 100 %; viaje rápido con **Tab** mantenido junto a un Faro encendido hacia otro Faro encendido (`src/gameplay/faros.js`, `src/engine/Game.js`).
 - **Fase E (Ruinas y Códice):** 5 ruinas deterministas por semilla (`src/gameplay/ruins.js`) estampadas en el mundo, lectura al acercarse con brújula que vibra, fragmentos en el Diario/Códice, `decisions.ruinsRead/codice` y hito `codice_completo` que desbloquea la receta del Yunque de vetas. La ruina 5 lleva un símbolo distinto (gancho de expansión).
 - **Fase F (Altar menor y Polvo de Veta):** bloques `altar_menor`/`altar_mayor`, receta de altar menor, canje de Polvo de Veta por recompensas blandas (mejora de brújula/cosméticos) con evento `altar_canje`; nunca otorga saltos de capa. Colocar/usar altar activa `flags.altar_menor` para el encargo de ofrenda.
+
+### 0.5 Los guardianes ✅
+
+- **Fase 1 (contrato/datos):** guardianes (`golem_de_musgo`, `tejedora_madre`, `coloso_de_cuarzo`), Semillas de Vena I–III, altares de guardián y Altar del Latido, estado de guardianes en `story.guardians` (invocado/rendido/invocaciones/seedGiven) y `story.seedsPlaced` (aditivo y saneado).
+- **Fase 2 (guardianes):** invocación por ofrenda en altar de guardián, combate real, rendición a 0 de vida (no mueren, no atacan rendidos), entrega única de Semilla por mundo, frases de primera vez/re-invocación, guardián rendido persiste.
+- **Fase 3 (final/modo abierto):** colocar 3 Semillas en el Altar del Latido dispara el final canónico (silencio narrativo, cielo cálido/violeta permanente, línea final), `flags.ending` y epílogo en la Crónica de Runa del Diario.
+- **Fase 4 (Yunque de vetas):** bloque/receta de Yunque de vetas, reparación de herramientas gastando Polvo de Veta, desbloqueo narrativo por Códice completo.
+- **Fase 5 (cámaras/estructuras):** cámaras deterministas de guardianes y cámara del Altar del Latido integradas en la generación del mundo.
 
 ### 0.7 La forma (en curso)
 

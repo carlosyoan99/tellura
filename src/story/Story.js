@@ -376,18 +376,20 @@ export function applyStoryEvent(story, evt) {
   } else if (t === "guardian_invocado") {
     const id = String(evt.id ?? "");
     if (id) {
-      const g = (s.guardians[id] = s.guardians[id] && typeof s.guardians[id] === "object"
-        ? s.guardians[id]
-        : { state: "dormido", invocations: 0, seedGiven: false });
+      const g = (s.guardians[id] =
+        s.guardians[id] && typeof s.guardians[id] === "object"
+          ? s.guardians[id]
+          : { state: "dormido", invocations: 0, seedGiven: false });
       g.invocations = Math.max(0, Math.floor(Number(g.invocations) || 0)) + 1;
       if (g.state !== "rendido") g.state = "invocado";
     }
   } else if (t === "guardian_rendido") {
     const id = String(evt.id ?? "");
     if (id) {
-      const g = (s.guardians[id] = s.guardians[id] && typeof s.guardians[id] === "object"
-        ? s.guardians[id]
-        : { state: "dormido", invocations: 0, seedGiven: false });
+      const g = (s.guardians[id] =
+        s.guardians[id] && typeof s.guardians[id] === "object"
+          ? s.guardians[id]
+          : { state: "dormido", invocations: 0, seedGiven: false });
       g.state = "rendido";
       if (evt.seedGiven) g.seedGiven = true;
       if (g.invocations <= 0) g.invocations = 1;
@@ -401,6 +403,17 @@ export function applyStoryEvent(story, evt) {
     s.flags.final_abierto = true;
   }
 }
+
+export const EPILOGUE_TEXT = {
+  farera:
+    "Runa encendió Faros hasta que la oscuridad tuvo camino. Donde otros vieron profundidad, ella dejó hogar.",
+  escucha:
+    "Runa aprendió el ritmo del mundo antes de pedirle nada. El Códice no la hizo dueña: la hizo testigo.",
+  sembradora:
+    "Runa no bajó sola. Dejó lazos, nombres y cuidado; y Tellura respondió con vida.",
+  "ultima-prospectora":
+    "Runa bajó hasta donde nadie quería escuchar. No reclamó el Corazón: lo acompañó.",
+};
 
 /** Epílogo orientativo según las huellas acumuladas (ver docs/CRONICA.md §5). */
 export function computeEpilogue(decisions = {}) {

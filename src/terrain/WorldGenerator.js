@@ -14,6 +14,10 @@ import { BIOME, pickBiome } from "../world/biomes.js";
 import { blockByName } from "../blocks/BlockRegistry.js";
 import { veinShape, VEIN_CELL, VEIN_RADIUS } from "../gameplay/veins.js";
 import { ruinsForChunk, ruinBlocks } from "../gameplay/ruins.js";
+import {
+  specialStructuresForChunk,
+  structureBlocks,
+} from "../gameplay/structures.js";
 
 const CS = CHUNK_SIZE;
 const idx = (x, y, z) => (y << 8) | (z << 4) | x;
@@ -223,6 +227,8 @@ export class WorldGenerator {
 
     // 6. Ruinas del Códice (deterministas por semilla, pequeñas)
     this._placeRuins(blocks, heights, baseX, baseZ, B);
+    // 6b. Cámaras de guardianes y Altar del Latido (0.5)
+    this._placeSpecialStructures(blocks, baseX, baseZ, B);
 
     // 7. Vetas: posiciones compactas (x, y, z locales) para Escuchar y la brújula
     const veinIds = new Set([
@@ -281,6 +287,79 @@ export class WorldGenerator {
         const cur = blocks[i];
         if (cur === B.bedrock || cur === B.water || cur === B.lava) continue;
         blocks[i] = id;
+      }
+    }
+  }
+
+  _placeSpecialStructures(blocks, baseX, baseZ, B) {
+    const H = WORLD_HEIGHT;
+    const structures = specialStructuresForChunk(
+      this.seed,
+      Math.floor(baseX / CS),
+      Math.floor(baseZ / CS),
+      CS,
+      8,
+    );
+    for (const s of structures) {
+      const t = (Math.sin(this.seed * 0.001 + (s.x + s.z) * 0.01) + 1) / 2;
+      const baseY = Math.round(s.yMin + t * (s.yMax - s.yMin));
+      const parts = structureBlocks(s);
+      for (const p of parts) {
+        const wx = s.x + p.dx;
+        const wz = s.z + p.dz;
+        const lx = wx - baseX;
+        const lz = wz - baseZ;
+        if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+        const wy = baseY + p.dy;
+        if (wy < 2 || wy >= H - 2) continue;
+        const id = blockByName(p.block)?.id;
+        if (id == null) continue;
+        const i = idx(lx, wy, lz);
+        const cur = blocks[i];
+        if (cur === B.bedrock) continue;
+        blocks[i] = id;
+      }
+      // pocket of air around chamber
+      for (let dy = 1; dy <= 5; dy++) {
+        for (let dz = -3; dz <= 3; dz++) {
+          for (let dx = -3; dx <= 3; dx++) {
+            const wx = s.x + dx;
+            const wz = s.z + dz;
+            const lx = wx - baseX;
+            const lz = wz - baseZ;
+            if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+            const wy = baseY + dy;
+            if (wy < 2 || wy >= H - 2) continue;
+            const i = idx(lx, wy, lz);
+            const cur = blocks[i];
+            if (cur === B.bedrock || cur === B.water || cur === B.lava)
+              continue;
+            const name = blockByName ? null : null;
+            // keep structural blocks
+            const keep = new Set([
+              B.stonebricks ?? -1,
+              B.cobblestone,
+              B.mossy ?? -1,
+              B.obsidian ?? -1,
+            ]);
+            // use names via ids from blockByName lookups
+            const keepIds = [
+              "stone_bricks",
+              "cobblestone",
+              "mossy_cobblestone",
+              "obsidian",
+              "farol_de_cristal",
+              "altar_guardian_raices",
+              "altar_guardian_mares",
+              "altar_guardian_corazon",
+              "altar_del_latido",
+            ]
+              .map((n) => blockByName(n)?.id)
+              .filter((v) => v != null);
+            if (keepIds.includes(cur)) continue;
+            blocks[i] = 0;
+          }
+        }
       }
     }
   }

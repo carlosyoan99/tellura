@@ -65,6 +65,7 @@ export class Mob {
     this.provoked = false;
     this.deathTimer = 0;
     this.dead = false; // muerto: anima la caída y luego desaparece
+    this.surrendered = false;
     this.remove = false;
     this.litTimer = 0;
     this.farTimer = 0;
@@ -83,16 +84,20 @@ export class Mob {
   }
 
   get hostile() {
-    return this.type.kind === "hostile";
+    return this.type.kind === "hostile" || this.type.kind === "guardian";
   }
 
   get neutral() {
     return this.type.kind === "neutral";
   }
 
-  /** Aplica daño; devuelve true si la criatura muere. */
+  get guardian() {
+    return this.type.kind === "guardian";
+  }
+
+  /** Aplica daño; devuelve true si la criatura muere (o se rinde, para guardianes). */
   hurt(amount, from, knockback = 6) {
-    if (this.dead || this.invuln > 0) return false;
+    if (this.dead || this.surrendered || this.invuln > 0) return false;
     this.health -= amount;
     this.invuln = 0.35;
     this.hurtTimer = 0.4;
@@ -108,8 +113,16 @@ export class Mob {
       // Atacar a una espora la provoca aunque estés lejos
       if (this.hostile) this.provoked = true;
     }
-    if (this.type.kind !== "hostile") this.fleeTimer = 4.5;
+    if (this.type.kind !== "hostile" && this.type.kind !== "guardian")
+      this.fleeTimer = 4.5;
     if (this.health <= 0) {
+      if (this.guardian) {
+        this.health = 0;
+        this.surrendered = true;
+        this.state = "surrendered";
+        this._stop();
+        return true; // señala "derrotado" para entregar semilla
+      }
       this.dead = true;
       this.deathTimer = 0.6;
       return true;
@@ -156,6 +169,12 @@ export class Mob {
       this._stop();
       this._physics(dt, w, false);
       if (this.deathTimer <= 0) this.remove = true;
+      return;
+    }
+    if (this.surrendered) {
+      this._stop();
+      this.state = "surrendered";
+      this._physics(dt, w, false);
       return;
     }
 

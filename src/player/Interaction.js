@@ -200,6 +200,10 @@ export class Interaction {
   _attack(mob) {
     const g = this.game,
       p = g.player;
+    if (mob.surrendered) {
+      g.onGuardianTalk?.(mob);
+      return;
+    }
     const stack = this.selectedStack;
     const tool = stack ? getItem(stack.id)?.tool : null;
     this.attackCd = 0.45;
@@ -207,12 +211,16 @@ export class Interaction {
     g.audio?.playMob(mob.typeId, died ? "die" : "hurt", mob.pos);
     g.renderer.particles?.hitBurst(mob.pos, died ? 0xb86a58 : 0xe2d5c0);
     if (died) {
-      g.events.emit("criatura_muerta", { mob: mob.typeId });
-      if (mob.fertilized)
-        g.events.emit("veta_fertilizada", {
-          vein: mob.fertilized.vein,
-          added: mob.fertilized.added,
-        });
+      if (mob.guardian) {
+        g.onGuardianSurrender?.(mob);
+      } else {
+        g.events.emit("criatura_muerta", { mob: mob.typeId });
+        if (mob.fertilized)
+          g.events.emit("veta_fertilizada", {
+            vein: mob.fertilized.vein,
+            added: mob.fertilized.added,
+          });
+      }
     }
     if (!this.creative) {
       if (tool) {
@@ -238,6 +246,9 @@ export class Interaction {
     else if (def.interact === "cama") g.useBed(hit);
     else if (def.interact === "altar_menor" || def.interact === "altar_mayor")
       g.useAltar(def.interact);
+    else if (def.interact === "altar_guardian") g.useGuardianAltar(hit, def);
+    else if (def.interact === "altar_del_latido") g.useAltarDelLatido(hit, def);
+    else if (def.interact === "yunque_de_vetas") g.useYunque();
   }
 
   /** Clic derecho con comida en la mano. */

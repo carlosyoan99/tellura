@@ -8,6 +8,7 @@ import {
   taskReward,
 } from "../story/Journal.js";
 import { codexEntries } from "../gameplay/ruins.js";
+import { computeEpilogue, EPILOGUE_TEXT } from "../story/Story.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,6 +43,7 @@ export class JournalUI {
     this.milestonesEl = $("journal-milestones");
     this.bestiary = $("journal-bestiary");
     this.codex = $("journal-codex");
+    this.chronicle = $("journal-chronicle");
     this.closeBtn = $("journal-close");
     if (this.root)
       this.root.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -156,6 +158,36 @@ export class JournalUI {
           return card;
         }),
       );
+    }
+
+    if (this.chronicle) {
+      const ending = !!story.flags?.ending;
+      const ep = computeEpilogue(story.decisions ?? {});
+      const title =
+        {
+          farera: "La Farera",
+          escucha: "La Escucha",
+          sembradora: "La Sembradora",
+          "ultima-prospectora": "La Última Prospectora",
+        }[ep] ?? ep;
+      const lines = [
+        `Faros encendidos: ${story.decisions?.faros?.lit ?? 0} · comodidades: ${story.decisions?.hogar ?? 0}/5`,
+        `Escuchas: ${Object.values(story.decisions?.listen ?? {}).reduce((a, b) => a + (+b || 0), 0)} · ruinas: ${story.ruinsRead?.length ?? 0}/5`,
+        `Lazos: ${story.decisions?.vinculo?.length ?? 0} · guardianes rendidos: ${Object.values(story.guardians ?? {}).filter((g) => g?.state === "rendido" || g === "rendido").length}/3`,
+      ];
+      const card = el("div", `j-card${ending ? " done" : ""}`);
+      card.append(
+        el("strong", null, ending ? `Epílogo: ${title}` : "Crónica en curso"),
+        el(
+          "p",
+          "j-desc",
+          ending
+            ? (EPILOGUE_TEXT[ep] ?? "")
+            : "El Corazón aún espera. Tus huellas decidirán cómo se contará esta bajada.",
+        ),
+        ...lines.map((l) => el("p", "j-sub", l)),
+      );
+      this.chronicle.replaceChildren(card);
     }
   }
 

@@ -84,10 +84,14 @@ test("criaturas: datos coherentes (botín existe, pacíficas con bioma, hostiles
     "zorro_cuarzo",
   ]);
   for (const t of Object.values(MOB_TYPES)) {
-    for (const d of t.drops)
+    for (const d of t.drops ?? [])
       assert.ok(getItem(d.id), `botín inexistente: ${d.id}`);
-    if (t.kind === "passive") assert.ok(Object.keys(t.weights).length > 0);
-    else assert.ok(t.spawn.layers.length > 0);
+    if (t.kind === "passive")
+      assert.ok(Object.keys(t.weights ?? {}).length > 0);
+    else if (t.kind === "guardian") {
+      assert.equal(t.guardian, true);
+      assert.ok(t.seed);
+    } else assert.ok(t.spawn.layers.length > 0);
   }
 });
 

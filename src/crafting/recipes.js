@@ -32,6 +32,11 @@ shaped(
   { L: "lumita", S: "cobblestone", C: "cobre" },
   "altar_menor",
 );
+shaped(
+  ["TTT", " P ", "PPP"],
+  { T: "telurita", P: "piedra_palida" },
+  "yunque_de_vetas",
+);
 shaped(["PP", "PP", "PP"], { P: "#planks" }, "puerta", 3);
 shapeless(["hilo", "hilo"], "cuerda", 1);
 shapeless(["cuerda", "cuerda", "cobre"], "cuerda_reforzada", 1);

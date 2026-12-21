@@ -186,7 +186,9 @@ export class EntityManager {
     if (!P) return false;
     const d = Math.hypot(m.pos.x - P.x, m.pos.z - P.z);
     if (d > SIM_RADIUS) return true;
+    if (m.surrendered) return false;
     if (!m.hostile) return false;
+    if (m.guardian) return false;
     if (!ctx.hostiles) return true;
     m.farTimer = d > 64 ? m.farTimer + dt : 0;
     if (m.farTimer > 10) return true;
@@ -322,13 +324,13 @@ export class EntityManager {
   }
 
   // ------------------------------------------------------------------ guardado
-  /** Criaturas pacíficas cercanas, objetos y mochilas. Los hostiles reaparecen solos. */
+  /** Criaturas pacíficas cercanas, objetos y mochilas. Los hostiles reaparecen solos; los guardianes se guardan. */
   toJSON(player) {
     const near = (e) =>
       !player ||
       Math.hypot(e.pos.x - player.x, e.pos.z - player.z) <= SIM_RADIUS;
     const mobs = this.mobs
-      .filter((m) => !m.hostile && !m.dead && near(m))
+      .filter((m) => (!m.hostile || m.guardian) && !m.dead && near(m))
       .map((m) => ({
         type: m.typeId,
         x: m.pos.x,
@@ -336,6 +338,7 @@ export class EntityManager {
         z: m.pos.z,
         yaw: m.yaw,
         health: m.health,
+        surrendered: !!m.surrendered,
       }));
     const items = this.items.filter(near).map((i) => ({
       kind: i.kind,
@@ -352,8 +355,17 @@ export class EntityManager {
   restore(data) {
     this.clear();
     this.warmup = 3;
-    for (const m of data?.mobs ?? [])
-      this.spawnMob(m.type, m.x, m.y, m.z, { yaw: m.yaw, health: m.health });
+    for (const m of data?.mobs ?? []) {
+      const mob = this.spawnMob(m.type, m.x, m.y, m.z, {
+        yaw: m.yaw,
+        health: m.health,
+      });
+      if (mob && m.surrendered) {
+        mob.surrendered = true;
+        mob.state = "surrendered";
+        mob.health = 0;
+      }
+    }
     for (const i of data?.items ?? []) {
       if (i.kind === "bag") {
         const b = this.spawnBag(i.stacks, i.x, i.y, i.z);

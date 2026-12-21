@@ -390,6 +390,7 @@ export class Game {
     }
     this.clock.reset(this.story.days, this.time);
     this.timePreset = 1;
+    this.renderer.sky.ending = !!this.story.flags.ending;
     this.journalUI.close();
     this._pendingJournal = syncJournal(this.story, seed);
     this.renderer.particles?.clear();
@@ -680,6 +681,247 @@ export class Game {
       this.hud.toast(this._comfortText(best, "Faro"));
     }
     return max;
+  }
+
+  _guardianDef(id) {
+    const defs = {
+      golem_de_musgo: {
+        id: "golem_de_musgo",
+        name: "Gólem de musgo",
+        altar: "altar_guardian_raices",
+        seed: "semilla_vena_1",
+        offers: { farol_portatil: 1, polvo_espora: 6 },
+        first:
+          "Recuerdo la tierra antes del primer paso. Tómala con cuidado: es lo único que no se repone.",
+        again: "Vuelves. La tierra también.",
+      },
+      tejedora_madre: {
+        id: "tejedora_madre",
+        name: "Tejedora madre",
+        altar: "altar_guardian_mares",
+        seed: "semilla_vena_2",
+        offers: { hilo: 8, lumita: 1 },
+        first:
+          "Escuché al sueño y el sueño me escuchó. Llévate su ritmo; que no se te enrede.",
+        again: "Aún guardo el eco de tu pisada.",
+      },
+      coloso_de_cuarzo: {
+        id: "coloso_de_cuarzo",
+        name: "Coloso de cuarzo",
+        altar: "altar_guardian_corazon",
+        seed: "semilla_vena_3",
+        offers: { fragmento_cuarzo: 4, esencia_raiz: 3, telurita: 1 },
+        first:
+          "Quise que latiera a mi paso. Aprende de mi error: el fuego no se manda.",
+        again: "No me pidas perdón. Pídeselo a él, cuando lata.",
+      },
+    };
+    return defs[id] ?? null;
+  }
+
+  _guardianByAltar(blockName) {
+    for (const id of ["golem_de_musgo", "tejedora_madre", "coloso_de_cuarzo"]) {
+      const d = this._guardianDef(id);
+      if (d && d.altar === blockName) return d;
+    }
+    return null;
+  }
+
+  onGuardianSurrender(mob) {
+    const def = this._guardianDef(mob.typeId);
+    if (!def) return;
+    const g = (this.story.guardians[def.id] =
+      this.story.guardians[def.id] &&
+      typeof this.story.guardians[def.id] === "object"
+        ? this.story.guardians[def.id]
+        : { state: "dormido", invocations: 0, seedGiven: false });
+    const first = !g.seedGiven;
+    g.state = "rendido";
+    if (first) {
+      g.seedGiven = true;
+      this.inventory.add(def.seed, 1);
+      this.hud.toast(def.first);
+      this.events.emit("guardian_rendido", {
+        id: def.id,
+        seed: def.seed,
+        seedGiven: true,
+      });
+    } else {
+      this.hud.toast(def.again);
+      this.events.emit("guardian_rendido", {
+        id: def.id,
+        seed: def.seed,
+        seedGiven: false,
+      });
+    }
+    this.audio?.play("discover");
+  }
+
+  onGuardianTalk(mob) {
+    const def = this._guardianDef(mob.typeId);
+    if (!def) return;
+    const g = this.story.guardians[def.id];
+    const inv = Math.max(0, Number(g?.invocations) || 0);
+    this.hud.toast(inv > 1 ? def.again : def.first);
+  }
+
+  _countItem(id) {
+    let n = 0;
+    for (const s of this.inventory.slots) if (s && s.id === id) n += s.count;
+    return n;
+  }
+
+  _takeItem(id, count) {
+    let left = count;
+    for (let i = 0; i < this.inventory.slots.length && left > 0; i++) {
+      const s = this.inventory.slots[i];
+      if (!s || s.id !== id) continue;
+      const n = Math.min(left, s.count);
+      this.inventory.take(i, n);
+      left -= n;
+    }
+    return left === 0;
+  }
+
+  useGuardianAltar(hit, def) {
+    const gd = this._guardianByAltar(def.name);
+    if (!gd) return;
+    // Si ya hay guardián rendido cerca, hablar.
+    const near = this.entities.mobs.find(
+      (m) =>
+        m.typeId === gd.id &&
+        Math.hypot(m.pos.x - (hit.x + 0.5), m.pos.z - (hit.z + 0.5)) < 12,
+    );
+    if (near && near.surrendered) {
+      this.onGuardianTalk(near);
+      return;
+    }
+    if (near && !near.dead) {
+      this.hud.toast(`${gd.name} ya está presente.`);
+      return;
+    }
+    // Comprobar ofrenda
+    for (const [id, n] of Object.entries(gd.offers)) {
+      if (this._countItem(id) < n) {
+        const names = Object.entries(gd.offers)
+          .map(([k, v]) => `${v} ${getItem(k)?.name ?? k}`)
+          .join(" + ");
+        this.hud.toast(`Ofrenda: ${names}`);
+        return;
+      }
+    }
+    for (const [id, n] of Object.entries(gd.offers)) this._takeItem(id, n);
+    const mob = this.entities.spawnMob(
+      gd.id,
+      hit.x + 0.5,
+      hit.y + 1,
+      hit.z + 0.5,
+    );
+    mob.home = { x: hit.x + 0.5, y: hit.y + 1, z: hit.z + 0.5 };
+    mob.provoked = true;
+    this.events.emit("guardian_invocado", {
+      id: gd.id,
+      x: hit.x,
+      y: hit.y,
+      z: hit.z,
+    });
+    this.audio?.play("discover");
+    this.hud.toast(`${gd.name} despierta.`);
+  }
+
+  useAltarDelLatido(hit, def) {
+    const placed = this.story.seedsPlaced ?? [];
+    const needed = ["semilla_vena_1", "semilla_vena_2", "semilla_vena_3"];
+    // Colocar semillas que lleve el jugador
+    let placedNow = 0;
+    for (const id of needed) {
+      if (placed.includes(id)) continue;
+      if (this._countItem(id) > 0) {
+        this._takeItem(id, 1);
+        this.events.emit("semilla_colocada", { id });
+        placedNow++;
+      }
+    }
+    const have = this.story.seedsPlaced ?? [];
+    const missing = needed.filter((id) => !have.includes(id));
+    if (missing.length > 0) {
+      this.hud.toast(`Faltan semillas: ${missing.length}. El altar espera.`);
+      return;
+    }
+    if (this.story.flags.ending) {
+      this.hud.toast("El Corazón ya recuerda cómo latir.");
+      return;
+    }
+    this._triggerEnding();
+  }
+
+  _triggerEnding() {
+    this.story.flags.ending = true;
+    this.story.flags.final_abierto = true;
+    this.story.decisions.epilogue = this._computeEpilogue();
+    this.events.emit("final_abierto", {
+      epilogue: this.story.decisions.epilogue,
+    });
+    this.renderer.sky.ending = true;
+    this.audio?.play("faro_lit");
+    this.hud.toast(
+      "El Corazón no se ha despertado. Ha recordado cómo latir. No estás solo en Tellura.",
+    );
+  }
+
+  _computeEpilogue() {
+    const d = this.story.decisions ?? {};
+    const faros = d.faros ?? {};
+    const listen = d.listen ?? {};
+    const listenTotal = Object.values(listen).reduce(
+      (a, b) => a + (+b || 0),
+      0,
+    );
+    const hogar = +d.hogar || 0;
+    const lit = +faros.lit || 0;
+    const vinculo = d.vinculo?.length ?? 0;
+    const ruinsRead = +d.ruinsRead || this.story.ruinsRead?.length || 0;
+    if (hogar >= 4 && lit >= 2) return "farera";
+    if (listenTotal >= 60 && ruinsRead >= 3) return "escucha";
+    if (vinculo >= 3) return "sembradora";
+    return "ultima-prospectora";
+  }
+
+  /** Yunque de vetas: repara la herramienta en mano usando Polvo de Veta. */
+  useYunque() {
+    const j = this.story.journal;
+    const unlocks = Array.isArray(j.unlocks) ? j.unlocks : (j.unlocks = []);
+    if (!unlocks.includes("receta_yunque_de_vetas")) {
+      this.hud.toast(
+        "El yunque está frío. El Códice completo revela su secreto.",
+      );
+      return;
+    }
+    const stack = this.inventory.slots[this.interaction.slot];
+    const item = stack ? getItem(stack.id) : null;
+    if (!item?.tool || !item.durability || !stack.dur) {
+      this.hud.toast("Sostén una herramienta dañada para repararla.");
+      return;
+    }
+    const max = item.durability;
+    const missing = max - stack.dur;
+    if (missing <= 0) {
+      this.hud.toast("La herramienta ya está en buen estado.");
+      return;
+    }
+    const cost = 15;
+    const polvo = Math.max(0, Math.floor(Number(j.polvo) || 0));
+    if (polvo < cost) {
+      this.hud.toast(
+        `Necesitas ${cost} de Polvo de Veta para reparar (${polvo}).`,
+      );
+      return;
+    }
+    j.polvo = polvo - cost;
+    stack.dur = Math.min(max, stack.dur + Math.ceil(max * 0.4));
+    this.hud.toast(`La veta sella las grietas. (-${cost} polvo)`);
+    this.audio?.play("craft");
+    this.events.emit("yunque_usado", { id: item.id });
   }
 
   /** Clic derecho en un altar: canjea Polvo de Veta por cosméticos/mejoras (D7). */

@@ -100,20 +100,22 @@ export function sanitizeEntities(d) {
     const t = m && MOB_TYPES[m.type];
     if (
       !t ||
-      t.kind !== "passive" ||
+      (t.kind !== "passive" && t.kind !== "guardian") ||
       !coord(m.x) ||
       !coord(m.z) ||
       !(m.y >= 0 && m.y <= WORLD_HEIGHT)
     )
       continue;
-    mobs.push({
+    const entry = {
       type: m.type,
       x: m.x,
       y: m.y,
       z: m.z,
       yaw: finite(m.yaw),
       health: Math.min(t.health, Math.max(1, finite(m.health, t.health))),
-    });
+    };
+    if (t.kind === "guardian") entry.surrendered = !!m.surrendered;
+    mobs.push(entry);
     if (mobs.length >= MAX_SAVED_MOBS) break;
   }
   const items = [];

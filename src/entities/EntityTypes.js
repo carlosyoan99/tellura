@@ -174,9 +174,63 @@ export const MOB_TYPES = {
     },
     drops: [drop("carne_cruda", 1, 2)],
   },
+
+  // ---- Guardianes (0.5) ----
+  golem_de_musgo: {
+    id: "golem_de_musgo",
+    name: "Gólem de musgo",
+    kind: "guardian",
+    guardian: true,
+    health: 48,
+    width: 1.2,
+    height: 2.2,
+    speed: 1.4,
+    aggro: 18,
+    lose: 40,
+    attack: { damage: 4, reach: 2.0, cooldown: 1.4 },
+    drops: [],
+    seed: "semilla_vena_1",
+  },
+  tejedora_madre: {
+    id: "tejedora_madre",
+    name: "Tejedora madre",
+    kind: "guardian",
+    guardian: true,
+    health: 44,
+    width: 1.4,
+    height: 1.1,
+    speed: 2.1,
+    aggro: 20,
+    lose: 42,
+    attack: { damage: 3, reach: 1.9, cooldown: 1.0 },
+    leap: { min: 2.5, max: 6, cooldown: 2.4, speed: 6.5, up: 5.5 },
+    drops: [],
+    seed: "semilla_vena_2",
+  },
+  coloso_de_cuarzo: {
+    id: "coloso_de_cuarzo",
+    name: "Coloso de cuarzo",
+    kind: "guardian",
+    guardian: true,
+    health: 56,
+    width: 1.3,
+    height: 2.6,
+    speed: 1.2,
+    aggro: 22,
+    lose: 48,
+    attack: { damage: 5, reach: 2.2, cooldown: 1.6, exhaustion: 2 },
+    drops: [],
+    seed: "semilla_vena_3",
+  },
 };
 
-export const MOB_IDS = Object.keys(MOB_TYPES);
+export const ALL_MOB_IDS = Object.keys(MOB_TYPES);
+export const GUARDIAN_IDS = ALL_MOB_IDS.filter(
+  (k) => MOB_TYPES[k].kind === "guardian",
+);
+export const MOB_IDS = ALL_MOB_IDS.filter(
+  (k) => MOB_TYPES[k].kind !== "guardian",
+);
 export const PASSIVE_IDS = MOB_IDS.filter(
   (k) => MOB_TYPES[k].kind === "passive",
 );
