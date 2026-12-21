@@ -14,16 +14,17 @@ export const LATIDO_DURATION = { explorador: 120, prospector: 60 };
 export const PULSE_BONUS = { speed: 1.25, extraLootChance: 0.2 };
 
 /** Periodo del Pulso de una capa (segundos). */
-export function pulsePeriod(layer) {
-  return PULSE_PERIODS[layer] ?? PULSE_PERIODS.altos;
+export function pulsePeriod(layer, ending = false) {
+  const base = PULSE_PERIODS[layer] ?? PULSE_PERIODS.altos;
+  return ending ? Math.max(12, Math.round(base * 0.75)) : base;
 }
 
 /**
  * Fase del Pulso en `time` para la capa dada. Determinista: solo depende del
  * tiempo y la capa. `inWindow` es true durante los primeros 4 s de cada ciclo.
  */
-export function pulsePhase(time, layer) {
-  const period = pulsePeriod(layer);
+export function pulsePhase(time, layer, ending = false) {
+  const period = pulsePeriod(layer, ending);
   const t = Number.isFinite(time) ? time : 0;
   const phase = ((t % period) + period) % period;
   const inWindow = phase < PULSE_WINDOW;
@@ -37,18 +38,19 @@ export function pulsePhase(time, layer) {
   };
 }
 
-export function inPulseWindow(time, layer) {
-  return pulsePhase(time, layer).inWindow;
+export function inPulseWindow(time, layer, ending = false) {
+  return pulsePhase(time, layer, ending).inWindow;
 }
 
 /** Multiplicador de velocidad (acción) dentro de la ventana de Pulso. */
-export function pulseSpeedMultiplier(time, layer) {
-  return inPulseWindow(time, layer) ? PULSE_BONUS.speed : 1;
+export function pulseSpeedMultiplier(time, layer, ending = false) {
+  return inPulseWindow(time, layer, ending) ? PULSE_BONUS.speed : 1;
 }
 
 /** Duración del Latido mayor según el modo (aviso largo/corto). */
-export function latidoDuration(mode) {
-  return LATIDO_DURATION[mode] ?? LATIDO_DURATION.explorador;
+export function latidoDuration(mode, ending = false) {
+  const base = LATIDO_DURATION[mode] ?? LATIDO_DURATION.explorador;
+  return ending ? Math.round(base * 1.5) : base;
 }
 
 /** ¿Sigue activo el Latido mayor en `time` (tiempo absoluto del mundo)? */
@@ -56,10 +58,11 @@ export function latidoActive(story, time) {
   return Number(story?.latidoUntil) > (Number(time) || 0);
 }
 
-/** ¿Es hoy un día de Latido mayor? Cada 3 días de juego, desde el día 3. */
-export function isLatidoDay(day) {
+/** ¿Es hoy un día de Latido mayor? Cada 3 días de juego (cada 2 tras el final). */
+export function isLatidoDay(day, ending = false) {
   const d = Math.floor(Number(day) || 0);
-  return d >= LATIDO_DAYS && d % LATIDO_DAYS === 0;
+  const every = ending ? 2 : LATIDO_DAYS;
+  return d >= every && d % every === 0;
 }
 
 /**
@@ -67,7 +70,8 @@ export function isLatidoDay(day) {
  * para que ocurra una sola vez por día aunque se recargue o se duerma.
  */
 export function latidoDue(story, day) {
-  if (!isLatidoDay(day)) return false;
+  const ending = !!story?.flags?.ending;
+  if (!isLatidoDay(day, ending)) return false;
   return Math.floor(Number(story?.lastLatidoDay) || 0) < day;
 }
 

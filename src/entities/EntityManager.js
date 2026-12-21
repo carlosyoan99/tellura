@@ -15,10 +15,11 @@ const MAX_ITEMS = 120;
 const SIM_RADIUS = 96;
 
 /** Cupo de hostiles según modo; durante el Latido mayor se agitan. */
-export function hostileCap(mode, latidoActive = false) {
+export function hostileCap(mode, latidoActive = false, ending = false) {
   const base = mode === "prospector" ? CAPS.hostileProspector : CAPS.hostile;
   if (!latidoActive) return base;
-  return base + (mode === "prospector" ? 2 : 1);
+  const extra = mode === "prospector" ? 2 : 1;
+  return base + extra + (ending ? 1 : 0);
 }
 
 /** Rayo contra una AABB (método de las losas). Devuelve la distancia o null. */
@@ -311,7 +312,7 @@ export class EntityManager {
         }
       }
     }
-    const cap = hostileCap(ctx.latido, !!ctx.latidoActive);
+    const cap = hostileCap(ctx.latido, !!ctx.latidoActive, !!ctx.ending);
     const spawnChance = ctx.latidoActive ? 0.9 : 0.7;
     if (ctx.hostiles && c.hostile < cap && this.rng() < spawnChance) {
       const s = findHostileSpawn(this.world, P, this.rng, daylight);

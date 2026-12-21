@@ -358,6 +358,8 @@ export class Game {
     this._ropeRelease = 0;
     this._faroTravelHold = 0;
     this._faroTravelFrom = null;
+    this._endingSeq = 0;
+    this._endingLineShown = !!this.story.flags.ending;
     this.listen.reset();
     this._listenPressed = false;
     this.listenRenderer.hide();
@@ -539,6 +541,7 @@ export class Game {
     c.hostiles = this.settings.get("hostiles");
     c.latido = this.world.latido;
     c.latidoActive = latidoActive(this.story, this.time);
+    c.ending = !!this.story.flags.ending;
     const stack = this.inventory.slots[this.interaction.slot];
     const held = stack ? heldLightOf(getItem(stack.id)) : 0;
     this._heldLight = held;
@@ -863,10 +866,9 @@ export class Game {
       epilogue: this.story.decisions.epilogue,
     });
     this.renderer.sky.ending = true;
-    this.audio?.play("faro_lit");
-    this.hud.toast(
-      "El Corazón no se ha despertado. Ha recordado cómo latir. No estás solo en Tellura.",
-    );
+    // Secuencia breve: silencio -> pulso/linea final.
+    this._endingSeq = 0.6;
+    this._endingLineShown = false;
   }
 
   _computeEpilogue() {
@@ -1331,7 +1333,8 @@ export class Game {
     const day = this.story.days;
     const mode =
       this.world.latido === "prospector" ? "prospector" : "explorador";
-    const duration = latidoDuration(mode);
+    const ending = !!this.story.flags.ending;
+    const duration = latidoDuration(mode, ending);
     this.story.lastLatidoDay = day;
     this.story.latidoUntil = this.time + duration;
     this.story.flags.latido_mayor = true;
@@ -1342,11 +1345,13 @@ export class Game {
       FARO_PULSE_RADIUS,
     );
     this._regrowVeins(day, { nearFaro });
-    this.events.emit("latido_mayor", { day, mode, duration, nearFaro });
+    this.events.emit("latido_mayor", { day, mode, duration, nearFaro, ending });
     this.hud.toast(
-      mode === "prospector"
-        ? "Latido mayor: las vetas laten y las criaturas se agitan."
-        : "El Latido mayor recorre las capas: las vetas despiertan.",
+      ending
+        ? "El Corazón late con fuerza: el mundo responde."
+        : mode === "prospector"
+          ? "Latido mayor: las vetas laten y las criaturas se agitan."
+          : "El Latido mayor recorre las capas: las vetas despiertan.",
     );
   }
 
@@ -1369,7 +1374,11 @@ export class Game {
   pulseActive() {
     const p = this.player;
     if (!p) return false;
-    return pulsePhase(this.time, layerAt(Math.floor(p.pos.y)).id).inWindow;
+    return pulsePhase(
+      this.time,
+      layerAt(Math.floor(p.pos.y)).id,
+      !!this.story?.flags?.ending,
+    ).inWindow;
   }
 
   /** Velocidad de acción con el bonus de Pulso (1 o +25 %). */
@@ -1437,6 +1446,16 @@ export class Game {
 
   /** Reloj de días, capas/biomas vistos, Director y bestiario. */
   _updateStory(dt, p) {
+    if (this._endingSeq > 0) {
+      this._endingSeq -= dt;
+      if (this._endingSeq <= 0 && !this._endingLineShown) {
+        this._endingLineShown = true;
+        this.audio?.play("faro_lit");
+        this.hud.toast(
+          "El Corazón no se ha despertado. Ha recordado cómo latir. No estás solo en Tellura.",
+        );
+      }
+    }
     const bx = Math.floor(p.pos.x),
       by = Math.floor(p.pos.y),
       bz = Math.floor(p.pos.z);
@@ -1463,7 +1482,7 @@ export class Game {
     );
 
     // Pulso de la capa: ventana de 4 s en la que actuar da bonus.
-    const pp = pulsePhase(this.time, layer);
+    const pp = pulsePhase(this.time, layer, !!this.story.flags.ending);
     const pulseKey = `${layer}:${Math.floor(this.time / pp.period)}`;
     if (pp.inWindow) {
       if (this._pulseWindowKey !== pulseKey) {
