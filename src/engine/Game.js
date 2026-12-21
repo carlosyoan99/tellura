@@ -109,6 +109,11 @@ import {
   hasOffer,
   takeOffer,
 } from "../gameplay/guardians.js";
+import {
+  startEncounter,
+  tickEncounter,
+  ENCOUNTER_DEFS,
+} from "../gameplay/encounters.js";
 import { EventDirector } from "../story/EventDirector.js";
 import { syncJournal, updateJournal } from "../story/Journal.js";
 import { evaluateAchievements } from "../story/achievements.js";
@@ -369,6 +374,7 @@ export class Game {
     this._faroTravelFrom = null;
     this._endingSeq = 0;
     this._endingLineShown = !!this.story.flags.ending;
+    this._encounter = null;
     this.listen.reset();
     this._listenPressed = false;
     this.listenRenderer.hide();
@@ -644,6 +650,22 @@ export class Game {
       this._recordComforts(info);
       this.hud.toast(this._comfortText(info, "Faro encendido"));
     } else {
+      // Uso extra de polvo: cargar el Faro (mecánica propia).
+      if (stack?.id === "polvo_espora") {
+        const faro = (this.story.faros ?? []).find(
+          (f) => f.x === hit.x && f.y === hit.y && f.z === hit.z,
+        );
+        if (faro) {
+          const take = Math.min(5, stack.count || 0);
+          if (take > 0) {
+            this.inventory.take(this.interaction.slot, take);
+            faro.pulso = Math.min(100, (Number(faro.pulso) || 0) + take * 4);
+            this.hud.toast(`El Faro absorbe el polvo (+${take * 4} pulso).`);
+            this.audio?.play("discover");
+            return;
+          }
+        }
+      }
       const info = checkFaroComforts(this.world, hit.x, hit.y, hit.z);
       this._recordComforts(info);
       this.hud.toast(this._comfortText(info, "Faro encendido"));
@@ -1464,6 +1486,75 @@ export class Game {
     });
   }
 
+  _startEncounter(ev) {
+    if (this._encounter && !this._encounter.done && !this._encounter.failed)
+      return;
+    const def = ENCOUNTER_DEFS[ev.id];
+    if (!def) return;
+    const a = Math.random() * Math.PI * 2;
+    const d = 6 + Math.random() * 4;
+    const x = this.player.pos.x + Math.cos(a) * d;
+    const z = this.player.pos.z + Math.sin(a) * d;
+    const y =
+      (this.world.topSolid(Math.floor(x), Math.floor(z)) ||
+        Math.floor(this.player.pos.y)) + 1;
+    const mob = this.entities.spawnMob(def.mob, x, y, z);
+    const enc = startEncounter(def.id, { x, y, z }, this.time);
+    if (!enc) return;
+    enc.mobId = mob?.id ?? null;
+    this._encounter = enc;
+    this.hud.toast(`${def.name}: un encuentro comienza.`);
+  }
+
+  _updateEncounter(dt, p) {
+    const enc = this._encounter;
+    if (!enc || enc.done || enc.failed) return;
+    const def = ENCOUNTER_DEFS[enc.type];
+    if (!def) {
+      this._encounter = null;
+      return;
+    }
+    const mob = enc.mobId
+      ? this.entities.mobs.find((m) => m.id === enc.mobId)
+      : null;
+    const near = mob
+      ? Math.hypot(mob.pos.x - p.pos.x, mob.pos.z - p.pos.z) < 6
+      : false;
+    const ctx = {
+      near,
+      sprinting: !!p.sprinting,
+      lit: (this._heldLight ?? 0) > 0 || hasNearbyLight(this.world, p.pos, 6),
+    };
+    if (def.kind === "feed" && near && mob && !mob.dead) {
+      // consume una manzana del inventario
+      let slot = -1;
+      for (let i = 0; i < this.inventory.slots.length; i++)
+        if (this.inventory.slots[i]?.id === "manzana") {
+          slot = i;
+          break;
+        }
+      if (slot >= 0) {
+        this.inventory.take(slot, 1);
+        ctx.fed = true;
+      }
+    }
+    const next = tickEncounter(enc, dt, ctx);
+    this._encounter = next;
+    if (next.done) {
+      this.story.journal.polvo =
+        (Number(this.story.journal.polvo) || 0) + (def.rewardPolvo || 0);
+      this.hud.toast(
+        `${def.name}: encuentro completado (+${def.rewardPolvo} polvo).`,
+      );
+      this.audio?.play("discover");
+      this.events.emit("encuentro_completado", { id: def.id });
+      this._encounter = null;
+    } else if (next.failed) {
+      this.hud.toast(`${def.name}: se aleja, sin prisa.`);
+      this._encounter = null;
+    }
+  }
+
   /** Reloj de días, capas/biomas vistos, Director y bestiario. */
   _updateStory(dt, p) {
     if (this._endingSeq > 0) {
@@ -1476,6 +1567,7 @@ export class Game {
         );
       }
     }
+    this._updateEncounter(dt, p);
     const bx = Math.floor(p.pos.x),
       by = Math.floor(p.pos.y),
       bz = Math.floor(p.pos.z);
@@ -1554,7 +1646,10 @@ export class Game {
     const fired = this.director.update(dt, snap, this.story);
     for (const ev of fired) {
       this.events.emit("director:event", ev);
-      if (ev.type === "encuentro") this.events.emit("encuentro_evento", ev);
+      if (ev.type === "encuentro") {
+        this.events.emit("encuentro_evento", ev);
+        this._startEncounter(ev);
+      }
     }
 
     this._storyTick += dt;
