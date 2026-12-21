@@ -71,6 +71,7 @@ import {
   latidoDue,
   latidoDuration,
   latidoActive,
+  isPulseWindow,
 } from "../gameplay/pulse.js";
 import {
   hasNearbyLight,
@@ -1395,8 +1396,15 @@ export class Game {
       this.hud.toast("La espora fecunda una veta cercana");
     });
     this.events.on("receta", (evt) => {
-      if (evt?.id === "farol_portatil")
+      if (evt?.id === "farol_portatil") {
         this.story.flags.historia_linterna = true;
+        this.hud.toast("La linterna vuelve a encender el camino.");
+      }
+    });
+    this.events.on("contenedor_abierto", (evt) => {
+      if (evt?.type === "chest" && !this.story.flags.historia_linterna) {
+        this.story.flags.historia_linterna_hint = true;
+      }
     });
     this.events.on("ruina_leida", (evt) => {
       if (evt?.id === 4) this.story.flags.historia_cuaderno = true;
@@ -1753,6 +1761,87 @@ export class Game {
     }
   }
 
+  _updateParallelStories(dt, p) {
+    const layer = layerAt(Math.floor(p.pos.y)).id;
+    const flags = this.story.flags;
+    // XVII.5 Vigilia del primer pulso: esperar con luz encendida junto a veta durante latido.
+    if (!flags.historia_vigilia) {
+      const nearVein = nearVeins(
+        this.world,
+        p.pos.x,
+        p.pos.y,
+        p.pos.z,
+        6,
+        1,
+      )[0];
+      const pulse =
+        isPulseWindow(this.time) || latidoActive(this.story, this.time);
+      if (nearVein && pulse && (this._heldLight ?? 0) > 0) {
+        this._vigiliaT = (this._vigiliaT || 0) + dt;
+        if (this._vigiliaT >= 10) {
+          flags.historia_vigilia = true;
+          flags.veta_rebroto = true;
+          this.hud.toast("Vigilia: el pulso vuelve a pasar por la veta.");
+          this.audio?.play("discover");
+        }
+      } else {
+        this._vigiliaT = Math.max(0, (this._vigiliaT || 0) - dt * 0.5);
+      }
+    }
+
+    // XVII.10 Nido silencioso: iluminar zona de criaturas de cueva sin atacar.
+    if (!flags.historia_nido && (layer === "raices" || layer === "mares")) {
+      let hostileNear = false;
+      for (const m of this.entities.mobs) {
+        if (m.dead || !m.hostile) continue;
+        const d = Math.hypot(m.pos.x - p.pos.x, m.pos.z - p.pos.z);
+        if (d < 14) {
+          hostileNear = true;
+          break;
+        }
+      }
+      const calm =
+        hostileNear &&
+        (this._heldLight ?? 0) > 0 &&
+        this.interaction.attackCd <= 0;
+      if (calm) {
+        this._nidoT = (this._nidoT || 0) + dt;
+        if (this._nidoT >= 12) {
+          flags.historia_nido = true;
+          this.hud.toast("Nido silencioso: la luz calma la zona.");
+          this.audio?.play("discover");
+        }
+      } else {
+        this._nidoT = Math.max(0, (this._nidoT || 0) - dt * 0.5);
+      }
+    }
+
+    // XVII.8 Cuaderno mojado: lumita en Mares Huecos.
+    if (!flags.historia_cuaderno && layer === "mares") {
+      let hasLumita = false;
+      for (const s of this.inventory.slots)
+        if (s?.id === "lumita") {
+          hasLumita = true;
+          break;
+        }
+      if (hasLumita) {
+        flags.historia_cuaderno = true;
+        this.hud.toast("Cuaderno mojado: la lumita brilla entre el agua.");
+        this.audio?.play("discover");
+      }
+    }
+
+    // XVII.6 Eco del Corazón: pista al escuchar en Corazón.
+    if (
+      !flags.historia_eco_corazon_toast &&
+      layer === "corazon" &&
+      this.listen.active
+    ) {
+      flags.historia_eco_corazon_toast = true;
+      this.hud.toast("Un pulso más lento resuena bajo tus pies.");
+    }
+  }
+
   /** Reloj de días, capas/biomas vistos, Director y bestiario. */
   _updateStory(dt, p) {
     if (this._endingSeq > 0) {
@@ -1767,6 +1856,7 @@ export class Game {
     }
     this._updateEncounter(dt, p);
     this._updateWeatherEffects(dt, p);
+    this._updateParallelStories(dt, p);
     const bx = Math.floor(p.pos.x),
       by = Math.floor(p.pos.y),
       bz = Math.floor(p.pos.z);
@@ -2033,6 +2123,7 @@ export class Game {
     this.input.exitLock();
     this.audio?.play("ui_open");
     this.invUI.openContainer(entity);
+    this.events.emit("contenedor_abierto", { type: entity?.type });
     this.hud.sync();
   }
 
