@@ -2,7 +2,10 @@
 //!
 //! Estado: math/hash/noise portados con paridad; worldgen en progreso.
 
+pub mod abi;
+pub mod light;
 pub mod math;
+pub mod mesher;
 pub mod noise;
 pub mod worldgen;
 
