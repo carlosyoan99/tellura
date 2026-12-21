@@ -302,8 +302,8 @@ export const NEUTRAL_IDS = MOB_IDS.filter(
 );
 
 export const CAPS = {
-  passive: 14,
-  neutral: 4,
-  hostile: 10,
-  hostileProspector: 14,
+  passive: 10,
+  neutral: 3,
+  hostile: 8,
+  hostileProspector: 10,
 };

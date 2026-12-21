@@ -110,10 +110,10 @@ test("latido mayor: duración por modo, actividad y cupo agitado", () => {
   assert.equal(latidoActive(s, 249.9), true);
   assert.equal(latidoActive(s, 250), false);
   assert.equal(latidoActive(createStory(), 0), false);
-  assert.equal(hostileCap("explorador", false), 10);
-  assert.equal(hostileCap("explorador", true), 11);
-  assert.equal(hostileCap("prospector", false), 14);
-  assert.equal(hostileCap("prospector", true), 16);
+  assert.equal(hostileCap("explorador", false), 8);
+  assert.equal(hostileCap("explorador", true), 9);
+  assert.equal(hostileCap("prospector", false), 10);
+  assert.equal(hostileCap("prospector", true), 12);
 });
 
 test("latido mayor: gancho de bandera temporal y guardado", () => {

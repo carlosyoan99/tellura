@@ -4,6 +4,7 @@ import { slotEl } from "./slotView.js";
 import { biomes } from "../world/biomes.js";
 import { layerAt, LATIDO_MODES } from "../config.js";
 import { MAX_AIR } from "../survival/Survival.js";
+import { nextOnboardingStep } from "../story/onboarding.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -91,6 +92,9 @@ export class Hud {
     this.listenVignette = $("listen-vignette");
     this.optListenToggle = $("opt-listen-toggle");
     this._listenKey = "";
+    this.objectiveEl = null;
+    this._objectiveKey = "";
+    this._objectiveTimer = 0;
     this.optVolume = $("opt-volume");
     this.optVolumeVal = $("opt-volume-val");
     this.optMusic = $("opt-music");
@@ -635,8 +639,48 @@ export class Hud {
     );
   }
 
+  /** Objetivo diegético breve (onboarding), discreto y contextual. */
+  updateObjective(dt = 0) {
+    this._objectiveTimer = (this._objectiveTimer ?? 0) - dt;
+    if (this._objectiveTimer > 0) return;
+    this._objectiveTimer = 0.5;
+    const g = this.game;
+    const show =
+      g?.story &&
+      (g.state === "playing" ||
+        g.state === "pause" ||
+        g.state === "inventory" ||
+        g.state === "journal");
+    if (!this.objectiveEl) {
+      this.objectiveEl = document.getElementById("objective");
+      if (!this.objectiveEl) {
+        this.objectiveEl = document.createElement("div");
+        this.objectiveEl.id = "objective";
+        this.objectiveEl.className = "objective";
+        document.getElementById("hud")?.appendChild(this.objectiveEl);
+      }
+    }
+    if (!show) {
+      this.objectiveEl.hidden = true;
+      this._objectiveKey = "";
+      return;
+    }
+    const step = nextOnboardingStep(g.story);
+    if (!step) {
+      this.objectiveEl.hidden = true;
+      this._objectiveKey = "";
+      return;
+    }
+    const key = `${g.state}|${step.id}`;
+    if (key === this._objectiveKey) return;
+    this._objectiveKey = key;
+    this.objectiveEl.hidden = false;
+    this.objectiveEl.textContent = step.text;
+  }
+
   update(dt) {
     this.updateStats();
+    this.updateObjective(dt);
     if (!this.game.settings.get("showFps")) {
       this.debug.hidden = true;
       return;

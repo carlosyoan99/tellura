@@ -8,18 +8,33 @@ export const STORY_SITES = [
     layer: "altos",
     name: "La linterna que no se apagó",
     ring: [180, 320],
+    radius: 30,
+    item: "farol_portatil",
+    reward: "Materiales para farol portátil / cuerda reforzada",
+    hint: "En los Altos, un cofre con musgo marca un sendero hacia una caverna iluminada.",
+    text: "Alguien dejó una luz encendida y no volvió. El camino, en cambio, sí sigue.",
   },
   {
     id: "faro_caido",
     layer: "raices",
     name: "El Faro caído",
     ring: [320, 520],
+    radius: 40,
+    item: "faro",
+    reward: "Una ruta segura y 25 Polvo de Veta al devolverle la luz",
+    hint: "En las Raíces hay un Faro roto; encender otro cerca despierta su recuerdo.",
+    text: "El metal frío guarda el calor de una vieja vigilia. No pide prisa: pide llama.",
   },
   {
     id: "cuaderno_mojado",
     layer: "mares",
     name: "El cuaderno mojado",
     ring: [420, 680],
+    radius: 36,
+    item: "cuaderno_mojado",
+    reward: "Notas legibles sobre paciencia, escucha y el eco",
+    hint: "En los Mares Huecos, las ruinas y los cofres guardan páginas hinchadas por el agua.",
+    text: "La tinta se corrió, pero no la idea: esperar, escuchar, no confundir el eco.",
   },
 ];
 
@@ -34,6 +49,11 @@ export function storySiteAnchor(seed, site) {
     layer: site.layer,
     x: Math.round(Math.cos(a) * r),
     z: Math.round(Math.sin(a) * r),
+    radius: site.radius,
+    item: site.item ?? null,
+    reward: site.reward ?? "",
+    hint: site.hint ?? "",
+    text: site.text ?? "",
   };
 }
 

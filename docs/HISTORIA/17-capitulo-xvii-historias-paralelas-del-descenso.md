@@ -112,5 +112,4 @@ Le dan luz, refugio, materiales, rutas, pistas y criterio. También le enseñan 
 
 Quien solo baja por la misión principal llega al Corazón. Quien escucha las historias paralelas llega mejor preparado y entiende más.
 
-
 ---

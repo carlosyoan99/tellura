@@ -56,6 +56,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - Regresión de luz con varias fuentes/chunks (`scripts/light.test.mjs`) y curva de luz de bloque más suave para evitar huecos oscuros.
 - Eventos raros deterministas por semilla y día (estrella fugaz, susurros de raíces, fuegos fatuos y eco del Corazón) con enfriamiento y prueba en `scripts/story.test.mjs`.
 - Partículas procedurales al romper/colocar bloques y golpear criaturas.
+- **Base de mundo vivo/arte (0.7):** flujo de agua corregido; paleta procedural más viva y tinte de luz cálido manteniendo cielo intacto; más vegetación; cuevas con musgo/hongos/charcos/roca; variantes de escala de fauna y fauna marina/cueva base (pez_brillo, caracol_musgo, medusa_bruma, salamandra_luma); sitios/hitos de historias paralelas integrados. Pendiente: pase visual fuerte Dungeons/Legends en props/texturas/UI, más especies/variantes y comportamiento marino real, biomas de cueva más distintivos (cristal/fúngico/luminoso), verificación manual.
 - **Rendimiento de luz:** cálculo local movido al worker de chunks y propagación de bordes optimizada (ver más abajo).
 
 ### 0.2–0.3 (cerradas salvo pulido visual)
@@ -87,18 +88,39 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 5. **0.10 La puerta**: GitHub + CI por bump de versión (desktop y Android si Tauri/SDK lo permite), sin builds locales.
 6. **0.4–0.6 y 1.0** solo después de revisión/aprobación del autor; **no saltar a 1.0**.
 
+## Ruta a 1.0 (identidad propia, no-clon)
+
+Objetivo: completar Tellura como juego propio (sin clonar bucles/UI de otros), manteniendo contrato §0 (Runa, diegético, sin minimapa/marcadores, sin combate obligatorio, cielo intacto).
+
+1. **Onboarding + objetivos diegéticos**
+   - **Base hecha:** primera noche guionizada, Diario (encargos/hitos/bestiario), pistas de HUD/controles, eventos del Director y estado de historia persistente.
+   - **Falta:** flujo de onboarding diegético y cohesivo para los primeros minutos (sin tutorial de UI), cadena de objetivos en mundo/Diario que oriente sin waypoints y conexión clara entre encargos, hitos y progresión narrativa.
+2. **Cuevas/biomas/fauna con mecánica propia**
+   - **Base hecha:** biomas de superficie, cuevas con musgo/hongos/charcos/roca, vetas por capa (lumita/cobre/telurita), fauna base de cueva/mar (caracol_musgo, pez_brillo, medusa_bruma, salamandra_luma) y guardianes invocados.
+   - **Falta:** biomas de cueva distintivos (cristal/fúngico/luminoso) con identidad mecánica, comportamiento/roles de fauna propios por bioma (incl. marino real) y riesgos/recursos/recompensas que hagan única cada capa.
+3. **Pase visual fuerte Dungeons/Legends (cielo igual)**
+   - **Base hecha:** pase 0.7 de iluminación/atmósfera/cielo-nubes, materiales y criaturas más expresivos, partículas base y paleta procedural viva.
+   - **Falta:** pase visual fuerte y coherente estilo Dungeons/Legends en props/texturas/UI/modelos (manteniendo cielo y lectura intactos), mejor silueta/materialidad y feedback visual de identidad.
+4. **Historias paralelas como encuentros de mundo**
+   - **Base hecha:** sitios/hitos de historias paralelas (`storySites`), encuentros del Director jugables (Trufo/Zorro guía/Fanal) con progreso/recompensa y registro en Diario.
+   - **Falta:** convertir historias paralelas en encuentros de mundo con lugar/estado/mecánica propia (no solo texto/hito), señalización diegética, variantes y recompensas conectadas al mundo.
+5. **Balance + rendimiento + QA manual**
+   - **Base hecha:** `npm test`/Prettier, validación defensiva de guardado, CI de tests/prettier y optimizaciones parciales de luz/mesher.
+   - **Falta:** balance de combate/supervivencia/economía, medición real de FPS/tirones (navegador/Tauri), QA manual guiado de 0.4–0.7/guardados/regresiones y checklist de lanzamiento.
+
 ## Faltantes / implementado a medias (auditoría rápida)
 
 - **0.3 visual (Fase 7):** partículas de rotura/colocación/golpe y pulido de iluminación/nubes/criaturas hechos; falta sacudida opcional de cámara (con reduced-motion), feedback de comer/daño y más identidad visual en juego.
 - **Luz:** cálculo local hecho en el worker (`computeLocalLight`); bordes en hilo principal (~0,3 ms mediana, ~5 ms p95). Medición en navegador pendiente por el autor.
 - **Sonido:** base procedural hecha (0.3); falta mezcla fina por bioma/profundidad, más variantes, subtítulos/accesibilidad y ajustes avanzados (0.6/0.9).
 - **Encuentros del Director:** base jugable implementada (Trufo/Zorro guía/Fanal con progreso y recompensa); falta pulir variantes y señalización.
-- **Mundo vivo:** sin partículas, sin cría/reproducción, sin clima/luna, sin fluidos dinámicos completos.
-- **Accesibilidad:** falta paletas daltonismo, subtítulos de audio, opciones de movimiento/fotosensibilidad y escala UI.
+- **Mundo vivo:** partículas base y clima/luna ya existen; fluidos básicos con flujo de agua corregido. Falta: cría/reproducción, fluidos dinámicos completos y más sistemas vivos.
+- **Accesibilidad (0.6):** base hecha (escala UI, subtítulos de toasts + eventos de audio, paletas en canvas+HUD, movimiento reducido/fotosensible, remapeo visual para acciones principales Q/J/E/F2/F3/F11/G/F/H/B/R/T). Falta: revisión con lector de pantalla y verificación manual real.
 - **Guardado/plataforma:** exportar/importar mundo `.tellura` (JSON) implementado (base, validación mínima); CI de tests/prettier añadida (`.github/workflows/ci.yml`); Android no configurado (controles táctiles mínimos para evaluación).
-- **Accesibilidad (0.6):** escala UI, subtítulos (toasts + eventos de audio), paletas en canvas+HUD, movimiento reducido/fotosensible, remapeo visual para acciones principales (Q/J/E/F2/F3/F11/G/F/H/B/R/T). Falta: revisión con lector de pantalla y prueba manual real.
 - **Clima (0.6):** lluvia/nieve/niebla deterministas con partículas, niebla y audio; acumulación de nieve en superficie (local, limitada) y relámpago suave desactivado en modo fotosensible/reduced-motion.
 - **Persistencia de entidades (decisión):** se guardan mobs/ítems cercanos al jugador (radio ~16 chunks) para rendimiento; entidades lejanas no persisten. Re-evaluar si se amplía radio o se añade persistencia por chunk.
+- **Arte/biomas (0.7):** base hecha (flujo de agua corregido, paleta procedural más viva, tinte de luz cálido manteniendo cielo intacto, más vegetación, cuevas con musgo/hongos/charcos/roca, variantes de escala de fauna, fauna marina/cueva base: pez_brillo, caracol_musgo, medusa_bruma, salamandra_luma). Falta: pase visual fuerte estilo Dungeons/Legends en props/texturas/UI, más especies/variantes visuales y comportamiento marino real, biomas de cueva más distintivos (cristal/fúngico/luminoso).
+- **Historias paralelas:** base hecha (sitios/hitos y disparadores fieles integrados al Diario). Falta: pulido narrativo/visual y verificación manual en partida.
 - **Calidad:** faltan pruebas de rendimiento/humos manuales guiados y verificación real en navegador/Tauri por el autor (incluye 0.4/0.5).
 
 ## Versiones del juego (propuesta)

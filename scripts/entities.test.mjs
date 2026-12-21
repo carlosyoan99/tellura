@@ -734,7 +734,11 @@ test("neutrales: Fanal en cuevas, Cangrejo en agua subterránea y reacción a la
     const s = findNeutralSpawn(lake, P, lcg(i + 3), 1);
     if (s) seenLake.add(s.typeId);
   }
-  assert.deepEqual([...seenLake].sort(), ["cangrejo_lacustre", "medusa_bruma", "pez_brillo"]);
+  assert.deepEqual([...seenLake].sort(), [
+    "cangrejo_lacustre",
+    "medusa_bruma",
+    "pez_brillo",
+  ]);
 
   // Fanal iluminado: suelta Luz de fanal una sola vez y sigue a Runa
   const { w, g } = flat({ range: 2 });

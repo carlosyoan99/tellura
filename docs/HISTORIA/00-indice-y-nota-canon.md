@@ -57,9 +57,11 @@ La obra se construye a partir del canon establecido en los documentos base del p
 - Las citas entre comillas angulares (« ») conservan textos canónicos de ruinas, guardianes o del final.
 
 ### Tesis
+
 Tellura narra cómo un mundo vivo fue herido por la prisa de forzar su corazón y cómo una prospectora, Runa, transforma la herencia de esa fractura en un acto de escucha: no despertar por la fuerza, sino ayudar al mundo a recordar.
 
 ### Alcance
+
 - **Objeto:** historia canónica del mundo de Tellura y del viaje de Runa.
 - **Límites temporales:** desde el origen reservado de los Antiguos hasta los futuros condicionados tras el Recuerdo.
 - **Ejes:** mitología del mundo, conflicto ético (cuidado/paciencia/fuerza), transmisión de memoria, viaje de Runa y consecuencias.
@@ -67,27 +69,27 @@ Tellura narra cómo un mundo vivo fue herido por la prisa de forzar su corazón 
 
 ### Matriz de capítulos
 
-| Cap. | Título | Periodo | Pregunta central | Función |
-|---|---|---|---|---|
-| I | Tellura, el cuerpo dormido | Fundamento atemporal | ¿Qué significa que un mundo lata? | Apertura |
-| II | La diáspora de Tellus Primigenia | Era anterior a la memoria *(reservado)* | ¿De dónde vienen los Antiguos? | Antecedente |
-| III | La Era de los Faros | Era de los Faros | ¿Cómo nace el oficio de escuchar? | Fundación |
-| IV | La Era del Descenso | Tránsito al Descenso | ¿Por qué bajar se vuelve inevitable? | Complicación |
-| V | Los tres que tocaron el Corazón | Era de la Ruptura | ¿Qué tres respuestas produce el Corazón? | Giro trágico |
-| VI | La fractura de las Semillas | Era de la Ruptura | ¿Cómo se quiebra el ritmo? | Catástrofe |
-| VII | El Sueño de los Antiguos | Era de la Ruptura tardía | ¿Qué ocurre con los Antiguos? | Consecuencia |
-| VIII | La Era de los Ecos | Era de los Ecos | ¿Cómo sobrevive la memoria sin testigos? | Transición |
-| IX | La última lámpara | Era de los Ecos final | ¿Quién deja la decisión a Runa? | Puente |
-| X | Runa hereda la brújula | Era de Runa, comienzo | ¿Quién es Runa y qué busca? | Apertura del presente |
-| XI | La primera noche en los Altos | Primer ciclo de Runa | ¿Cómo aprende Runa a escuchar? | Iniciación |
-| XII | Las Raíces y la vigilia del musgo | Descenso a Raíces | ¿Qué enseña el cuidado? | Prueba |
-| XIII | Los Mares Huecos y el sueño que responde | Descenso a Mares Huecos | ¿Qué enseña la paciencia? | Prueba |
-| XIV | El Corazón y la culpa del fuego | Descenso al Corazón | ¿Cómo enfrentar la fuerza sin repetirla? | Clímax moral |
-| XV | El Altar del Latido | Cierre del descenso | ¿Despertar o recordar? | Clímax/resolución |
-| XVI | El mundo que recuerda | Era del Recuerdo | ¿Qué cambia tras el recuerdo? | Desenlace |
-| XVII | Historias paralelas del descenso | Era de Runa, durante el viaje | ¿Qué otras historias acompañan la misión principal? | Expansión del mundo |
-| XVIII | Los futuros de Runa | Posrecuerdo | ¿Cómo las huellas se vuelven futuro? | Proyección |
-| XIX | Los misterios que permanecen | Horizonte reservado | ¿Qué queda abierto? | Cierre abierto |
+| Cap.  | Título                                   | Periodo                                 | Pregunta central                                    | Función               |
+| ----- | ---------------------------------------- | --------------------------------------- | --------------------------------------------------- | --------------------- |
+| I     | Tellura, el cuerpo dormido               | Fundamento atemporal                    | ¿Qué significa que un mundo lata?                   | Apertura              |
+| II    | La diáspora de Tellus Primigenia         | Era anterior a la memoria _(reservado)_ | ¿De dónde vienen los Antiguos?                      | Antecedente           |
+| III   | La Era de los Faros                      | Era de los Faros                        | ¿Cómo nace el oficio de escuchar?                   | Fundación             |
+| IV    | La Era del Descenso                      | Tránsito al Descenso                    | ¿Por qué bajar se vuelve inevitable?                | Complicación          |
+| V     | Los tres que tocaron el Corazón          | Era de la Ruptura                       | ¿Qué tres respuestas produce el Corazón?            | Giro trágico          |
+| VI    | La fractura de las Semillas              | Era de la Ruptura                       | ¿Cómo se quiebra el ritmo?                          | Catástrofe            |
+| VII   | El Sueño de los Antiguos                 | Era de la Ruptura tardía                | ¿Qué ocurre con los Antiguos?                       | Consecuencia          |
+| VIII  | La Era de los Ecos                       | Era de los Ecos                         | ¿Cómo sobrevive la memoria sin testigos?            | Transición            |
+| IX    | La última lámpara                        | Era de los Ecos final                   | ¿Quién deja la decisión a Runa?                     | Puente                |
+| X     | Runa hereda la brújula                   | Era de Runa, comienzo                   | ¿Quién es Runa y qué busca?                         | Apertura del presente |
+| XI    | La primera noche en los Altos            | Primer ciclo de Runa                    | ¿Cómo aprende Runa a escuchar?                      | Iniciación            |
+| XII   | Las Raíces y la vigilia del musgo        | Descenso a Raíces                       | ¿Qué enseña el cuidado?                             | Prueba                |
+| XIII  | Los Mares Huecos y el sueño que responde | Descenso a Mares Huecos                 | ¿Qué enseña la paciencia?                           | Prueba                |
+| XIV   | El Corazón y la culpa del fuego          | Descenso al Corazón                     | ¿Cómo enfrentar la fuerza sin repetirla?            | Clímax moral          |
+| XV    | El Altar del Latido                      | Cierre del descenso                     | ¿Despertar o recordar?                              | Clímax/resolución     |
+| XVI   | El mundo que recuerda                    | Era del Recuerdo                        | ¿Qué cambia tras el recuerdo?                       | Desenlace             |
+| XVII  | Historias paralelas del descenso         | Era de Runa, durante el viaje           | ¿Qué otras historias acompañan la misión principal? | Expansión del mundo   |
+| XVIII | Los futuros de Runa                      | Posrecuerdo                             | ¿Cómo las huellas se vuelven futuro?                | Proyección            |
+| XIX   | Los misterios que permanecen             | Horizonte reservado                     | ¿Qué queda abierto?                                 | Cierre abierto        |
 
 ### Glosario de términos clave
 

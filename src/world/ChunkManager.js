@@ -95,11 +95,16 @@ export class ChunkManager {
     const pcx = Math.floor(px / CHUNK_SIZE);
     const pcz = Math.floor(pz / CHUNK_SIZE);
     const now = performance.now();
+    // Bajo carga (generación/meshing activos) se replanifica menos para no
+    // recalcular colas/cercanía en cada frame; el cambio de chunk o de distancia
+    // de render sigue siendo inmediato.
+    const busy = this.pendingGen.size > 0 || this.meshInflight > 0;
+    const replanMs = busy ? 600 : 250;
     if (
       pcx !== this.center.cx ||
       pcz !== this.center.cz ||
       rd !== this.center.rd ||
-      (this.genQueue.length === 0 && now - this.lastPlanned > 250)
+      (this.genQueue.length === 0 && now - this.lastPlanned > replanMs)
     ) {
       this.center = { cx: pcx, cz: pcz, rd };
       this.lastPlanned = now;
@@ -112,9 +117,9 @@ export class ChunkManager {
     const pcx = this.center.cx,
       pcz = this.center.cz;
     const R = rd + 0.35;
-    // Descargar chunks lejanos
+    // Descargar chunks lejanos (iteración directa: evita copia del array).
     const unloadR = rd + 2.5;
-    for (const chunk of [...this.world.chunks.values()]) {
+    for (const chunk of this.world.chunks.values()) {
       const dx = chunk.cx - pcx,
         dz = chunk.cz - pcz;
       const d2 = dx * dx + dz * dz;
@@ -298,15 +303,34 @@ export class ChunkManager {
 
   remeshDirty() {
     if (this.paused) return;
+    if (this.meshInflight >= this.maxMeshInflight) {
+      this.scheduleRemesh();
+      return;
+    }
     let budget = Math.max(2, this.maxMeshInflight - this.meshInflight);
+    // Bajo carga limitamos los intentos por pasada para no barrer todo el mapa
+    // en un frame; los chunks sucios restantes se reintentan por rAF.
+    const busy = this.pendingGen.size > 0 || this.genQueue.length > 0;
+    const attemptLimit = busy ? 64 : Infinity;
+    let attempts = 0;
+    let hasMoreDirty = false;
     for (const chunk of this.world.chunks.values()) {
-      if (budget <= 0) break;
+      if (budget <= 0) {
+        hasMoreDirty = true;
+        break;
+      }
       if (chunk.state === "lit" && chunk.dirtyMesh && !chunk.meshing) {
+        if (attempts >= attemptLimit) {
+          hasMoreDirty = true;
+          break;
+        }
+        attempts++;
         const before = this.meshInflight;
         this._tryMesh(chunk);
         if (this.meshInflight > before) budget--;
       }
     }
+    if (hasMoreDirty) this.scheduleRemesh();
   }
 
   /** Aplica un cambio de bloque (colocación/rotura) con relight y remesh. */

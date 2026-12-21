@@ -212,46 +212,102 @@ export class WorldGenerator {
         const biomeId = biomes[ci];
         const bi = this._biomeInfo(biomeId, B);
         const r = hash2(wx, wz, this.seed ^ 0x55aa);
-        // Densidad local: menos hierba en llanuras abiertas (mejor FPS/silueta),
-        // más presencia en bosque/jungla/pantano.
+        const r2 = hash2(wx, wz, this.seed ^ 0x77cc);
+        const r3 = hash2(wx, wz, this.seed ^ 0x1bcd);
+        // Densidad local determinista: parches vivos en biomas húmedos,
+        // claros sobrios en sabana/desierto/tundra.
+        const patch =
+          0.55 + 0.75 * (this.nDetail.noise2(wx / 24 + 3, wz / 24 - 7) + 0.5);
         const grassMul =
           biomeId === BIOME.PLAINS
-            ? 0.45
+            ? 0.55
             : biomeId === BIOME.SAVANNA
-              ? 0.35
+              ? 0.3
               : biomeId === BIOME.SNOWY_TUNDRA
-                ? 0.2
-                : biomeId === BIOME.FOREST || biomeId === BIOME.JUNGLE
-                  ? 0.85
-                  : 0.65;
+                ? 0.12
+                : biomeId === BIOME.FOREST || biomeId === BIOME.BIRCH_FOREST
+                  ? 0.95
+                  : biomeId === BIOME.JUNGLE
+                    ? 1.15
+                    : biomeId === BIOME.SWAMP
+                      ? 1.0
+                      : biomeId === BIOME.TAIGA
+                        ? 0.7
+                        : 0.6;
         if (surf === B.grass) {
-          const r2 = hash2(wx, wz, this.seed ^ 0x77cc);
-          if (r < bi.flowerChance) {
-            const flower = r2 < 0.5 ? B.flowerYellow : B.flowerRed;
-            blocks[idx(x, h + 1, z)] = flower;
-          } else if (r < bi.flowerChance + bi.grassChance * grassMul) {
+          const mushroomChance = (bi.mushroomChance ?? 0) * patch;
+          const flowerChance = (bi.flowerChance ?? 0) * patch;
+          const grassChance = (bi.grassChance ?? 0) * grassMul * patch;
+          const bushChance = (bi.bushChance ?? 0) * (0.6 + 0.4 * patch);
+          if (B.brownMushroom && r < mushroomChance) {
+            blocks[idx(x, h + 1, z)] = B.brownMushroom;
+          } else if (r < mushroomChance + flowerChance) {
+            const flower = r2 < 0.55 ? B.flowerYellow : B.flowerRed;
+            // Jungla/bosque: mezcla de flores pequeñas, más variada pero sobria.
+            if (
+              (biomeId === BIOME.JUNGLE || biomeId === BIOME.FOREST) &&
+              r3 < 0.25
+            ) {
+              blocks[idx(x, h + 1, z)] = B.flowerRed;
+            } else {
+              blocks[idx(x, h + 1, z)] = flower;
+            }
+          } else if (r < mushroomChance + flowerChance + grassChance) {
             blocks[idx(x, h + 1, z)] = B.grassPlant;
           } else if (
-            (biomeId === BIOME.SWAMP ||
-              biomeId === BIOME.FOREST ||
-              biomeId === BIOME.JUNGLE) &&
-            r2 < 0.012 &&
-            B.brownMushroom
+            B.deadBush &&
+            r < mushroomChance + flowerChance + grassChance + bushChance
           ) {
-            blocks[idx(x, h + 1, z)] = B.brownMushroom;
-          } else if (biomeId === BIOME.SWAMP && r2 > 0.985) {
             blocks[idx(x, h + 1, z)] = B.deadBush;
+          } else if (
+            biomeId === BIOME.SWAMP &&
+            B.brownMushroom &&
+            r2 > 0.965 &&
+            r3 < 0.35
+          ) {
+            // Pantano: hongos extra en manchas húmedas.
+            blocks[idx(x, h + 1, z)] = B.brownMushroom;
+          } else if (
+            biomeId === BIOME.JUNGLE &&
+            B.grassPlant &&
+            r2 > 0.9 &&
+            r3 > 0.55
+          ) {
+            // Jungla: sotobosque denso en parches.
+            blocks[idx(x, h + 1, z)] = B.grassPlant;
           }
         } else if (surf === B.sand && biomeId === BIOME.DESERT) {
-          if (r < bi.cactusChance) {
+          const cactusChance = bi.cactusChance ?? 0;
+          if (r < cactusChance) {
             const ch = 1 + Math.floor(hash2(wx, wz, this.seed ^ 0x99ee) * 3);
             for (let k = 1; k <= ch; k++)
               if (h + k < H) blocks[idx(x, h + k, z)] = B.cactus;
-          } else if (r < bi.cactusChance + 0.008) {
+          } else if (
+            B.deadBush &&
+            r < cactusChance + (bi.bushChance ?? 0.008)
+          ) {
             blocks[idx(x, h + 1, z)] = B.deadBush;
           }
-        } else if (surf === B.sand && biomeId === BIOME.BEACH && r < 0.006) {
-          blocks[idx(x, h + 1, z)] = B.deadBush;
+        } else if (surf === B.sand && biomeId === BIOME.BEACH) {
+          if (B.deadBush && r < (bi.bushChance ?? 0.006)) {
+            blocks[idx(x, h + 1, z)] = B.deadBush;
+          }
+        } else if (surf === B.sand && biomeId === BIOME.RIVER) {
+          if (B.grassPlant && r < (bi.grassChance ?? 0.01) * 0.6) {
+            blocks[idx(x, h + 1, z)] = B.grassPlant;
+          } else if (B.deadBush && r2 < (bi.bushChance ?? 0.004)) {
+            blocks[idx(x, h + 1, z)] = B.deadBush;
+          }
+        } else if (surf === B.snow && biomeId === BIOME.SNOWY_TUNDRA) {
+          // Tundra: escasa y sobria, casi desnuda.
+          if (B.deadBush && r < (bi.bushChance ?? 0.002) * 0.5) {
+            blocks[idx(x, h + 1, z)] = B.deadBush;
+          }
+        } else if (surf === B.stone && biomeId === BIOME.MOUNTAINS) {
+          // Montaña: vegetación mínima entre roca.
+          if (B.deadBush && r < (bi.bushChance ?? 0.004) * 0.4) {
+            blocks[idx(x, h + 1, z)] = B.deadBush;
+          }
         }
       }
     }
@@ -701,6 +757,7 @@ export class WorldGenerator {
     const raices = layers.find((l) => l.id === "raices");
     const mares = layers.find((l) => l.id === "mares");
     const corazon = layers.find((l) => l.id === "corazon");
+    const moss = blockByName("mossy_cobblestone")?.id ?? B.cobblestone;
     const maxY = raices?.maxY ?? 0;
     for (let z = 0; z < CS; z++) {
       for (let x = 0; x < CS; x++) {
@@ -709,23 +766,99 @@ export class WorldGenerator {
         for (let y = 4; y <= maxY; y++) {
           if (blocks[idx(x, y, z)] !== B.stone) continue;
           const gate = hash3(wx, y, wz, seed ^ 0x5d5d);
-          if (gate > 0.3) continue;
+          const rarity = hash3(wx, y, wz, seed ^ 0x51a7);
+          if (gate > 0.42) continue;
+
           if (corazon && y >= corazon.minY && y <= corazon.maxY) {
+            const depth = clamp(
+              (corazon.maxY - y) / Math.max(1, corazon.maxY - corazon.minY),
+              0,
+              1,
+            );
             const v = n.noise3(wx * 0.16 + 31, y * 0.16 - 12, wz * 0.16 + 47);
-            if (v > 0.16) blocks[idx(x, y, z)] = B.basalto;
+            const ash = n.noise3(wx * 0.09 - 11, y * 0.08 + 4, wz * 0.09 + 19);
+            const heat = n.noise3(wx * 0.06 + 3, y * 0.05 - 7, wz * 0.06 + 13);
+            // Corazón basáltico/caliente: basalto dominante, con bolsillos de ceniza
+            // y fracturas rocosas. Cuanto más profundo, más basalto y calor.
+            if (v > 0.02 + (1 - depth) * 0.1) {
+              if (ash > 0.34 || (heat > 0.28 && depth > 0.35)) {
+                blocks[idx(x, y, z)] = B.gravel; // ceniza/escoria suelta
+              } else if (ash < -0.42 || (rarity > 0.985 && depth > 0.15)) {
+                blocks[idx(x, y, z)] = B.cobblestone; // roca fracturada
+              } else {
+                blocks[idx(x, y, z)] = B.basalto;
+              }
+            } else if (rarity > 0.992 && depth > 0.25) {
+              blocks[idx(x, y, z)] = ash < -0.1 ? B.cobblestone : B.basalto;
+            }
           } else if (mares && y >= mares.minY && y <= mares.maxY) {
+            const depth = clamp(
+              (mares.maxY - y) / Math.max(1, mares.maxY - mares.minY),
+              0,
+              1,
+            );
             const v = n.noise3(wx * 0.15 - 48, y * 0.15 + 23, wz * 0.15 - 9);
-            if (v > 0.18) blocks[idx(x, y, z)] = B.arenaUmbria;
+            const wet = n.noise3(wx * 0.1 + 7, y * 0.07 - 13, wz * 0.1 + 2);
+            const basin = n.noise3(
+              wx * 0.06 - 21,
+              y * 0.05 + 8,
+              wz * 0.06 + 11,
+            );
+            // Mares Huecos húmedos/luminosos: sedimento umbrío, roca húmeda y
+            // cuencas de agua. Las zonas "wet/basin" se leen como cavidad viva.
+            if (v > 0.05) {
+              if (wet > 0.28 || (basin > 0.32 && depth > 0.2)) {
+                blocks[idx(x, y, z)] = moss; // roca húmeda/musgosa
+              } else if (wet < -0.34) {
+                blocks[idx(x, y, z)] = B.gravel; // sedimento suelto
+              } else {
+                blocks[idx(x, y, z)] = B.arenaUmbria;
+              }
+            } else if (rarity > 0.991 && wet > 0.1) {
+              blocks[idx(x, y, z)] = moss;
+            } else if (rarity > 0.994) {
+              blocks[idx(x, y, z)] = B.cobblestone;
+            }
           } else if (raices && y >= raices.minY && y <= raices.maxY) {
+            const depth = clamp(
+              (raices.maxY - y) / Math.max(1, raices.maxY - raices.minY),
+              0,
+              1,
+            );
             const v = n.noise3(wx * 0.15 + 12, y * 0.15 + 37, wz * 0.15 - 23);
-            if (v > 0.18) blocks[idx(x, y, z)] = B.piedraPalida;
+            const organic = n.noise3(
+              wx * 0.11 - 5,
+              y * 0.09 + 17,
+              wz * 0.11 + 29,
+            );
+            const pocket = n.noise3(
+              wx * 0.07 + 33,
+              y * 0.06 - 9,
+              wz * 0.07 - 14,
+            );
+            // Raíces fúngicas/musgosas: piedra pálida con bolsillos orgánicos.
+            // "pocket" separa zonas fúngicas (moss/tierra) de corredores rocosos.
+            if (v > 0.04) {
+              if (organic > 0.22 || (pocket > 0.25 && organic > -0.05)) {
+                blocks[idx(x, y, z)] = gate < 0.14 ? moss : B.dirt; // bolsón fúngico/musgoso
+              } else if (organic < -0.38) {
+                blocks[idx(x, y, z)] = B.gravel; // derrumbe seco
+              } else {
+                blocks[idx(x, y, z)] = B.piedraPalida;
+              }
+            } else if (rarity > 0.993 && depth < 0.75) {
+              // Nudos rocosos raros cerca de la transición.
+              blocks[idx(x, y, z)] = B.cobblestone;
+            } else if (rarity > 0.988 && organic > 0.15) {
+              blocks[idx(x, y, z)] = moss;
+            }
           }
         }
       }
     }
   }
 
-  /** Da vida a cuevas por capa: musgo/grietas en Raíces, charcos en Mares, lava en Corazón. */
+  /** Da vida a cuevas por capa: Raíces fúngicas/musgosas, Mares húmedos/luminosos, Corazón basáltico/caliente. */
   _dressCaves(blocks, heights, baseX, baseZ, B) {
     const H = WORLD_HEIGHT;
     const layers = getLayers();
@@ -747,10 +880,18 @@ export class WorldGenerator {
           const above = y + 1 < H ? blocks[idx(x, y + 1, z)] : 0;
           if (below === 0 || below === B.water || below === B.lava) continue;
           const gate = hash3(wx, y, wz, this.seed ^ 0xcafe);
+          const micro = hash3(wx, y, wz, this.seed ^ 0xa11ce);
 
-          // Charcos en Mares Huecos (bioma húmedo/luminoso)
+          // Mares Huecos: bioma húmedo/luminoso (charcos, musgo, brillo de lumita)
           if (mares && y >= mares.minY && y <= mares.maxY) {
-            if (gate < 0.012 && below !== B.water) {
+            const wet = this.nOre.noise3(wx * 0.08 + 5, y * 0.1, wz * 0.08 - 3);
+            const basin = this.nCave2.noise3(
+              wx * 0.06 - 17,
+              y * 0.05 + 3,
+              wz * 0.06 + 21,
+            );
+            const wetZone = wet > 0.02 || basin > 0.18;
+            if (gate < (wetZone ? 0.03 : 0.008) && below !== B.water) {
               const left = x > 0 ? blocks[idx(x - 1, y, z)] : 1;
               const right = x < CS - 1 ? blocks[idx(x + 1, y, z)] : 1;
               const front = z > 0 ? blocks[idx(x, y, z - 1)] : 1;
@@ -758,63 +899,127 @@ export class WorldGenerator {
               const walls = [left, right, front, back].filter(
                 (v) => v !== 0,
               ).length;
-              if (walls >= 2) blocks[i] = B.water;
+              if (walls >= 2 || (walls >= 1 && (wet > 0.08 || basin > 0.22))) {
+                blocks[i] = B.water;
+              }
             } else if (
-              gate > 0.992 &&
+              gate > 0.972 &&
+              (below === B.stone ||
+                below === B.arenaUmbria ||
+                below === B.gravel ||
+                below === B.cobblestone)
+            ) {
+              // Orilla húmeda/musgosa o sedimento.
+              const by = y - 1;
+              const inMares = mares && by >= mares.minY && by <= mares.maxY;
+              blocks[idx(x, by, z)] =
+                wet > -0.05
+                  ? moss
+                  : wet < -0.32
+                    ? B.gravel
+                    : inMares
+                      ? B.arenaUmbria
+                      : B.stone;
+            } else if (
+              gate > 0.996 &&
+              wetZone &&
+              B.lumita &&
               (below === B.stone || below === B.arenaUmbria)
+            ) {
+              // Brillo luminoso raro en cavidades húmedas (señal de Mares Huecos).
+              const by = y - 1;
+              if (mares && by >= mares.minY && by <= mares.maxY)
+                blocks[idx(x, by, z)] = B.lumita;
+            } else if (
+              micro > 0.994 &&
+              above === 0 &&
+              below === B.arenaUmbria
             ) {
               blocks[idx(x, y - 1, z)] = moss;
-            } else if (
-              gate > 0.985 &&
-              gate < 0.99 &&
-              B.brownMushroom &&
-              above === 0 &&
-              (below === B.stone || below === B.arenaUmbria)
-            ) {
-              blocks[i] = B.brownMushroom;
+            } else if (micro < 0.004 && below === B.stone && wetZone) {
+              const by = y - 1;
+              if (mares && by >= mares.minY && by <= mares.maxY)
+                blocks[idx(x, by, z)] = B.arenaUmbria;
             }
             continue;
           }
 
-          // Raíces: bioma de cuevas (musgo/hongo/rocoso)
+          // Raíces: bioma fúngico/musgoso (tierra, musgo, grietas rocosas)
           if (raices && y >= raices.minY && y <= raices.maxY) {
-            const biomeNoise = hash3(
-              (wx / 18) | 0,
-              (y / 10) | 0,
-              (wz / 18) | 0,
-              this.seed ^ 0x77,
+            const organic = this.nDetail.noise3(
+              wx * 0.11 - 5,
+              y * 0.09 + 17,
+              wz * 0.11 + 29,
             );
+            const pocket = this.nCave1.noise3(
+              wx * 0.07 + 33,
+              y * 0.06 - 9,
+              wz * 0.07 - 14,
+            );
+            const fungal = organic > 0.18 || pocket > 0.22;
+            const rocky = organic < -0.28 && pocket < -0.1;
+
             if (
               (below === B.stone ||
                 below === B.dirt ||
-                below === B.piedraPalida) &&
-              gate < 0.03
+                below === B.piedraPalida ||
+                below === B.gravel ||
+                below === moss) &&
+              gate < (fungal ? 0.075 : 0.03)
             ) {
-              if (
-                biomeNoise > 0.7 &&
-                B.brownMushroom &&
-                gate > 0.018 &&
-                gate < 0.028 &&
-                above === 0
-              ) {
-                blocks[idx(x, y - 1, z)] = B.dirt;
-                blocks[i] = B.brownMushroom;
+              if (fungal && gate < 0.055) {
+                // Bolsón fúngico/musgoso: suelo vivo de musgo y tierra.
+                blocks[idx(x, y - 1, z)] =
+                  gate < 0.018 ? B.dirt : gate < 0.04 ? moss : B.dirt;
+              } else if (rocky) {
+                blocks[idx(x, y - 1, z)] =
+                  gate < 0.01 ? B.gravel : B.cobblestone;
               } else {
-                blocks[idx(x, y - 1, z)] = gate < 0.008 ? B.gravel : moss;
+                const by = y - 1;
+                const inRaices =
+                  raices && by >= raices.minY && by <= raices.maxY;
+                blocks[idx(x, by, z)] =
+                  gate < 0.012 ? B.gravel : inRaices ? B.piedraPalida : B.stone;
               }
-            } else if (biomeNoise < 0.18 && gate > 0.985 && below === B.stone) {
-              blocks[idx(x, y - 1, z)] = B.cobblestone;
+            } else if (
+              rocky &&
+              gate > 0.978 &&
+              (below === B.stone || below === B.piedraPalida)
+            ) {
+              blocks[idx(x, y - 1, z)] = B.cobblestone; // grieta rocosa
+            } else if (
+              fungal &&
+              gate > 0.965 &&
+              (below === B.stone ||
+                below === B.piedraPalida ||
+                below === B.dirt)
+            ) {
+              blocks[idx(x, y - 1, z)] = moss; // manto musgoso
+            } else if (micro > 0.997 && below === B.piedraPalida) {
+              blocks[idx(x, y - 1, z)] = fungal ? moss : B.cobblestone;
             }
             continue;
           }
 
-          // Corazón: lava ocasional en hendiduras profundas
-          if (
-            corazon &&
-            y >= corazon.minY &&
-            y <= Math.min(corazon.maxY, -30)
-          ) {
-            if (gate < 0.01) {
+          // Corazón: bioma basáltico/caliente (lava, ceniza, roca fracturada)
+          if (corazon && y >= corazon.minY && y <= corazon.maxY) {
+            const depth = clamp(
+              (corazon.maxY - y) / Math.max(1, corazon.maxY - corazon.minY),
+              0,
+              1,
+            );
+            const heat = this.nOre.noise3(
+              wx * 0.07 - 40,
+              y * 0.09 + 11,
+              wz * 0.07 + 6,
+            );
+            const hotZone = heat > 0.12 || depth > 0.55;
+            if (
+              gate < (hotZone ? 0.016 + depth * 0.012 : 0.004) &&
+              below !== B.lava &&
+              y < corazon.maxY - 2
+            ) {
+              // Charco de lava en depresión caliente.
               const left = x > 0 ? blocks[idx(x - 1, y, z)] : 1;
               const right = x < CS - 1 ? blocks[idx(x + 1, y, z)] : 1;
               const front = z > 0 ? blocks[idx(x, y, z - 1)] : 1;
@@ -822,13 +1027,37 @@ export class WorldGenerator {
               const walls = [left, right, front, back].filter(
                 (v) => v !== 0,
               ).length;
-              if (walls >= 2 && below !== B.lava) blocks[i] = B.lava;
+              if (
+                (walls >= 2 || (depth > 0.6 && walls >= 1)) &&
+                below !== B.lava
+              ) {
+                blocks[i] = B.lava;
+              }
             } else if (
-              gate > 0.994 &&
-              (below === B.stone || below === B.basalto)
+              gate > 0.984 &&
+              (below === B.stone ||
+                below === B.basalto ||
+                below === B.cobblestone)
             ) {
-              blocks[idx(x, y - 1, z)] = B.cobblestone;
+              // Piso de ceniza/roca fracturada/basalto caliente.
+              if (heat > 0.18 || depth > 0.65) {
+                blocks[idx(x, y - 1, z)] = B.gravel;
+              } else if (heat < -0.28) {
+                blocks[idx(x, y - 1, z)] = B.cobblestone;
+              } else {
+                blocks[idx(x, y - 1, z)] = B.basalto;
+              }
+            } else if (
+              gate > 0.995 &&
+              depth > 0.35 &&
+              (below === B.basalto || below === B.stone)
+            ) {
+              // Fractura rocosa rara en el corazón.
+              blocks[idx(x, y - 1, z)] = micro > 0.5 ? B.cobblestone : B.gravel;
+            } else if (micro < 0.003 && hotZone && below === B.basalto) {
+              blocks[idx(x, y - 1, z)] = B.gravel;
             }
+            continue;
           }
         }
       }
@@ -1011,8 +1240,11 @@ const BIOME_INFO = (() => {
       treeKey: null,
       treeKind: null,
       treeChance: 0,
-      grassChance: 0.02,
+      grassChance: 0.01,
       flowerChance: 0,
+      cactusChance: 0,
+      bushChance: 0,
+      mushroomChance: 0,
     },
     // BEACH
     {
@@ -1022,8 +1254,11 @@ const BIOME_INFO = (() => {
       treeKey: null,
       treeKind: null,
       treeChance: 0,
-      grassChance: 0.02,
+      grassChance: 0.01,
       flowerChance: 0,
+      cactusChance: 0,
+      bushChance: 0.01,
+      mushroomChance: 0,
     },
     // PLAINS
     {
@@ -1033,8 +1268,11 @@ const BIOME_INFO = (() => {
       treeKey: "log_oak",
       treeKind: "oak",
       treeChance: 0.004,
-      grassChance: 0.22,
-      flowerChance: 0.035,
+      grassChance: 0.2,
+      flowerChance: 0.04,
+      cactusChance: 0,
+      bushChance: 0.002,
+      mushroomChance: 0,
     },
     // FOREST
     {
@@ -1044,8 +1282,11 @@ const BIOME_INFO = (() => {
       treeKey: "log_oak",
       treeKind: "oak",
       treeChance: 0.055,
-      grassChance: 0.14,
-      flowerChance: 0.015,
+      grassChance: 0.2,
+      flowerChance: 0.02,
+      cactusChance: 0,
+      bushChance: 0.004,
+      mushroomChance: 0.018,
     },
     // BIRCH_FOREST
     {
@@ -1055,8 +1296,11 @@ const BIOME_INFO = (() => {
       treeKey: "log_birch",
       treeKind: "birch",
       treeChance: 0.055,
-      grassChance: 0.12,
-      flowerChance: 0.01,
+      grassChance: 0.18,
+      flowerChance: 0.018,
+      cactusChance: 0,
+      bushChance: 0.003,
+      mushroomChance: 0.01,
     },
     // TAIGA
     {
@@ -1066,8 +1310,11 @@ const BIOME_INFO = (() => {
       treeKey: "log_spruce",
       treeKind: "spruce",
       treeChance: 0.05,
-      grassChance: 0.08,
-      flowerChance: 0,
+      grassChance: 0.1,
+      flowerChance: 0.002,
+      cactusChance: 0,
+      bushChance: 0.006,
+      mushroomChance: 0.012,
     },
     // JUNGLE
     {
@@ -1077,8 +1324,11 @@ const BIOME_INFO = (() => {
       treeKey: "log_jungle",
       treeKind: "jungle",
       treeChance: 0.09,
-      grassChance: 0.3,
-      flowerChance: 0.01,
+      grassChance: 0.38,
+      flowerChance: 0.025,
+      cactusChance: 0,
+      bushChance: 0.004,
+      mushroomChance: 0.02,
     },
     // DESERT
     {
@@ -1090,6 +1340,9 @@ const BIOME_INFO = (() => {
       treeChance: 0,
       grassChance: 0,
       flowerChance: 0,
+      cactusChance: 0.012,
+      bushChance: 0.01,
+      mushroomChance: 0,
     },
     // SAVANNA
     {
@@ -1099,8 +1352,11 @@ const BIOME_INFO = (() => {
       treeKey: "log_oak",
       treeKind: "acacia",
       treeChance: 0.008,
-      grassChance: 0.25,
-      flowerChance: 0,
+      grassChance: 0.18,
+      flowerChance: 0.002,
+      cactusChance: 0,
+      bushChance: 0.012,
+      mushroomChance: 0,
     },
     // SWAMP
     {
@@ -1110,8 +1366,11 @@ const BIOME_INFO = (() => {
       treeKey: "log_oak",
       treeKind: "swamp_oak",
       treeChance: 0.02,
-      grassChance: 0.1,
-      flowerChance: 0,
+      grassChance: 0.22,
+      flowerChance: 0.008,
+      cactusChance: 0,
+      bushChance: 0.012,
+      mushroomChance: 0.035,
     },
     // MOUNTAINS
     {
@@ -1121,8 +1380,11 @@ const BIOME_INFO = (() => {
       treeKey: "log_spruce",
       treeKind: "spruce",
       treeChance: 0.006,
-      grassChance: 0.02,
+      grassChance: 0.03,
       flowerChance: 0,
+      cactusChance: 0,
+      bushChance: 0.004,
+      mushroomChance: 0.002,
     },
     // SNOWY_TUNDRA
     {
@@ -1132,8 +1394,11 @@ const BIOME_INFO = (() => {
       treeKey: "log_spruce",
       treeKind: "spruce",
       treeChance: 0.004,
-      grassChance: 0,
+      grassChance: 0.01,
       flowerChance: 0,
+      cactusChance: 0,
+      bushChance: 0.002,
+      mushroomChance: 0,
     },
     // RIVER
     {
@@ -1143,8 +1408,11 @@ const BIOME_INFO = (() => {
       treeKey: null,
       treeKind: null,
       treeChance: 0,
-      grassChance: 0.01,
-      flowerChance: 0,
+      grassChance: 0.015,
+      flowerChance: 0.002,
+      cactusChance: 0,
+      bushChance: 0.004,
+      mushroomChance: 0.002,
     },
   ];
   return m;

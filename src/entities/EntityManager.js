@@ -11,8 +11,8 @@ import {
 import { stackMax } from "../inventory/Inventory.js";
 import { fertilizeNearestVein } from "../gameplay/veins.js";
 
-const MAX_ITEMS = 120;
-const SIM_RADIUS = 96;
+const MAX_ITEMS = 80;
+const SIM_RADIUS = 72;
 
 /** Cupo de hostiles según modo; durante el Latido mayor se agitan. */
 export function hostileCap(mode, latidoActive = false, ending = false) {
@@ -49,14 +49,14 @@ export class EntityManager {
     this.items = [];
     this.nextId = 1;
     this.spawnTimer = 0;
-    this.warmup = 12; // al empezar, la fauna aparece más deprisa
+    this.warmup = 6; // al empezar, la fauna aparece más deprisa
   }
 
   clear() {
     this.mobs.length = 0;
     this.items.length = 0;
     this.spawnTimer = 0;
-    this.warmup = 12;
+    this.warmup = 6;
   }
 
   // ------------------------------------------------------------------ altas
@@ -293,7 +293,7 @@ export class EntityManager {
     this.spawnTimer -= dt;
     this.warmup = Math.max(0, this.warmup - dt);
     if (this.spawnTimer > 0) return;
-    this.spawnTimer = this.warmup > 0 ? 0.25 : 1.0;
+    this.spawnTimer = this.warmup > 0 ? 0.6 : 1.5;
     const P = ctx.player,
       c = this.counts(P);
     const daylight = ctx.daylight ?? 1;

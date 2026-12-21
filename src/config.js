@@ -77,11 +77,12 @@ export const DAY_LENGTH = 20 * 60; // segundos por día completo (20 min, como M
 export const FIXED_DT = 1 / 60;
 
 // Render
-export const DEFAULT_RENDER_DISTANCE = 6;
-export const MAX_RENDER_DISTANCE = 10;
+export const DEFAULT_RENDER_DISTANCE = 4; // perfil equilibrado (subir en Ajustes si el equipo aguanta)
+export const MAX_RENDER_DISTANCE = 8;
 export const FOV = 72;
 
 // Guardado
-export const AUTOSAVE_SECONDS = 30;
+// 45 s: balance entre no perder progreso y evitar picos frecuentes de guardado.
+export const AUTOSAVE_SECONDS = 45;
 export const DB_NAME = "tellura";
 export const DB_VERSION = 1;

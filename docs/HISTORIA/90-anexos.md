@@ -140,4 +140,3 @@ La cronología de Tellura no usa años solares humanos. El libro emplea **eras**
 - **Causa de incertidumbre:** los Antiguos no dejaron calendario unificado y la Era de los Ecos borró nombres y fechas.
 
 ---
-

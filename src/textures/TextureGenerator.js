@@ -14,15 +14,17 @@ function shade(hex, f) {
   let r = (n >> 16) & 255,
     g = (n >> 8) & 255,
     b = n & 255;
-  // Ligero empuje de saturación/contraste (estética más pintada).
+  // Empuje de saturación/contraste (estética más pintada).
   const avg = (r + g + b) / 3;
-  const sat = 1.08;
+  const sat = 1.14;
   r = avg + (r - avg) * sat;
   g = avg + (g - avg) * sat;
   b = avg + (b - avg) * sat;
-  r = Math.max(0, Math.min(255, Math.round(r * f)));
-  g = Math.max(0, Math.min(255, Math.round(g * f)));
-  b = Math.max(0, Math.min(255, Math.round(b * f)));
+  // Curva suave para separar luces/sombras sin quemar.
+  const ff = f <= 1 ? Math.pow(f, 1.05) : 1 + (f - 1) * 1.1;
+  r = Math.max(0, Math.min(255, Math.round(r * ff)));
+  g = Math.max(0, Math.min(255, Math.round(g * ff)));
+  b = Math.max(0, Math.min(255, Math.round(b * ff)));
   return `rgb(${r},${g},${b})`;
 }
 
@@ -93,20 +95,27 @@ function stoneBase(ctx, seed) {
     ctx,
     [
       ["#7f7f7f", 5],
-      ["#787878", 3],
-      ["#8a8a8a", 2],
-      ["#707070", 2],
-      ["#848484", 1],
+      ["#747474", 3],
+      ["#909090", 2],
+      ["#686868", 2],
+      ["#9a9a9a", 1],
+      ["#5f5f5f", 1],
     ],
     seed,
   );
-  // grietas suaves
+  // grietas y relieve pintado
   const rand = mulberry32(seed + 77);
+  for (let i = 0; i < 7; i++) {
+    const x = Math.floor(rand() * 16),
+      y = Math.floor(rand() * 16);
+    px(ctx, x, y, "#5f5f5f");
+    if (rand() < 0.7) px(ctx, (x + 1) % 16, y, "#666666");
+    if (rand() < 0.35) px(ctx, x, (y + 1) % 16, "#565656");
+  }
   for (let i = 0; i < 5; i++) {
     const x = Math.floor(rand() * 16),
       y = Math.floor(rand() * 16);
-    px(ctx, x, y, "#6b6b6b");
-    px(ctx, (x + 1) % 16, y, "#6b6b6b");
+    px(ctx, x, y, "#a3a3a3");
   }
 }
 
@@ -115,29 +124,48 @@ function dirtBase(ctx, seed) {
     ctx,
     [
       ["#866043", 5],
-      ["#7a563a", 3],
-      ["#93694a", 2],
-      ["#6f4e35", 2],
+      ["#745236", 3],
+      ["#9a704e", 2],
+      ["#65452e", 2],
       ["#8d6446", 1],
+      ["#a07856", 1],
     ],
     seed,
   );
   const rand = mulberry32(seed + 5);
-  for (let i = 0; i < 10; i++)
-    px(ctx, Math.floor(rand() * 16), Math.floor(rand() * 16), "#5f4129");
+  for (let i = 0; i < 12; i++)
+    px(ctx, Math.floor(rand() * 16), Math.floor(rand() * 16), "#583c24");
+  for (let i = 0; i < 5; i++)
+    px(ctx, Math.floor(rand() * 16), Math.floor(rand() * 16), "#a67a56");
 }
 
 function oreTile(ctx, seed, color, highlight, dark) {
   stoneBase(ctx, seed);
   const rand = mulberry32(seed + 111);
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     const cx = 2 + Math.floor(rand() * 12),
       cy = 2 + Math.floor(rand() * 12);
-    for (let d = 0; d < 4; d++) {
+    const size = 3 + Math.floor(rand() * 2);
+    for (let d = 0; d < size; d++) {
       const x = cx + Math.floor(rand() * 3) - 1;
       const y = cy + Math.floor(rand() * 3) - 1;
-      px(ctx, x, y, rand() < 0.5 ? color : rand() < 0.5 ? highlight : dark);
+      if (x < 0 || x > 15 || y < 0 || y > 15) continue;
+      px(ctx, x, y, rand() < 0.45 ? color : rand() < 0.55 ? highlight : dark);
     }
+    // brillo pintado
+    px(
+      ctx,
+      Math.max(0, Math.min(15, cx - 1)),
+      Math.max(0, Math.min(15, cy - 1)),
+      highlight,
+    );
+    if (rand() < 0.5)
+      px(
+        ctx,
+        Math.max(0, Math.min(15, cx + 1)),
+        Math.max(0, Math.min(15, cy + 1)),
+        dark,
+      );
   }
 }
 
@@ -148,16 +176,23 @@ function planksTile(ctx, base, dark, light, seed) {
       [base, 6],
       [light, 3],
       [dark, 2],
-      [shade(base, 0.92), 2],
+      [shade(base, 0.88), 2],
+      [shade(base, 1.1), 1],
     ],
     seed,
   );
+  const rand = mulberry32(seed + 33);
   for (let y = 0; y < 16; y += 4) {
-    rect(ctx, 0, y, 16, 1, dark);
+    rect(ctx, 0, y, 16, 1, shade(dark, 0.85));
+    rect(ctx, 0, y + 1, 16, 1, shade(base, 1.06));
     const joint = ((y / 4) * 5 + 3) % 16;
-    rect(ctx, joint, y + 1, 1, 3, shade(dark, 0.9));
-    for (let x = 0; x < 16; x++)
+    rect(ctx, joint, y + 1, 1, 3, shade(dark, 0.75));
+    rect(ctx, (joint + 1) % 16, y + 2, 1, 2, "rgba(0,0,0,0.12)");
+    for (let x = 0; x < 16; x++) {
       if ((x * 7 + y * 3 + seed) % 11 === 0) px(ctx, x, y + 2, light);
+      if (rand() < 0.08)
+        px(ctx, x, y + 2 + Math.floor(rand() * 2), shade(base, 0.82));
+    }
   }
 }
 
@@ -168,6 +203,7 @@ function logSide(ctx, bark, dark, light, seed) {
       [bark, 6],
       [dark, 3],
       [light, 2],
+      [shade(bark, 1.12), 1],
     ],
     seed,
   );
@@ -175,8 +211,11 @@ function logSide(ctx, bark, dark, light, seed) {
   for (let x = 0; x < 16; x += 3) {
     const len = 4 + Math.floor(rand() * 8);
     const y0 = Math.floor(rand() * 16);
-    for (let d = 0; d < len; d++)
-      px(ctx, x + Math.floor(rand() * 2), (y0 + d) % 16, dark);
+    for (let d = 0; d < len; d++) {
+      const xx = x + Math.floor(rand() * 2);
+      px(ctx, xx, (y0 + d) % 16, dark);
+      if (rand() < 0.25) px(ctx, Math.min(15, xx + 1), (y0 + d) % 16, light);
+    }
   }
 }
 
@@ -185,7 +224,8 @@ function logTop(ctx, wood, dark, ring, seed) {
     ctx,
     [
       [wood, 5],
-      [shade(wood, 0.9), 3],
+      [shade(wood, 0.88), 3],
+      [shade(wood, 1.1), 1],
     ],
     seed,
   );
@@ -196,12 +236,17 @@ function logTop(ctx, wood, dark, ring, seed) {
         px(ctx, x, y, dark);
         continue;
       }
+      if (d > 6.0) {
+        px(ctx, x, y, shade(dark, 1.15));
+        continue;
+      }
       if (
         Math.abs(d - 5) < 0.5 ||
         Math.abs(d - 3) < 0.5 ||
         Math.abs(d - 1) < 0.5
       )
         px(ctx, x, y, ring);
+      if (d < 1.2) px(ctx, x, y, shade(wood, 0.82));
     }
   }
 }
@@ -213,11 +258,27 @@ function leavesTile(ctx, seed, holeRate = 0.1) {
     for (let x = 0; x < 16; x++) {
       const v = rand();
       if (v < holeRate) continue;
-      const c = 190 + Math.floor(rand() * 60);
+      const c = 175 + Math.floor(rand() * 75);
       ctx.fillStyle = `rgb(${c},${c},${c})`;
       ctx.fillRect(x, y, 1, 1);
-      if (rand() < 0.25)
-        rect(ctx, x, y, 1, 1, `rgb(${c - 55},${c - 55},${c - 55})`);
+      if (rand() < 0.28)
+        rect(
+          ctx,
+          x,
+          y,
+          1,
+          1,
+          `rgb(${Math.max(0, c - 70)},${Math.max(0, c - 70)},${Math.max(0, c - 70)})`,
+        );
+      else if (rand() < 0.1)
+        rect(
+          ctx,
+          x,
+          y,
+          1,
+          1,
+          `rgb(${Math.min(255, c + 35)},${Math.min(255, c + 35)},${Math.min(255, c + 35)})`,
+        );
     }
   }
 }
@@ -228,9 +289,14 @@ function crossGrass(ctx, seed) {
     const h = 5 + Math.floor(rand() * 10);
     for (let i = 0; i < h; i++) {
       const y = 15 - i;
-      const v = 175 + Math.floor(rand() * 70) - Math.floor(i * 2);
-      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      const v = 160 + Math.floor(rand() * 90) - Math.floor(i * 3);
+      const vv = Math.max(60, Math.min(255, v));
+      ctx.fillStyle = `rgb(${vv},${vv},${vv})`;
       ctx.fillRect(x + (rand() < 0.25 ? 1 : 0), y, 1, 1);
+      if (i === h - 1 && rand() < 0.4) {
+        ctx.fillStyle = `rgb(${Math.min(255, vv + 35)},${Math.min(255, vv + 35)},${Math.min(255, vv + 35)})`;
+        ctx.fillRect(x, y, 1, 1);
+      }
     }
   }
 }
@@ -279,40 +345,57 @@ function crackTile(ctx, seed, level) {
 const PAINTERS = {
   stone: (c) => stoneBase(c, 1),
   dirt: (c) => dirtBase(c, 2),
-  grass_top: (c) =>
+  grass_top: (c) => {
     fillNoise(
       c,
       [
-        ["#b9b9b9", 5],
-        ["#a5a5a5", 3],
-        ["#cecece", 3],
-        ["#9a9a9a", 2],
-        ["#dcdcdc", 1],
+        ["#bcbcbc", 5],
+        ["#9f9f9f", 3],
+        ["#d6d6d6", 3],
+        ["#8f8f8f", 2],
+        ["#e6e6e6", 1],
       ],
       3,
-    ),
+    );
+    const r = mulberry32(303);
+    for (let i = 0; i < 18; i++) {
+      const x = Math.floor(r() * 16),
+        y = Math.floor(r() * 16);
+      px(c, x, y, r() < 0.5 ? "#7f7f7f" : "#ececec");
+    }
+  },
   grass_side: (c, seed) => {
     dirtBase(c, seed);
     const rand = mulberry32(seed + 44);
     for (let x = 0; x < 16; x++) {
       const h = 3 + (rand() < 0.5 ? 1 : 0) + (rand() < 0.25 ? 1 : 0);
       for (let y = 0; y < h; y++) {
-        const f = 0.82 + rand() * 0.32;
-        px(c, x, y, shade("#5b8f33", f));
+        const f = 0.72 + rand() * 0.45;
+        px(c, x, y, shade("#5f9636", f));
+        if (y === h - 1 && rand() < 0.35)
+          px(c, x, y + 1, shade("#4f7f2d", 0.75));
       }
+      if (rand() < 0.18) px(c, x, 0, shade("#86c45a", 0.95));
     }
   },
-  sand: (c) =>
+  sand: (c) => {
     fillNoise(
       c,
       [
-        ["#dbd0a0", 5],
-        ["#d4c894", 3],
-        ["#e5dbaa", 2],
-        ["#c9bd88", 1],
+        ["#ddd29f", 5],
+        ["#cfc389", 3],
+        ["#ece2b2", 2],
+        ["#c2b67c", 1],
+        ["#f2e9bf", 1],
       ],
       4,
-    ),
+    );
+    const r = mulberry32(404);
+    for (let i = 0; i < 10; i++)
+      px(c, Math.floor(r() * 16), Math.floor(r() * 16), "#b9ad72");
+    for (let i = 0; i < 6; i++)
+      px(c, Math.floor(r() * 16), Math.floor(r() * 16), "#f4ebc6");
+  },
   gravel: (c) =>
     fillNoise(
       c,
@@ -330,9 +413,10 @@ const PAINTERS = {
       c,
       [
         ["#7b7b7b", 5],
-        ["#6f6f6f", 3],
-        ["#8b8b8b", 2],
-        ["#5f5f5f", 2],
+        ["#686868", 3],
+        ["#949494", 2],
+        ["#575757", 2],
+        ["#a2a2a2", 1],
       ],
       6,
     );
@@ -351,20 +435,29 @@ const PAINTERS = {
       [3, 12, 1, 4],
       [12, 13, 1, 3],
     ];
-    for (const [x, y, w, h] of lines) rect(c, x, y, w, h, "#4f4f4f");
+    for (const [x, y, w, h] of lines) rect(c, x, y, w, h, "#454545");
+    const r = mulberry32(606);
+    for (let i = 0; i < 10; i++)
+      px(c, Math.floor(r() * 16), Math.floor(r() * 16), "#b0b0b0");
   },
-  bedrock: (c) =>
+  bedrock: (c) => {
     fillNoise(
       c,
       [
         ["#3a3a3a", 5],
-        ["#555", 3],
-        ["#222", 3],
-        ["#6b6b6b", 1],
-        ["#1a1a1a", 2],
+        ["#5a5a5a", 3],
+        ["#1e1e1e", 3],
+        ["#747474", 1],
+        ["#141414", 2],
       ],
       7,
-    ),
+    );
+    const r = mulberry32(707);
+    for (let i = 0; i < 10; i++)
+      px(c, Math.floor(r() * 16), Math.floor(r() * 16), "#0f0f0f");
+    for (let i = 0; i < 4; i++)
+      px(c, Math.floor(r() * 16), Math.floor(r() * 16), "#868686");
+  },
   clay: (c) =>
     fillNoise(
       c,
@@ -575,34 +668,46 @@ const PAINTERS = {
     blobs(c, 43, "#3a2a50", 4, 2);
   },
   bricks: (c) => {
-    rect(c, 0, 0, 16, 16, "#b9a39a");
+    rect(c, 0, 0, 16, 16, "#d2c6ba");
     const r = mulberry32(44);
     for (let row = 0; row < 4; row++) {
       const y = row * 4;
       const off = row % 2 === 0 ? 0 : 4;
       for (let i = -1; i < 3; i++) {
         const x = i * 8 + off;
-        const f = 0.88 + r() * 0.24;
-        rect(c, (x + 1 + 16) % 16, y + 1, 6, 3, shade("#9c5a47", f));
+        const f = 0.78 + r() * 0.4;
+        rect(c, (x + 1 + 16) % 16, y + 1, 6, 3, shade("#a45a46", f));
+        px(c, (x + 2) % 16, y + 1, shade("#c87a64", f));
+        px(c, (x + 6) % 16, y + 3, shade("#783c30", f));
       }
     }
-    rect(c, 0, 0, 16, 1, "#c9b5ab");
-    rect(c, 0, 4, 16, 1, "#c9b5ab");
-    rect(c, 0, 8, 16, 1, "#c9b5ab");
-    rect(c, 0, 12, 16, 1, "#c9b5ab");
+    for (const y of [0, 4, 8, 12]) {
+      rect(c, 0, y, 16, 1, "#ddd2c8");
+      rect(c, 0, y, 16, 1, "rgba(0,0,0,0.06)");
+    }
   },
   stone_bricks: (c) => {
     stoneBase(c, 45);
-    for (const y of [0, 8]) rect(c, 0, y, 16, 1, "#5a5a5a");
-    rect(c, 0, 4, 16, 1, "#5a5a5a");
-    rect(c, 7, 1, 1, 3, "#5a5a5a");
-    rect(c, 15, 1, 1, 3, "#5a5a5a");
-    rect(c, 3, 5, 1, 3, "#5a5a5a");
-    rect(c, 11, 5, 1, 3, "#5a5a5a");
-    rect(c, 7, 9, 1, 3, "#5a5a5a");
-    rect(c, 15, 9, 1, 3, "#5a5a5a");
-    rect(c, 3, 13, 1, 3, "#5a5a5a");
-    rect(c, 11, 13, 1, 3, "#5a5a5a");
+    for (const y of [0, 4, 8, 12]) {
+      rect(c, 0, y, 16, 1, "#4d4d4d");
+      for (let x = 0; x < 16; x++) if (x % 3 === 0) px(c, x, y + 1, "#a2a2a2");
+    }
+    for (const [x, y0] of [
+      [7, 1],
+      [15, 1],
+      [3, 5],
+      [11, 5],
+      [7, 9],
+      [15, 9],
+      [3, 13],
+      [11, 13],
+    ]) {
+      rect(c, x, y0, 1, 3, "#4d4d4d");
+      if (x + 1 < 16) px(c, x + 1, y0, "#a8a8a8");
+    }
+    const r = mulberry32(450);
+    for (let i = 0; i < 8; i++)
+      px(c, Math.floor(r() * 16), Math.floor(r() * 16), "#5a5a5a");
   },
   mossy_cobblestone: (c) => {
     PAINTERS.cobblestone(c);

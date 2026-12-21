@@ -8,8 +8,39 @@ import {
 import { layerAt } from "../config.js";
 import { getBlock } from "../blocks/BlockRegistry.js";
 import { liquidInfo } from "../gameplay/fluids.js";
+import { BIOME } from "../world/biomes.js";
+import { hash3 } from "../core/MathUtils.js";
 
 const GROUND_OK = new Set(["grass_block", "snow_block"]);
+
+// Vivacidad por bioma de superficie: menos fauna en desierto/tundra, más en zonas vivas.
+const BIOME_LIVELINESS = {
+  [BIOME.OCEAN]: 0.3,
+  [BIOME.BEACH]: 0.5,
+  [BIOME.PLAINS]: 1.0,
+  [BIOME.FOREST]: 1.25,
+  [BIOME.BIRCH_FOREST]: 1.25,
+  [BIOME.TAIGA]: 0.85,
+  [BIOME.JUNGLE]: 1.35,
+  [BIOME.DESERT]: 0.25,
+  [BIOME.SAVANNA]: 0.7,
+  [BIOME.SWAMP]: 1.2,
+  [BIOME.MOUNTAINS]: 0.45,
+  [BIOME.SNOWY_TUNDRA]: 0.2,
+  [BIOME.RIVER]: 0.75,
+};
+
+function biomeLiveliness(biomeId) {
+  return BIOME_LIVELINESS[biomeId] ?? 0.8;
+}
+
+// Señal determinista de "pocket" de cueva (coherente por zona) para reflejar
+// los biomas de cueva: fúngico/musgoso en Raíces, húmedo/luminoso en Mares,
+// caliente en Corazón. No usa Math.random().
+function cavePocket(x, y, z) {
+  // hash3 devuelve [0,1); lo centramos en [-1,1] para umbrales legibles.
+  return hash3((x / 14) | 0, (y / 8) | 0, (z / 14) | 0, 0x7c0a) * 2 - 1;
+}
 
 const isSolid = (w, x, y, z) => {
   const id = w.getBlock(x, y, z);
@@ -54,9 +85,12 @@ export function findPassiveSpawn(world, px, pz, rng, daylight = 1) {
   if (!isAir(world, x, top + 1, z) || !isAir(world, x, top + 2, z)) return null;
   if (effectiveLight(world, x, top + 1, z, daylight) < 9) return null;
   const biome = world.getBiome(x, z);
+  const liveliness = biomeLiveliness(biome);
+  // Menos fauna en desierto/tundra, más en zonas vivas (determinista por rng).
+  if (rng() > liveliness) return null;
   const typeId = pickWeighted(
     PASSIVE_IDS,
-    (id) => MOB_TYPES[id].weights[biome] ?? 0,
+    (id) => (MOB_TYPES[id].weights[biome] ?? 0) * liveliness,
     rng,
   );
   if (!typeId) return null;
@@ -111,12 +145,28 @@ export function findHostileSpawn(
 
   const layer = layerAt(y).id;
   const light = effectiveLight(world, x, y, z, daylight);
+  const pocket = cavePocket(x, y, z);
   const fits = HOSTILE_IDS.filter((id) => {
     const s = MOB_TYPES[id].spawn;
     if (layer === "altos") return s.surfaceNight && light <= s.nightLight;
     return s.layers.includes(layer) && light <= s.maxLight;
   });
-  const typeId = pickWeighted(fits, (id) => MOB_TYPES[id].spawn.weight, rng);
+  const typeId = pickWeighted(
+    fits,
+    (id) => {
+      const s = MOB_TYPES[id].spawn;
+      let w = s.weight;
+      // La Espora prospera más en Raíces fúngicas y menos en el Corazón caliente.
+      if (id === "espora") {
+        if (layer === "raices") w *= pocket > -0.1 ? 1.6 : 1.1;
+        else if (layer === "corazon") w *= 0.7;
+      }
+      // El Espectro de raíz es más propio de Mares/Corazón profundos.
+      if (id === "espectro_raiz" && layer === "corazon") w *= 1.2;
+      return w;
+    },
+    rng,
+  );
   return typeId ? { typeId, x: x + 0.5, y, z: z + 0.5 } : null;
 }
 
@@ -178,12 +228,35 @@ export function findNeutralSpawn(
 
   const layer = layerAt(y).id;
   const light = effectiveLight(world, x, y, z, daylight);
+  const pocket = cavePocket(x, y, z);
   const fits = NEUTRAL_IDS.filter((id) => {
     const s = MOB_TYPES[id].spawn;
     if (!s.layers.includes(layer)) return false;
     if (s.water) return aquatic && light <= s.maxLight;
     return !aquatic && light <= s.maxLight;
   });
-  const typeId = pickWeighted(fits, (id) => MOB_TYPES[id].spawn.weight, rng);
+  const typeId = pickWeighted(
+    fits,
+    (id) => {
+      const s = MOB_TYPES[id].spawn;
+      let w = s.weight;
+      // Fauna marina en agua: cangrejo/medusa/pez brillo en Mares Huecos húmedos.
+      if (s.water) {
+        if (layer === "mares") w *= pocket > -0.2 ? 1.5 : 1.0;
+        if (id === "medusa_bruma") w *= pocket > 0.0 ? 1.4 : 0.9; // bruma luminosa
+        if (id === "cangrejo_lacustre") w *= 1.1;
+      } else {
+        // Caracol de musgo: más en Raíces fúngicas/musgosas, algo en Mares.
+        if (id === "caracol_musgo") {
+          if (layer === "raices") w *= pocket > -0.1 ? 1.7 : 1.0;
+          else if (layer === "mares") w *= 0.7;
+        }
+        // Fanal: aparece en cuevas oscuras de cualquier capa, un poco más en Mares.
+        if (id === "fanal" && layer === "mares") w *= 1.2;
+      }
+      return w;
+    },
+    rng,
+  );
   return typeId ? { typeId, x: x + 0.5, y, z: z + 0.5 } : null;
 }
