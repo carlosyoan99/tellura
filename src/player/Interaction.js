@@ -6,6 +6,7 @@ import { getItem } from "../items/ItemRegistry.js";
 import { harvestInfo, rollBonusDrops } from "../items/harvest.js";
 import { canAnchorAt, addRope } from "../gameplay/ropes.js";
 import { canPlaceBlock } from "../gameplay/placement.js";
+import { PULSE_BONUS, rollPulseExtraLoot } from "../gameplay/pulse.js";
 
 // Bloques que el modo creativo de pruebas reparte en la barra rápida.
 export const CREATIVE_KIT = [
@@ -100,7 +101,8 @@ export class Interaction {
       const info = harvestInfo(def, this.selectedStack);
       const total = this.creative || this.fastBreak ? 0.2 : info.time;
       if (total !== Infinity) {
-        this.progress += dt / total;
+        const pulseSpeed = g.pulseActive?.() ? PULSE_BONUS.speed : 1;
+        this.progress += (dt * pulseSpeed) / total;
         if (this.progress >= 1) {
           this._finishBreak(hit, def, info);
         } else {
@@ -120,7 +122,7 @@ export class Interaction {
         this.placeCooldown = 0.5;
         this._interact(def, hit);
       } else if (this.tryPlace(hit)) {
-        this.placeCooldown = 0.22;
+        this.placeCooldown = 0.22 / (g.pulseActive?.() ? PULSE_BONUS.speed : 1);
       }
     }
   }
@@ -151,6 +153,12 @@ export class Interaction {
         const drops = [];
         if (def.drops && getItem(def.drops)) drops.push(def.drops);
         drops.push(...rollBonusDrops(def));
+        if (
+          g.pulseActive?.() &&
+          drops.length > 0 &&
+          rollPulseExtraLoot(Math.random)
+        )
+          drops.push(drops[0]);
         for (const id of drops)
           if (getItem(id)) full = this._give({ id, count: 1 }, at) || full;
       }

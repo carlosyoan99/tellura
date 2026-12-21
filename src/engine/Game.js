@@ -53,6 +53,7 @@ import {
   ROPE_SAFE_FALL_SPEED,
 } from "../gameplay/ropes.js";
 import { nearVeins } from "../gameplay/veins.js";
+import { pulsePhase, PULSE_BONUS } from "../gameplay/pulse.js";
 import {
   hasNearbyLight,
   heldLightOf,
@@ -160,6 +161,7 @@ export class Game {
     this.director = new EventDirector(0);
     this._layerSeen = null;
     this._biomeSeen = null;
+    this._pulseWindowKey = null;
     this._storyTick = 0;
     this._comfortTick = 0;
     this._comfortMax = 0;
@@ -315,6 +317,7 @@ export class Game {
     this.story.decisions.latido = latidoActual;
     this._layerSeen = null;
     this._biomeSeen = null;
+    this._pulseWindowKey = null;
     this._storyTick = 0;
     this._comfortTick = 0;
     this._comfortMax = this.story.decisions.hogar;
@@ -329,6 +332,7 @@ export class Game {
     this.listenRenderer.hide();
     this.hud.setCompass?.(null);
     this.hud.setListen?.(this.listen);
+    this.hud.setPulse?.("");
     this.director.setSeed(seed);
     this.director.reset();
     this.events.clear();
@@ -845,6 +849,18 @@ export class Game {
     });
   }
 
+  /** ¿Está activa ahora la ventana de Pulso de la capa del jugador? */
+  pulseActive() {
+    const p = this.player;
+    if (!p) return false;
+    return pulsePhase(this.time, layerAt(Math.floor(p.pos.y)).id).inWindow;
+  }
+
+  /** Velocidad de acción con el bonus de Pulso (1 o +25 %). */
+  pulseSpeed() {
+    return this.pulseActive() ? PULSE_BONUS.speed : 1;
+  }
+
   /** Avisa de encargos o hitos recién cumplidos y refresca el Diario si está abierto. */
   _announceJournal(res) {
     if (!res) return;
@@ -919,6 +935,22 @@ export class Game {
         layer,
         nueva: !this.story.stats.capasVistas.includes(layer),
       });
+    }
+    // Pulso de la capa: ventana de 4 s en la que actuar da bonus.
+    const pp = pulsePhase(this.time, layer);
+    const pulseKey = `${layer}:${Math.floor(this.time / pp.period)}`;
+    if (pp.inWindow) {
+      if (this._pulseWindowKey !== pulseKey) {
+        this._pulseWindowKey = pulseKey;
+        this.events.emit("pulso", {
+          layer,
+          period: pp.period,
+          remaining: pp.remaining,
+        });
+      }
+      this.hud.setPulse?.(`Pulso de la capa · ${Math.ceil(pp.remaining)} s`);
+    } else {
+      this.hud.setPulse?.("");
     }
     if (this.world.isLoadedAt(bx, bz)) {
       const biome = this.world.getBiome(bx, bz);

@@ -30,6 +30,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 ### 0.4 Las capas (en curso)
 
 - **Fase 1:** generación de **lumita** en Mares Huecos, **telurita** y rocas profundas por capa (`basalto_hueco` en Corazón, `arena_umbria` en Mares Huecos, `piedra_palida` en Raíces), y herramientas de **lumita** (nivel 4) y **telurita** (nivel 5).
+- **Fase 2 (Pulso):** `src/gameplay/pulse.js` con fase pura por capa (90/60/45/30 s) y ventana de 4 s; indicador en el HUD, evento `pulso`, bandera `pulso_visto`, bonus de +25 % de velocidad y 20 % de objeto extra dentro de la ventana, y base de Latido mayor cada 3 días (`lastLatidoDay`).
 
 ### 0.7 La forma (en curso)
 

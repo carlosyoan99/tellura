@@ -55,7 +55,7 @@ de `docs/CRONICA.md`.
 | **Cómo se hace**   | El worker devuelve, junto al mallado, la lista de posiciones de veta de cada chunk. Se dibujan como puntos aditivos sin prueba de profundidad (tope 200). La viñeta es CSS. El coste pasa por `Survival.addExhaustion` |
 | **Aceptación**     | Pruebas de la máquina de estados y del coste; el tope de puntos se respeta; una veta a 20 bloques tras roca se ve y a 30 no                                                                                            |
 
-### P2 · Pulso y Latido mayor — 0.4 **[D3]**
+### P2 · Pulso y Latido mayor — 0.4 **[D3]** _(Pulso implementado: `src/gameplay/pulse.js`)_
 
 | Capa         | Pulso | Sensación              |
 | ------------ | ----- | ---------------------- |

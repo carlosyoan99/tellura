@@ -83,6 +83,8 @@ export class Hud {
     this.air = $("air");
     this.compass = $("compass");
     this._compassText = "";
+    this.pulseEl = $("pulse");
+    this._pulseText = "";
     this.listenEl = $("listen");
     this.listenVignette = $("listen-vignette");
     this.optListenToggle = $("opt-listen-toggle");
@@ -379,6 +381,16 @@ export class Hud {
       this.listenEl.hidden = false;
       this.listenEl.textContent = `Eco en reposo · ${cd} s`;
     } else this.listenEl.hidden = true;
+  }
+
+  /** Etiqueta del Pulso de la capa ("" la oculta). */
+  setPulse(text) {
+    if (!this.pulseEl) return;
+    const t = text ?? "";
+    if (t === this._pulseText && this.pulseEl.hidden === !t) return;
+    this._pulseText = t;
+    this.pulseEl.hidden = !t;
+    if (t) this.pulseEl.textContent = t;
   }
 
   /** Línea de la brújula de veta (null la oculta). */
