@@ -56,7 +56,18 @@
 
 Los encuentros «El nido del zorro blanco» y «El eco del agua quieta» de tu crónica quedan fusionados con **Zorro guía** y **Embarcadero del eco + Fanal perdida**.
 
-### E. Muerte
+### E. Eventos raros del mundo (deterministas)
+
+Se disparan con `hash(semilla, día, id)` a partir del día 3, con enfriamiento de 5–6 días y como máximo un evento activo. Solo avisan con una línea breve; no interrumpen el juego ni dan objetos.
+
+| Evento                       | Capa / condición | Qué ocurre                                              |
+| ---------------------------- | ---------------- | ------------------------------------------------------- |
+| **Estrella fugaz**           | Altos, noche     | Cruza el cielo una estrella fugaz.                      |
+| **Susurro de raíces**        | Raíces           | Las raíces murmuran y el Latido responde una vez.       |
+| **Fuego fatuo de los Mares** | Mares Huecos     | Una luz pálida cruza los lagos y se apaga al acercarse. |
+| **Eco del Corazón**          | Corazón          | El Corazón late más despacio, como si escuchara.        |
+
+### F. Muerte
 
 | Evento         | Qué ocurre                                                                                     |
 | -------------- | ---------------------------------------------------------------------------------------------- |

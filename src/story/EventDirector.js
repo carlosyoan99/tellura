@@ -77,6 +77,47 @@ export const DIRECTOR_EVENTS = [
     when: (s) => !s.night && s.layer === "altos",
     text: "Un zorro de cuarzo observa y huye sin prisa.",
   },
+  // --- Eventos raros del mundo (deterministas por semilla/día) ---
+  {
+    id: "estrella_fugaz",
+    type: "mundo",
+    active: 0,
+    once: false,
+    cooldownDays: 6,
+    chance: 0.16,
+    when: (s) => s.day >= 3 && s.night && s.layer === "altos",
+    text: "Una estrella fugaz cruza el cielo de Tellura.",
+  },
+  {
+    id: "susurro_raices",
+    type: "mundo",
+    active: 0,
+    once: false,
+    cooldownDays: 5,
+    chance: 0.18,
+    when: (s) => s.day >= 3 && s.layer === "raices",
+    text: "Las raíces murmuran bajo tus pies; el Latido responde una vez.",
+  },
+  {
+    id: "fuego_fatuo_mares",
+    type: "mundo",
+    active: 0,
+    once: false,
+    cooldownDays: 6,
+    chance: 0.17,
+    when: (s) => s.day >= 3 && s.layer === "mares",
+    text: "Una luz pálida cruza los Mares Huecos y se apaga al acercarte.",
+  },
+  {
+    id: "corazon_eco",
+    type: "mundo",
+    active: 0,
+    once: false,
+    cooldownDays: 5,
+    chance: 0.2,
+    when: (s) => s.day >= 3 && s.layer === "corazon",
+    text: "El Corazón late más despacio, como si te escuchara.",
+  },
 ];
 
 export class EventDirector {

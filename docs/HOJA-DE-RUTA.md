@@ -39,6 +39,7 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - Penumbra peligrosa por capas y luz en mano (antorcha/farol) que ilumina alrededor y protege.
 - Colocación con soporte sólido para antorchas y decoraciones (`src/gameplay/placement.js`), y ambiente procedural que varía por bioma, cueva y tensión.
 - Regresión de luz con varias fuentes/chunks (`scripts/light.test.mjs`) y curva de luz de bloque más suave para evitar huecos oscuros.
+- Eventos raros deterministas por semilla y día (estrella fugaz, susurros de raíces, fuegos fatuos y eco del Corazón) con enfriamiento y prueba en `scripts/story.test.mjs`.
 - Partículas procedurales al romper/colocar bloques y golpear criaturas.
 - **Rendimiento de luz:** cálculo local movido al worker de chunks y propagación de bordes optimizada (ver más abajo).
 

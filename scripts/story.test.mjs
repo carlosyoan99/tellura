@@ -281,3 +281,71 @@ test("director: trufero solo de noche, cerca de un Faro y con probabilidad deter
   }
   assert.equal(anyTrufo, false);
 });
+
+test("director: eventos raros deterministas con enfriamiento", () => {
+  const mkStory = () => {
+    const s = createStory();
+    s.flags.primera_noche_aviso = true;
+    s.flags.primera_noche_oscuridad = true;
+    s.flags.pista_escuchar = true;
+    return s;
+  };
+  const base = {
+    day: 5,
+    time: DAY_LENGTH * 4.75,
+    dayLength: DAY_LENGTH,
+    timeFrac: 0.75,
+    night: true,
+    layer: "altos",
+    biome: 2,
+    light: 4,
+  };
+  let fired = null;
+  for (let seed = 0; seed < 200 && !fired; seed++) {
+    const st = mkStory();
+    const out = new EventDirector(seed).update(0.1, base, st);
+    if (out.some((e) => e.id === "estrella_fugaz")) fired = { seed, st, out };
+  }
+  assert.ok(fired, "con alguna semilla aparece una estrella fugaz");
+  assert.equal(fired.out[0].type, "mundo");
+  // Mismo mundo/día ⇒ mismo resultado.
+  const stA = mkStory();
+  const stB = mkStory();
+  const a = new EventDirector(fired.seed).update(0.1, base, stA);
+  const b = new EventDirector(fired.seed).update(0.1, base, stB);
+  assert.deepEqual(
+    a.map((e) => e.id),
+    b.map((e) => e.id),
+  );
+  assert.ok(stA.flags.cd_estrella_fugaz >= base.day + 6);
+  // En enfriamiento no vuelve a salir.
+  const next = new EventDirector(fired.seed).update(
+    0.1,
+    { ...base, day: base.day + 1 },
+    fired.st,
+  );
+  assert.ok(!next.some((e) => e.id === "estrella_fugaz"));
+  // Antes del día 3 no hay eventos raros.
+  const early = mkStory();
+  const outEarly = new EventDirector(fired.seed).update(
+    0.1,
+    { ...base, day: 2 },
+    early,
+  );
+  assert.ok(!outEarly.some((e) => e.type === "mundo"));
+  // Capas profundas tienen sus propios ecos raros.
+  for (const layer of ["raices", "mares", "corazon"]) {
+    let any = false;
+    for (let seed = 0; seed < 100 && !any; seed++) {
+      const st = mkStory();
+      const out = new EventDirector(seed).update(
+        0.1,
+        { ...base, layer, night: false },
+        st,
+      );
+      if (out.some((e) => e.type === "mundo" && e.id !== "estrella_fugaz"))
+        any = true;
+    }
+    assert.ok(any, `evento raro en ${layer}`);
+  }
+});
