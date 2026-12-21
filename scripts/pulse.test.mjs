@@ -5,14 +5,18 @@ import {
   PULSE_PERIODS,
   PULSE_WINDOW,
   PULSE_BONUS,
+  LATIDO_DURATION,
   pulsePeriod,
   pulsePhase,
   inPulseWindow,
   pulseSpeedMultiplier,
   isLatidoDay,
   latidoDue,
+  latidoDuration,
+  latidoActive,
   rollPulseExtraLoot,
 } from "../src/gameplay/pulse.js";
+import { hostileCap } from "../src/entities/EntityManager.js";
 import {
   createStory,
   sanitizeStory,
@@ -94,6 +98,39 @@ test("latido mayor: cada 3 días y una vez por día", () => {
   assert.equal(latidoDue(story, 3), false);
   assert.equal(latidoDue(story, 4), false);
   assert.equal(latidoDue(story, 6), true);
+});
+
+test("latido mayor: duración por modo, actividad y cupo agitado", () => {
+  assert.deepEqual(LATIDO_DURATION, { explorador: 120, prospector: 60 });
+  assert.equal(latidoDuration("explorador"), 120);
+  assert.equal(latidoDuration("prospector"), 60);
+  assert.equal(latidoDuration("otro"), 120);
+  const s = createStory();
+  s.latidoUntil = 250;
+  assert.equal(latidoActive(s, 249.9), true);
+  assert.equal(latidoActive(s, 250), false);
+  assert.equal(latidoActive(createStory(), 0), false);
+  assert.equal(hostileCap("explorador", false), 10);
+  assert.equal(hostileCap("explorador", true), 11);
+  assert.equal(hostileCap("prospector", false), 14);
+  assert.equal(hostileCap("prospector", true), 16);
+});
+
+test("latido mayor: gancho de bandera temporal y guardado", () => {
+  const s = createStory();
+  s.latidoUntil = 999.5;
+  s.flags.latido_mayor = true;
+  const round = sanitizeStory(serializeStory(s));
+  assert.equal(round.latidoUntil, 999.5);
+  assert.equal(round.flags.latido_mayor, true);
+  assert.equal(sanitizeStory({ latidoUntil: -5 }).latidoUntil, 0);
+  assert.equal(sanitizeStory({ latidoUntil: "x" }).latidoUntil, 0);
+  // taskReward usa la bandera temporal mientras el Latido está activo.
+  s.flags.latido_mayor = false;
+  s.flags.veta_viva = true;
+  const round2 = sanitizeStory(serializeStory(s));
+  assert.equal(round2.flags.veta_viva, true);
+  assert.equal(round2.flags.latido_mayor, false);
 });
 
 test("pulso: evento, bandera y guardado aditivo", () => {

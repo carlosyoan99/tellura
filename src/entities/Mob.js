@@ -473,9 +473,12 @@ export class Mob {
       this._retreat = 0;
     }
 
+    const agitated = !!(ctx.latidoActive && ctx.latido === "prospector");
+    const aggroRange = t.aggro * (agitated ? 1.2 : 1);
+    const chaseSpeed = t.speed * (agitated ? 1.2 : 1);
     const aggro = t.lightAttracted
       ? lit && dist <= t.aggro
-      : dist <= t.aggro || this.provoked;
+      : dist <= aggroRange || this.provoked;
     const chasing = this.state === "chase" || this.state === "fuse";
     if (!valid || dist > t.lose || (!chasing && !aggro)) {
       // Sin objetivo: merodea despacio
@@ -534,7 +537,7 @@ export class Mob {
       }
     }
 
-    this._goTo(P.x, P.z, t.speed, dt, ctx, true);
+    this._goTo(P.x, P.z, chaseSpeed, dt, ctx, true);
     this._trackStuck(dt);
 
     if (

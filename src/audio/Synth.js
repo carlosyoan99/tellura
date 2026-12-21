@@ -514,6 +514,8 @@ export function soundForEvent(evt) {
       return { sound: "listen_stop", opts: {} };
     case "veta_fertilizada":
       return { sound: "bloom", opts: { pos: posOf(evt.vein) } };
+    case "latido_mayor":
+      return { sound: "faro_lit", opts: {} };
     case "criatura_vista":
       return evt.nueva ? { sound: "discover", opts: {} } : null;
     case "director:event":

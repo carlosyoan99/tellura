@@ -8,6 +8,7 @@ export function createStory(latido = DEFAULT_LATIDO) {
     v: STORY_VERSION,
     days: 1,
     lastLatidoDay: 0,
+    latidoUntil: 0,
     flags: {},
     ruinsRead: [],
     guardians: {},
@@ -90,6 +91,10 @@ export function sanitizeStory(raw, fallbackLatido = DEFAULT_LATIDO) {
   const s = base;
   s.days = Math.max(1, Math.floor(num(raw.days, 1)));
   s.lastLatidoDay = Math.max(0, Math.floor(num(raw.lastLatidoDay, 0)));
+  s.latidoUntil = Math.max(
+    0,
+    Math.min(1e7, Number.isFinite(+raw.latidoUntil) ? +raw.latidoUntil : 0),
+  );
   if (raw.flags && typeof raw.flags === "object" && !Array.isArray(raw.flags)) {
     for (const [k, v] of Object.entries(raw.flags).slice(0, 500))
       if (typeof k === "string" && k.length <= 80)
@@ -210,6 +215,7 @@ export function serializeStory(story) {
   return {
     ...story,
     lastLatidoDay: story.lastLatidoDay ?? 0,
+    latidoUntil: story.latidoUntil ?? 0,
     flags: { ...story.flags },
     ruinsRead: [...story.ruinsRead],
     guardians: { ...story.guardians },

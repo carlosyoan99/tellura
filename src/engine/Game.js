@@ -53,7 +53,13 @@ import {
   ROPE_SAFE_FALL_SPEED,
 } from "../gameplay/ropes.js";
 import { nearVeins } from "../gameplay/veins.js";
-import { pulsePhase, PULSE_BONUS } from "../gameplay/pulse.js";
+import {
+  pulsePhase,
+  PULSE_BONUS,
+  latidoDue,
+  latidoDuration,
+  latidoActive,
+} from "../gameplay/pulse.js";
 import {
   hasNearbyLight,
   heldLightOf,
@@ -162,6 +168,7 @@ export class Game {
     this._layerSeen = null;
     this._biomeSeen = null;
     this._pulseWindowKey = null;
+    this._latidoOn = false;
     this._storyTick = 0;
     this._comfortTick = 0;
     this._comfortMax = 0;
@@ -318,6 +325,7 @@ export class Game {
     this._layerSeen = null;
     this._biomeSeen = null;
     this._pulseWindowKey = null;
+    this._latidoOn = false;
     this._storyTick = 0;
     this._comfortTick = 0;
     this._comfortMax = this.story.decisions.hogar;
@@ -506,6 +514,7 @@ export class Game {
     c.daylight = this.renderer.sky.daylight;
     c.hostiles = this.settings.get("hostiles");
     c.latido = this.world.latido;
+    c.latidoActive = latidoActive(this.story, this.time);
     const stack = this.inventory.slots[this.interaction.slot];
     const held = stack ? heldLightOf(getItem(stack.id)) : 0;
     this._heldLight = held;
@@ -849,6 +858,39 @@ export class Game {
     });
   }
 
+  /** Dispara el Latido mayor del día: vetas, criaturas y encargos dobles. */
+  _triggerLatido() {
+    const day = this.story.days;
+    const mode =
+      this.world.latido === "prospector" ? "prospector" : "explorador";
+    const duration = latidoDuration(mode);
+    this.story.lastLatidoDay = day;
+    this.story.latidoUntil = this.time + duration;
+    this.story.flags.latido_mayor = true;
+    this._latidoOn = true;
+    this.events.emit("latido_mayor", { day, mode, duration });
+    this.hud.toast(
+      mode === "prospector"
+        ? "Latido mayor: las vetas laten y las criaturas se agitan."
+        : "El Latido mayor recorre las capas: las vetas despiertan.",
+    );
+  }
+
+  /** Mantiene `flags.latido_mayor` sincronizado con la ventana activa. */
+  _syncLatido() {
+    const active = latidoActive(this.story, this.time);
+    if (active && !this.story.flags.latido_mayor)
+      this.story.flags.latido_mayor = true;
+    else if (!active && this.story.flags.latido_mayor)
+      this.story.flags.latido_mayor = false;
+    if (this._latidoOn && !active) {
+      this._latidoOn = false;
+      this.hud.toast("El Latido mayor se calma.");
+    } else if (!this._latidoOn && active) {
+      this._latidoOn = true;
+    }
+  }
+
   /** ¿Está activa ahora la ventana de Pulso de la capa del jugador? */
   pulseActive() {
     const p = this.player;
@@ -927,6 +969,8 @@ export class Game {
     const dawn = this.clock.update(dt, this.time, DAY_LENGTH);
     this.story.days = this.clock.days;
     if (dawn) this.events.emit("amanecer", { day: this.story.days });
+    if (latidoDue(this.story, this.story.days)) this._triggerLatido();
+    this._syncLatido();
 
     const layer = layerAt(by).id;
     if (layer !== this._layerSeen) {

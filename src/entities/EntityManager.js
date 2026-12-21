@@ -14,6 +14,13 @@ import { fertilizeNearestVein } from "../gameplay/veins.js";
 const MAX_ITEMS = 120;
 const SIM_RADIUS = 96;
 
+/** Cupo de hostiles según modo; durante el Latido mayor se agitan. */
+export function hostileCap(mode, latidoActive = false) {
+  const base = mode === "prospector" ? CAPS.hostileProspector : CAPS.hostile;
+  if (!latidoActive) return base;
+  return base + (mode === "prospector" ? 2 : 1);
+}
+
 /** Rayo contra una AABB (método de las losas). Devuelve la distancia o null. */
 export function rayAABB(o, d, min, max, maxDist) {
   let t0 = 0,
@@ -302,9 +309,9 @@ export class EntityManager {
         }
       }
     }
-    const cap =
-      ctx.latido === "prospector" ? CAPS.hostileProspector : CAPS.hostile;
-    if (ctx.hostiles && c.hostile < cap && this.rng() < 0.7) {
+    const cap = hostileCap(ctx.latido, !!ctx.latidoActive);
+    const spawnChance = ctx.latidoActive ? 0.9 : 0.7;
+    if (ctx.hostiles && c.hostile < cap && this.rng() < spawnChance) {
       const s = findHostileSpawn(this.world, P, this.rng, daylight);
       if (s) this.spawnMob(s.typeId, s.x, s.y, s.z);
     }
