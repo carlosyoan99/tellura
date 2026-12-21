@@ -669,9 +669,14 @@ export class WorldGenerator {
               const right = x < CS - 1 ? blocks[idx(x + 1, y, z)] : 1;
               const front = z > 0 ? blocks[idx(x, y, z - 1)] : 1;
               const back = z < CS - 1 ? blocks[idx(x, y, z + 1)] : 1;
-              const walls = [left, right, front, back].filter((v) => v !== 0).length;
+              const walls = [left, right, front, back].filter(
+                (v) => v !== 0,
+              ).length;
               if (walls >= 2) blocks[i] = B.water;
-            } else if (gate > 0.992 && (below === B.stone || below === B.arenaUmbria)) {
+            } else if (
+              gate > 0.992 &&
+              (below === B.stone || below === B.arenaUmbria)
+            ) {
               blocks[idx(x, y - 1, z)] = moss;
             }
             continue;
@@ -681,7 +686,9 @@ export class WorldGenerator {
           if (raices && y >= raices.minY && y <= raices.maxY) {
             if (
               gate < 0.02 &&
-              (below === B.stone || below === B.dirt || below === B.piedraPalida)
+              (below === B.stone ||
+                below === B.dirt ||
+                below === B.piedraPalida)
             ) {
               blocks[idx(x, y - 1, z)] = gate < 0.008 ? B.gravel : moss;
             }
@@ -689,15 +696,24 @@ export class WorldGenerator {
           }
 
           // Corazón: lava ocasional en hendiduras profundas
-          if (corazon && y >= corazon.minY && y <= Math.min(corazon.maxY, -30)) {
+          if (
+            corazon &&
+            y >= corazon.minY &&
+            y <= Math.min(corazon.maxY, -30)
+          ) {
             if (gate < 0.01) {
               const left = x > 0 ? blocks[idx(x - 1, y, z)] : 1;
               const right = x < CS - 1 ? blocks[idx(x + 1, y, z)] : 1;
               const front = z > 0 ? blocks[idx(x, y, z - 1)] : 1;
               const back = z < CS - 1 ? blocks[idx(x, y, z + 1)] : 1;
-              const walls = [left, right, front, back].filter((v) => v !== 0).length;
+              const walls = [left, right, front, back].filter(
+                (v) => v !== 0,
+              ).length;
               if (walls >= 2 && below !== B.lava) blocks[i] = B.lava;
-            } else if (gate > 0.994 && (below === B.stone || below === B.basalto)) {
+            } else if (
+              gate > 0.994 &&
+              (below === B.stone || below === B.basalto)
+            ) {
               blocks[idx(x, y - 1, z)] = B.cobblestone;
             }
           }

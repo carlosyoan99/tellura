@@ -141,14 +141,12 @@ export class ChunkManager {
     }
     list.sort((a, b) => a.d - b.d);
     this.genQueue = list;
-    this.pendingGen = new Map(
-      [...this.pendingGen].filter(([key]) => {
-        const [cx, cz] = key.split(",").map(Number);
-        const dx = cx - pcx,
-          dz = cz - pcz;
-        return dx * dx + dz * dz <= (rd + 3) * (rd + 3);
-      }),
-    );
+    const limit2 = (rd + 3) * (rd + 3);
+    for (const [key, val] of this.pendingGen) {
+      const dx = val.cx - pcx;
+      const dz = val.cz - pcz;
+      if (dx * dx + dz * dz > limit2) this.pendingGen.delete(key);
+    }
   }
 
   _pump() {

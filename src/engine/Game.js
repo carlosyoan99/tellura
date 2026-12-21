@@ -2069,7 +2069,8 @@ export class Game {
 
     // Animación de agua y lava (repintado del atlas)
     this._animAcc += dt;
-    if (this._animAcc > 0.2) {
+    const animEvery = this.fps < 35 ? 0.4 : 0.25;
+    if (this._animAcc > animEvery) {
       this._animAcc = 0;
       const a =
         this.atlas.animate("water", this.time) |
