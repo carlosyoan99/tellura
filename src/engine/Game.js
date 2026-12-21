@@ -71,7 +71,7 @@ import {
   latidoDue,
   latidoDuration,
   latidoActive,
-  isPulseWindow,
+  inPulseWindow,
 } from "../gameplay/pulse.js";
 import {
   hasNearbyLight,
@@ -1809,7 +1809,8 @@ export class Game {
         1,
       )[0];
       const pulse =
-        isPulseWindow(this.time) || latidoActive(this.story, this.time);
+        inPulseWindow(this.time, layer, !!flags.ending) ||
+        latidoActive(this.story, this.time);
       if (nearVein && pulse && (this._heldLight ?? 0) > 0) {
         this._vigiliaT = (this._vigiliaT || 0) + dt;
         if (this._vigiliaT >= 10) {
