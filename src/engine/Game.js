@@ -980,6 +980,9 @@ export class Game {
     this.time = dawn;
     this.clock.sleepAdvance(this.time, advance);
     this.story.days = this.clock.days;
+    this.survival.darkTimer = 0;
+    this.survival.drownTimer = 0;
+    this.survival.starveTimer = 0;
     this.events.emit("dormir", { day: this.story.days });
     this.events.emit("amanecer", { day: this.story.days });
     this.hud.toast("Runa duerme hasta el amanecer");

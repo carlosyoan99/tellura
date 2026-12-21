@@ -2,7 +2,7 @@
 
 Juego voxel 3D de exploración y supervivencia para navegador y escritorio. Desciende por un mundo vivo lleno de vetas de cristal, construye tu Faro y acompaña a **Runa** a descubrir que el Corazón no despierta: recuerda cómo latir.
 
-> Estado: **base jugable** (fases 1–8 y 11 implementadas). Las versiones 0.2 «El Faro» y 0.3 «Los que laten» están en cierre según `docs/HOJA-DE-RUTA.md`. Mundo infinito por semilla, biomas, luz, física, construcción, inventario, fabricación, supervivencia, criaturas, guardado y contenedor de escritorio ya funcionan; el sonido y el contenido narrativo (ruinas, guardianes, Altar) están en la hoja de ruta.
+> Estado: **base jugable**. 0.1–0.5 implementados (mundo, luz, física, construcción, inventario/crafteo, supervivencia, criaturas, guardado, Tauri, Faros/cuerda/vetas, Escuchar/eventos raros, capas/Pulso/Latido/ruinas/Códice/altares, guardianes/Semillas/final de modo abierto). 0.8 (pulido/publicación) en preparación.
 
 ## Ejecutar
 
@@ -40,24 +40,28 @@ Al iniciar se abre la pantalla de **mundos**: la lista de partidas guardadas (se
 
 ## Controles
 
-| Acción                              | Tecla                                |
-| ----------------------------------- | ------------------------------------ |
-| Mover / saltar / correr / agacharse | W A S D · Espacio · Shift · C        |
-| Romper / colocar / copiar bloque    | Clic izq. · Clic der. · Clic central |
-| Elegir casilla de la barra rápida   | Rueda o 1–9                          |
-| Inventario y fabricación 2×2        | E                                    |
-| Banco de trabajo, horno o cofre     | Clic der. sobre el bloque            |
-| Comer                               | Clic der. con comida en la mano      |
-| Atacar                              | Clic izq. sobre una criatura         |
-| Criaturas hostiles sí/no            | H                                    |
-| Modo creativo de pruebas            | G                                    |
-| Volar (depuración)                  | F o doble Espacio                    |
-| Cambiar hora                        | T                                    |
-| Rotura rápida / normal              | B                                    |
-| Volver a la superficie              | R                                    |
-| Distancia de render                 | `-` / `=`                            |
-| Panel de depuración                 | F3                                   |
-| Pantalla completa                   | F11                                  |
+| Acción                               | Tecla                                |
+| ------------------------------------ | ------------------------------------ |
+| Mover / saltar / correr / agacharse  | W A S D · Espacio · Shift · C        |
+| Romper / colocar / copiar bloque     | Clic izq. · Clic der. · Clic central |
+| Elegir casilla de la barra rápida    | Rueda o 1–9                          |
+| Inventario y fabricación 2×2         | E                                    |
+| Banco de trabajo, horno o cofre      | Clic der. sobre el bloque            |
+| Comer                                | Clic der. con comida en la mano      |
+| Atacar                               | Clic izq. sobre una criatura         |
+| Escuchar la tierra (vetas/criaturas) | Q (mantener o alternar)              |
+| Diario del Prospector                | J                                    |
+| Viajar entre Faros encendidos        | Tab (mantener junto a un Faro)       |
+| Usar Faro / cama / altar / yunque    | Clic der. sobre el bloque            |
+| Criaturas hostiles sí/no             | H                                    |
+| Modo creativo de pruebas             | G                                    |
+| Volar (depuración)                   | F o doble Espacio                    |
+| Cambiar hora                         | T                                    |
+| Rotura rápida / normal               | B                                    |
+| Volver a la superficie               | R                                    |
+| Distancia de render                  | `-` / `=`                            |
+| Panel de depuración                  | F3                                   |
+| Pantalla completa                    | F11                                  |
 
 ## Documentación
 
@@ -74,6 +78,12 @@ Al iniciar se abre la pantalla de **mundos**: la lista de partidas guardadas (se
 - [`docs/OBJETOS-Y-RECETAS.md`](docs/OBJETOS-Y-RECETAS.md): inventario, herramientas, reglas de recolección y recetas.
 - [`docs/HOJA-DE-RUTA.md`](docs/HOJA-DE-RUTA.md): fases, estado y próximos pasos.
 - [`PLAN.md`](PLAN.md): plan técnico original.
+
+## Guardado
+
+- **Web:** guardado local en el navegador (IndexedDB).
+- **Escritorio (Tauri):** guardado en archivos de la app (ver `docs/ESCRITORIO-Y-GUARDADO.md` / `docs/ESCRITORIO-TAURI.md`).
+- Los mundos antiguos siguen siendo compatibles (`SAVE_VERSION` 1, campos nuevos aditivos y saneados).
 
 ## Principios
 
