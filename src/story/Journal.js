@@ -47,7 +47,7 @@ export const TASKS = [
     id: "muestra_mineral",
     name: "Muestra mineral",
     kind: "daily",
-    desc: "Romper 16 bloques de mineral o veta.",
+    desc: "Extrae 16 bloques de mineral o veta. Runa lee la piedra con paciencia: cada muestra orienta la próxima bajada.",
     parts: [{ key: "bloques", label: "bloques", goal: 16 }],
     onEvent: (e) =>
       e.type === "bloque_roto" && e.ore ? { part: "bloques", amount: 1 } : null,
@@ -56,7 +56,7 @@ export const TASKS = [
     id: "lena_y_lumbre",
     name: "Leña y lumbre",
     kind: "daily",
-    desc: "Talar 4 troncos y fabricar 8 palos.",
+    desc: "Tala 4 troncos y fabrica 8 palos. La madera prepara el fuego que cuida un campamento.",
     parts: [
       { key: "troncos", label: "troncos", goal: 4 },
       { key: "palos", label: "palos", goal: 8 },
@@ -76,7 +76,7 @@ export const TASKS = [
     id: "cosecha_serena",
     name: "Cosecha serena",
     kind: "daily",
-    desc: "Recoger 6 manzanas.",
+    desc: "Recoge 6 manzanas. Un respiro también forma parte del viaje: comer a tiempo evita prisas bajo tierra.",
     parts: [{ key: "manzanas", label: "manzanas", goal: 6 }],
     onEvent: (e) =>
       e.type === "objeto_recogido" && e.id === "manzana"
@@ -90,7 +90,7 @@ export const TASKS = [
     id: "sendero_de_luz",
     name: "Sendero de luz",
     kind: "daily",
-    desc: "Colocar 8 antorchas nuevas en una cueva (bajo el nivel del mar).",
+    desc: "Coloca 8 antorchas nuevas en una cueva (bajo el nivel del mar). Dejar luz atrás es reparar el camino para la vuelta.",
     parts: [{ key: "antorchas", label: "antorchas", goal: 8 }],
     onEvent: (e) =>
       e.type === "bloque_colocado" && e.name === "torch" && e.underground
@@ -101,7 +101,7 @@ export const TASKS = [
     id: "observacion_natural",
     name: "Observación natural",
     kind: "daily",
-    desc: "Avistar 3 tipos distintos de criatura.",
+    desc: "Avista 3 tipos distintos de criatura. Observar antes de actuar también es oficio de prospector.",
     parts: [
       { key: "tipos", label: "tipos avistados", goal: 3, distinct: true },
     ],
@@ -114,7 +114,7 @@ export const TASKS = [
     id: "descenso_sereno",
     name: "Descenso sereno",
     kind: "daily",
-    desc: "Visitar una capa distinta a la última visitada.",
+    desc: "Visita una capa distinta a la última que pisaste. Bajar con calma deja ver por dónde el mundo cambia.",
     parts: [{ key: "capas", label: "cambio de capa", goal: 1 }],
     onEvent: (e) =>
       e.type === "capa_vista" ? { part: "capas", amount: 1 } : null,
@@ -123,7 +123,7 @@ export const TASKS = [
     id: "escucha_atenta",
     name: "Escucha atenta",
     kind: "daily",
-    desc: "Acumular 10 s de Escuchar (Q).",
+    desc: "Acumula 10 s escuchando (Q). Quedarte quieta revela vetas y peligros antes de cavar a ciegas.",
     parts: [{ key: "segundos", label: "segundos", goal: 10 }],
     onEvent: (e) =>
       e.type === "escuchar" && Number(e.seconds) > 0
@@ -134,7 +134,7 @@ export const TASKS = [
     id: "manos_habiles",
     name: "Manos hábiles",
     kind: "daily",
-    desc: "Fabricar una herramienta de piedra o superior.",
+    desc: "Fabrica una herramienta de piedra o superior. Reparar la faena empieza por preparar buenas manos.",
     parts: [{ key: "herramientas", label: "herramientas", goal: 1 }],
     onEvent: (e) =>
       e.type === "receta" && toolRe.test(String(e.id))
@@ -145,7 +145,7 @@ export const TASKS = [
     id: "hogar_calido",
     name: "Hogar cálido",
     kind: "daily",
-    desc: "Colocar un horno y un cofre.",
+    desc: "Coloca un horno y un cofre. Un refugio ordenado hace que la noche y la mina pesen menos.",
     parts: [
       { key: "horno", label: "horno", goal: 1 },
       { key: "cofre", label: "cofre", goal: 1 },
@@ -161,7 +161,7 @@ export const TASKS = [
     id: "ofrenda_al_altar",
     name: "Ofrenda al Altar",
     kind: "daily",
-    desc: "Canjear 20 Polvo de Veta en un Altar.",
+    desc: "Canjea 20 Polvo de Veta en un Altar. Devolver parte de lo hallado es otra forma de escuchar al mundo.",
     parts: [{ key: "polvo", label: "Polvo canjeado", goal: 20 }],
     // Reservado para 0.4 (Altar menor); no se ofrece hasta que exista.
     available: (s) => !!s.flags.altar_menor,
@@ -174,7 +174,7 @@ export const TASKS = [
     id: "cartografia",
     name: "Cartografía",
     kind: "weekly",
-    desc: "Visitar 3 biomas distintos.",
+    desc: "Visita 3 biomas distintos. Runa traza el mapa caminando: conocer el terreno evita dañar lo que no entiendes.",
     parts: [{ key: "biomas", label: "biomas", goal: 3, distinct: true }],
     available: (s) => (s.stats?.biomasVistos?.length ?? 0) < biomeCount,
     onEvent: (e) =>
@@ -186,7 +186,7 @@ export const TASKS = [
     id: "expedicion_vertical",
     name: "Expedición vertical",
     kind: "weekly",
-    desc: "Visitar una capa nueva.",
+    desc: "Alcanza una capa nueva. Cada descenso pide menos prisa y más escucha.",
     parts: [{ key: "capa_nueva", label: "capa nueva", goal: 1 }],
     available: (s) => (s.stats?.capasVistas?.length ?? 0) < layerCount(),
     onEvent: (e) =>
@@ -198,7 +198,7 @@ export const TASKS = [
     id: "gran_obra",
     name: "Gran obra",
     kind: "weekly",
-    desc: "Añadir una comodidad a un Faro.",
+    desc: "Añade una comodidad a un Faro. Reparar un refugio es dejarle al mundo un lugar más amable.",
     parts: [{ key: "comodidad", label: "comodidad añadida", goal: 1 }],
     available: (s) => !s.flags.faro_completo,
     onEvent: (e) =>
@@ -210,7 +210,7 @@ export const TASKS = [
     id: "bestiario_semanal",
     name: "Bestiario",
     kind: "weekly",
-    desc: "Registrar una criatura nueva en el bestiario.",
+    desc: "Registra una criatura nueva en el bestiario. Acércate con calma y deja que la fauna te enseñe su lugar.",
     parts: [{ key: "criatura", label: "criatura nueva", goal: 1 }],
     available: (s) => knownCreatures(s).length < MOB_IDS.length,
     onEvent: (e) =>
@@ -222,7 +222,7 @@ export const TASKS = [
     id: "vigilia",
     name: "Vigilia",
     kind: "weekly",
-    desc: "Presenciar un Pulso o un Latido mayor.",
+    desc: "Presencia un Pulso o un Latido mayor. Cuando la tierra habla, la tarea de Runa es quedarse a escuchar.",
     parts: [{ key: "latido", label: "Latido presenciado", goal: 1 }],
     // Reservado para 0.4 (Pulso/Latido mayor); no se ofrece hasta que exista.
     available: (s) => !!(s.flags.pulso_visto || s.flags.latido_mayor),
@@ -248,7 +248,7 @@ export const MILESTONES = [
   {
     id: "cartografo",
     name: "Cartógrafo",
-    condition: "6 biomas y 4 capas",
+    condition: "Explora 6 biomas y pisa las 4 capas del mundo",
     reward: "Título + 200 Polvo de Veta",
     polvo: 200,
     unlocks: [],
@@ -259,7 +259,8 @@ export const MILESTONES = [
   {
     id: "bestiario",
     name: "Bestiario",
-    condition: "8 criaturas registradas",
+    condition:
+      "Registra 8 criaturas en el bestiario (acércate a ellas con calma)",
     reward: "Título + receta cosmética",
     polvo: 0,
     unlocks: ["receta_cosmetica"],
@@ -268,7 +269,7 @@ export const MILESTONES = [
   {
     id: "arquitecto",
     name: "Arquitecto",
-    condition: "Faro con todas las comodidades",
+    condition: "Completa un Faro con todas sus comodidades",
     reward: "Título + estandarte",
     polvo: 0,
     unlocks: ["estandarte"],
@@ -277,7 +278,7 @@ export const MILESTONES = [
   {
     id: "veta_viva",
     name: "Veta viva",
-    condition: "Presenciar un Latido mayor",
+    condition: "Presencia un Latido mayor de la veta",
     reward: "Título + 100 Polvo de Veta",
     polvo: 100,
     unlocks: [],
@@ -286,7 +287,7 @@ export const MILESTONES = [
   {
     id: "sin_luz",
     name: "Sin luz",
-    condition: "50 bloques de caverna sin antorchas",
+    condition: "Avanza 50 bloques por caverna sin colocar antorchas",
     reward: "Título + 50 Polvo de Veta",
     polvo: 50,
     unlocks: [],
@@ -295,7 +296,7 @@ export const MILESTONES = [
   {
     id: "codice_completo",
     name: "Códice completo",
-    condition: "Leer las 5 ruinas",
+    condition: "Lee las 5 lámparas/ruinas del Códice",
     reward: "Receta del Yunque de vetas",
     polvo: 0,
     unlocks: ["receta_yunque_de_vetas"],
@@ -306,33 +307,34 @@ export const MILESTONES = [
     name: "Trufo",
     kind: "parallel",
     condition:
-      "Encontrar al trufero solitario, ofrecerle comida y darle tiempo",
+      "Encuentra al trufero solitario de noche cerca de un Faro, ofrécele comida y dale tiempo",
     reward: "Historia paralela + 30 Polvo de Veta",
     polvo: 30,
     unlocks: [],
-    note: "Trufo no busca dueño ni pelea. Aparece de noche, cerca de un Faro, y confía solo si la comida llega sin prisa.",
+    note: "Trufo no busca dueño ni pelea. Aparece de noche, cerca de un Faro, y confía solo si la comida llega sin prisa. Runa sabe que cuidar también es no apurar.",
     check: (s) => !!s.flags.encuentro_trufo,
   },
   {
     id: "zorro_guia",
     name: "Zorro de cuarzo guía",
     kind: "parallel",
-    condition: "Seguir al zorro de cuarzo sin correr hasta que confíe",
+    condition: "Sigue al zorro de cuarzo sin correr hasta que confíe en ti",
     reward: "Historia paralela + 30 Polvo de Veta",
     polvo: 30,
     unlocks: [],
-    note: "El zorro de cuarzo no huye por miedo ciego: prueba tu ritmo. Si no lo persigues, te deja ver a dónde mira la piedra.",
+    note: "El zorro de cuarzo no huye por miedo ciego: prueba tu ritmo. Si no lo persigues, te deja ver a dónde mira la piedra. Escuchar con los pasos también cuenta.",
     check: (s) => !!s.flags.encuentro_zorro_guia,
   },
   {
     id: "fanal_perdida",
     name: "Fanal perdida",
     kind: "parallel",
-    condition: "Guiar a una fanal perdida manteniendo una luz cerca",
+    condition:
+      "Guía a una fanal perdida manteniendo una luz cerca en cuevas someras",
     reward: "Historia paralela + 30 Polvo de Veta",
     polvo: 30,
     unlocks: [],
-    note: "En cuevas someras, una fanal perdida no ataca: se desorienta. Una luz constante le devuelve el camino hacia el agua.",
+    note: "En cuevas someras, una fanal perdida no ataca: se desorienta. Una luz constante le devuelve el camino hacia el agua. Runa no la captura; la acompaña.",
     check: (s) => !!s.flags.encuentro_fanal_perdida,
   },
   {
@@ -340,11 +342,11 @@ export const MILESTONES = [
     name: "La linterna que no se apagó",
     kind: "parallel",
     condition:
-      "Encontrar la linterna olvidada en los Altos o fabricar un farol portátil",
+      "Encuentra la linterna olvidada en los Altos o fabrica un farol portátil",
     reward: "Historia paralela (ruta segura y oficio de luz)",
     polvo: 0,
     unlocks: [],
-    note: "Alguien dejó una luz encendida en un cofre cubierto de musgo. No quedó un nombre, pero sí una ruta hacia la cueva iluminada.",
+    note: "En los Altos hay un sendero de piedra con un cofre y una antorcha aún encendida. No quedó un nombre, pero sí una ruta. Runa puede recoger esa luz o rehacerla con sus manos.",
     check: (s) => !!s.flags.historia_linterna,
   },
   {
@@ -352,22 +354,22 @@ export const MILESTONES = [
     name: "Vigilia del primer pulso",
     kind: "parallel",
     condition:
-      "Esperar junto a una veta con luz encendida cuando llega el pulso",
+      "Espera junto a una veta con luz encendida cuando llega el pulso",
     reward: "Historia paralela + 20 Polvo de Veta",
     polvo: 20,
     unlocks: [],
-    note: "Tras agotar una veta, la paciencia puede ver su regreso. El farol no fuerza el rebrote: solo acompaña el latido.",
+    note: "Tras agotar una veta, la paciencia puede ver su regreso. Lleva una luz, quédate cerca y espera el pulso: Runa no fuerza el rebrote, solo acompaña el latido.",
     check: (s) => !!s.flags.historia_vigilia || !!s.flags.veta_rebroto,
   },
   {
     id: "eco_corazon",
     name: "El eco del Corazón",
     kind: "parallel",
-    condition: "Quedarte quieto y escuchar en el Corazón",
+    condition: "Baja al Corazón, quédate quieta y escucha (Q)",
     reward: "Historia paralela (pista de calma profunda)",
     polvo: 0,
     unlocks: [],
-    note: "En el Corazón, el latido más lento no responde a la prisa. Si te quedas, la piedra deja una pista antes que una recompensa.",
+    note: "En el Corazón, el latido más lento no responde a la prisa. Si Runa se queda y escucha, la piedra deja una pista antes que una recompensa.",
     check: (s) => !!s.flags.historia_eco_corazon,
   },
   {
@@ -375,11 +377,11 @@ export const MILESTONES = [
     name: "El Faro caído",
     kind: "parallel",
     condition:
-      "Encontrar el rastro de un Faro caído y encender un segundo Faro",
+      "Encuentra el rastro de un Faro caído y enciende un segundo Faro",
     reward: "Historia paralela + 25 Polvo de Veta",
     polvo: 25,
     unlocks: [],
-    note: "En las Raíces queda un Faro que ya no arde. No se arregla con nostalgia: se responde encendiendo otro fuego.",
+    note: "En las Raíces queda un Faro que ya no arde. Runa no lo arregla con nostalgia: responde encendiendo otro fuego y devolviendo la ruta al mapa.",
     check: (s) =>
       (s.decisions?.faros?.lit ?? 0) >= 2 || !!s.flags.historia_faro_caido,
   },
@@ -388,11 +390,11 @@ export const MILESTONES = [
     name: "El cuaderno mojado",
     kind: "parallel",
     condition:
-      "Leer la ruina de los Mares Huecos o recuperar sus notas mojadas",
+      "Recupera las notas mojadas en los Mares Huecos o lee la ruina de esa capa",
     reward: "Historia paralela (memoria del eco)",
     polvo: 0,
     unlocks: [],
-    note: "Las páginas se hincharon de agua, pero aún enseñan algo: esperar, escuchar y no confundir el eco con la voz.",
+    note: "Las páginas se hincharon de agua, pero aún enseñan algo: esperar, escuchar y no confundir el eco con la voz. Runa guarda la lección antes que el botín.",
     check: (s) =>
       !!s.flags.historia_cuaderno || (s.ruinsRead || []).includes(4),
   },
@@ -400,11 +402,11 @@ export const MILESTONES = [
     id: "marca_no_coincide",
     name: "La marca que no coincide",
     kind: "parallel",
-    condition: "Leer la última lámpara y notar su símbolo extraño",
+    condition: "Lee la última lámpara del Códice y nota su símbolo extraño",
     reward: "Historia paralela (misterio abierto)",
     polvo: 0,
     unlocks: [],
-    note: "La quinta lámpara no habla como las otras. Su marca no coincide y la brújula vibra raro: no todo eco viene del mismo origen.",
+    note: "La quinta lámpara no habla como las otras. Su marca no coincide y la brújula vibra raro: no todo eco viene del mismo origen. Runa anota la duda en vez de forzar una respuesta.",
     check: (s) => !!s.flags.historia_marca || (s.ruinsRead || []).includes(5),
   },
   {
@@ -412,35 +414,42 @@ export const MILESTONES = [
     name: "El nido silencioso",
     kind: "parallel",
     condition:
-      "Encender una luz cerca de criaturas de cueva y elegir no atacarlas",
+      "Enciende una luz cerca de criaturas de cueva y elige no atacarlas",
     reward: "Historia paralela (confianza en la oscuridad)",
     polvo: 0,
     unlocks: [],
-    note: "No toda criatura de cueva responde al golpe. A veces la luz basta para descubrir que también estaban esperando espacio.",
+    note: "No toda criatura de cueva responde al golpe. A veces la luz basta para descubrir que también estaban esperando espacio. Escuchar incluye saber cuándo no golpear.",
     check: (s) => !!s.flags.historia_nido,
   },
 ];
 
 /** Notas breves del bestiario (texto propio, sin recursos externos). */
 export const BESTIARY_NOTES = {
-  lanudo: "Pacífico de superficie. Huye al ser golpeado; da lana y carne.",
-  trufero: "Pacífico de bosques y selvas. Huye al ser golpeado; da carne.",
-  pico: "Ave planeadora de praderas y sabanas; suelta plumas y carne.",
-  zorro_cuarzo: "Tímido de tierras frías: huye si te acercas a menos de 9.",
+  lanudo:
+    "Pacífico de superficie. Huye al ser golpeado; puede dar lana y carne. Conviene observarlo antes de acercar la mano.",
+  trufero:
+    "Pacífico de bosques y selvas. Huye al ser golpeado; da carne. De noche aparece cerca de Faros y responde a la calma.",
+  pico: "Ave planeadora de praderas y sabanas; suelta plumas y carne. Suele avisar del terreno abierto desde el aire.",
+  zorro_cuarzo:
+    "Tímido de tierras frías: huye si te acercas a menos de 9. Si Runa camina sin prisa, puede dejarse seguir.",
   espora:
-    "Hostil de cueva. Estalla si te acercas o la provocas; al morir fecunda una veta.",
-  tejedor: "Hostil que patrulla y salta. Si esquivas su salto, deja hilo.",
+    "Hostil de cueva. Estalla si te acercas o la provocas; al morir puede fecundar una veta. Mejor escuchar y mantener distancia.",
+  tejedor:
+    "Hostil que patrulla y salta. Si esquivas su salto, deja hilo. Castiga la prisa más que la atención.",
   espectro_raiz:
-    "Hostil atraído por tu luz; sin ella se marcha. Golpear agota.",
+    "Hostil atraído por tu luz; sin ella se marcha. Golpear agota: apagar o retirarse también es una decisión.",
   fanal:
-    "Neutral flotante de cueva. Si lo iluminas, te guía y suelta Luz de fanal.",
+    "Neutral flotante de cueva. Si lo iluminas, te guía y suelta Luz de fanal. Responde a la luz constante, no al golpe.",
   cangrejo_lacustre:
-    "Neutral de agua subterránea en Mares Huecos. Huye al ser herido.",
-  pez_brillo: "Pez pasivo de aguas y pantanos. Nada en cardúmenes pequeños.",
-  caracol_musgo: "Criatura lenta de cuevas húmedas. Deja restos de musgo.",
+    "Neutral de agua subterránea en Mares Huecos. Huye al ser herido; es señal de agua viva bajo la piedra.",
+  pez_brillo:
+    "Pez pasivo de aguas y pantanos. Nada en cardúmenes pequeños y marca zonas de agua segura.",
+  caracol_musgo:
+    "Criatura lenta de cuevas húmedas. Deja restos de musgo; su presencia delata humedad y calma.",
   medusa_bruma:
-    "Medusa acuática de Mares Huecos. Brilla suave y deja luz de fanal.",
-  salamandra_luma: "Lagarto cálido de zonas secas. Rápido y tímido.",
+    "Medusa acuática de Mares Huecos. Brilla suave y deja luz de fanal. Observar su ritmo ayuda a no perderse.",
+  salamandra_luma:
+    "Lagarto cálido de zonas secas. Rápido y tímido; se aleja si lo apuras, pero revela vida en el calor.",
 };
 
 function ensureJournal(story) {

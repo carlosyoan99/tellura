@@ -3,12 +3,32 @@ import { LATIDO_MODES, DEFAULT_LATIDO, getLayers } from "../config.js";
 
 export const STORY_VERSION = 1;
 
+const DIMENSION_DEFAULT = "overworld";
+const DIMENSION_RE = /^[a-z0-9_-]{1,32}$/;
+const sanitizeDimension = (v) =>
+  typeof v === "string" && DIMENSION_RE.test(v) ? v : DIMENSION_DEFAULT;
+
+function sanitizeExpansion(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out = {};
+  let n = 0;
+  for (const [k, v] of Object.entries(raw)) {
+    if (n++ >= 64) break;
+    if (typeof k !== "string" || k.length > 48) continue;
+    if (v === null || typeof v === "boolean") out[k] = v;
+    else if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+    else if (typeof v === "string") out[k] = str(v, 120);
+  }
+  return out;
+}
+
 export function createStory(latido = DEFAULT_LATIDO) {
   return {
     v: STORY_VERSION,
     days: 1,
     lastLatidoDay: 0,
     latidoUntil: 0,
+    dimension: DIMENSION_DEFAULT,
     flags: {},
     ruinsRead: [],
     guardians: {},
@@ -18,6 +38,10 @@ export function createStory(latido = DEFAULT_LATIDO) {
     bedSpawn: null, // { x, y, z } de la cama usada por última vez
     fertilizadas: [], // vetas fertilizadas por esporas [{x,y,z}]
     veins: {}, // estado por veta global: { viva, raizRota, ultimoRebrote }
+    // Hooks reservados para expansión 1.1–1.4 (inactivos en 1.0).
+    origin: null,
+    crystals: [],
+    expansion: {},
     journal: {
       dailySeed: 0,
       completed: [],
@@ -99,6 +123,28 @@ export function sanitizeStory(raw, fallbackLatido = DEFAULT_LATIDO) {
     0,
     Math.min(1e7, Number.isFinite(+raw.latidoUntil) ? +raw.latidoUntil : 0),
   );
+  s.dimension = sanitizeDimension(raw.dimension);
+  s.origin =
+    typeof raw.origin === "string" && /^[a-z0-9_-]{1,48}$/.test(raw.origin)
+      ? raw.origin
+      : null;
+  s.crystals = sanitizeList(raw.crystals, 64, (c) => {
+    if (typeof c === "string") {
+      const id = str(c, 48);
+      return id || null;
+    }
+    if (c && typeof c === "object" && !Array.isArray(c)) {
+      const id = typeof c.id === "string" ? str(c.id, 48) : "";
+      if (!id) return null;
+      const out = { id };
+      if (typeof c.state === "string") out.state = str(c.state, 24);
+      if (Number.isFinite(+c.count))
+        out.count = Math.max(0, Math.floor(+c.count));
+      return out;
+    }
+    return null;
+  });
+  s.expansion = sanitizeExpansion(raw.expansion);
   if (raw.flags && typeof raw.flags === "object" && !Array.isArray(raw.flags)) {
     for (const [k, v] of Object.entries(raw.flags).slice(0, 500))
       if (typeof k === "string" && k.length <= 80)
@@ -276,6 +322,23 @@ export function serializeStory(story) {
     ...story,
     lastLatidoDay: story.lastLatidoDay ?? 0,
     latidoUntil: story.latidoUntil ?? 0,
+    dimension: sanitizeDimension(story.dimension),
+    origin:
+      typeof story.origin === "string" &&
+      /^[a-z0-9_-]{1,48}$/.test(story.origin)
+        ? story.origin
+        : null,
+    crystals: Array.isArray(story.crystals)
+      ? story.crystals.map((c) =>
+          typeof c === "string" ? c : c && typeof c === "object" ? { ...c } : c,
+        )
+      : [],
+    expansion:
+      story.expansion &&
+      typeof story.expansion === "object" &&
+      !Array.isArray(story.expansion)
+        ? { ...story.expansion }
+        : {},
     flags: { ...story.flags },
     ruinsRead: [...story.ruinsRead],
     guardians: Object.fromEntries(

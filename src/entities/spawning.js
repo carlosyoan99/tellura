@@ -171,8 +171,9 @@ export function findHostileSpawn(
 }
 
 /**
- * Neutral de cueva: Fanal en cuevas oscuras (Raíces/Mares/Corazón) o Cangrejo
- * lacustre en agua subterránea de Mares Huecos. Nunca a menos de `minDist`.
+ * Neutral de cueva: Fanal, luciérnaga y cangrejo de musgo en cuevas oscuras
+ * (según capa/pocket), o fauna acuática (cangrejo lacustre/medusa) en agua
+ * subterránea de Mares Huecos. Nunca a menos de `minDist`.
  * Devuelve { typeId, x, y, z } o null.
  */
 export function findNeutralSpawn(
@@ -240,7 +241,7 @@ export function findNeutralSpawn(
     (id) => {
       const s = MOB_TYPES[id].spawn;
       let w = s.weight;
-      // Fauna marina en agua: cangrejo/medusa/pez brillo en Mares Huecos húmedos.
+      // Fauna marina en agua: cangrejo lacustre y medusa en Mares Huecos húmedos.
       if (s.water) {
         if (layer === "mares") w *= pocket > -0.2 ? 1.5 : 1.0;
         if (id === "medusa_bruma") w *= pocket > 0.0 ? 1.4 : 0.9; // bruma luminosa
@@ -253,6 +254,20 @@ export function findNeutralSpawn(
         }
         // Fanal: aparece en cuevas oscuras de cualquier capa, un poco más en Mares.
         if (id === "fanal" && layer === "mares") w *= 1.2;
+        // Luciérnaga de cueva: flotante y luminosa, prefiere bolsillos húmedos/musgosos
+        // oscuros de Raíces y, en menor medida, Mares; evita bolsillos secos.
+        if (id === "luciernaga_cueva") {
+          if (layer === "raices") w *= pocket > -0.1 ? 1.6 : 0.9;
+          else if (layer === "mares") w *= pocket > -0.2 ? 1.2 : 0.8;
+          else w *= 0.6;
+        }
+        // Cangrejo de musgo: terrestre (no acuático), más común en Raíces musgosas
+        // y ocasional en Mares; rara vez fuera de bolsillos húmedos.
+        if (id === "cangrejo_musgo") {
+          if (layer === "raices") w *= pocket > -0.1 ? 1.7 : 0.9;
+          else if (layer === "mares") w *= 0.8;
+          else w *= 0.5;
+        }
       }
       return w;
     },

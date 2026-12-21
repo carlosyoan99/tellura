@@ -249,13 +249,22 @@ export class FluidSimulator {
         desired = liquidBlockId(kind, 8, { falling: true });
       } else {
         let supply = 0;
+        let unknownEdge = false;
         for (const [dx, dz] of SIDES) {
-          if (!loaded(world, x + dx, z + dz)) continue;
+          if (!loaded(world, x + dx, z + dz)) {
+            // Vecino fuera de chunks cargados: no asumimos "aire" para evitar
+            // borrar líquido que en realidad sigue alimentado al otro lado.
+            unknownEdge = true;
+            continue;
+          }
           const ni = liquidInfo(world.getBlock(x + dx, y, z + dz));
           if (!ni || ni.kind !== kind) continue;
           supply = Math.max(supply, outgoing(ni));
         }
         if (supply <= 0) {
+          // Sin suministro confirmado: si hay borde descargado, conservamos el
+          // bloque (queda dormido) y seedChunkBorder lo reactivará al cargar.
+          if (unknownEdge) return;
           this._set(world, x, y, z, 0, changes);
           return;
         }

@@ -64,25 +64,41 @@ export function checkFaroComforts(
   };
 }
 
-const same = (a, b) => a.x === b.x && a.y === b.y && a.z === b.z;
+const same = (a, b) => a?.x === b?.x && a?.y === b?.y && a?.z === b?.z;
+const floorPos = (p) => ({
+  x: Math.floor(p.x),
+  y: Math.floor(p.y),
+  z: Math.floor(p.z),
+});
+const faroList = (farosOrStory) =>
+  Array.isArray(farosOrStory) ? farosOrStory : (farosOrStory?.faros ?? []);
 
+/** Registra un Faro encendido (idempotente). */
 export function addFaro(story, pos) {
-  const p = { x: pos.x, y: pos.y, z: pos.z, pulso: 0 };
-  if (!story.faros.some((f) => same(f, p))) story.faros.push(p);
-  return p;
+  const fp = floorPos(pos);
+  const p = { x: fp.x, y: fp.y, z: fp.z, pulso: 0 };
+  const list = faroList(story);
+  if (!Array.isArray(story?.faros)) return p;
+  if (!list.some((f) => same(f, p))) story.faros.push(p);
+  return story.faros.find((f) => same(f, p)) ?? p;
 }
 
+/** Quita un Faro por posición. Devuelve true si existía. */
 export function removeFaro(story, pos) {
-  const i = story.faros.findIndex((f) => same(f, pos));
-  if (i < 0) return false;
+  const list = faroList(story);
+  const p = floorPos(pos);
+  const i = list.findIndex((f) => same(f, p));
+  if (i < 0 || !Array.isArray(story?.faros)) return false;
   story.faros.splice(i, 1);
   return true;
 }
 
-export function nearestFaro(story, pos) {
+/** Faro más cercano (acepta story o lista de Faros). */
+export function nearestFaro(farosOrStory, pos) {
   let best = null,
     bestD = Infinity;
-  for (const f of story.faros ?? []) {
+  for (const f of faroList(farosOrStory)) {
+    if (!f) continue;
     const d = Math.hypot(
       f.x + 0.5 - pos.x,
       f.y + 0.5 - pos.y,
@@ -97,10 +113,11 @@ export function nearestFaro(story, pos) {
 }
 
 /** Faro encendido a ≤ `range` del jugador (posición de pies; centro del Faro). */
-export function findFaroWithin(faros, pos, range = FARO_TRAVEL_RANGE) {
+export function findFaroWithin(farosOrStory, pos, range = FARO_TRAVEL_RANGE) {
   let best = null,
     bestD = Infinity;
-  for (const f of faros ?? []) {
+  for (const f of faroList(farosOrStory)) {
+    if (!f) continue;
     const d = Math.hypot(
       f.x + 0.5 - pos.x,
       f.y + 0.5 - pos.y,
@@ -115,13 +132,19 @@ export function findFaroWithin(faros, pos, range = FARO_TRAVEL_RANGE) {
 }
 
 /** Faro encendido más cercano a ≤ `radius` (para el Pulso/rebrote amplificados). */
-export function nearestFaroWithin(faros, pos, radius = FARO_PULSE_RADIUS) {
-  return findFaroWithin(faros, pos, radius);
+export function nearestFaroWithin(
+  farosOrStory,
+  pos,
+  radius = FARO_PULSE_RADIUS,
+) {
+  return findFaroWithin(farosOrStory, pos, radius);
 }
 
 /** Candidatos de viaje rápido: todos los Faros encendidos menos el de origen. */
-export function faroCandidates(faros, origin = null) {
-  return (faros ?? []).filter((f) => f && (!origin || !same(f, origin)));
+export function faroCandidates(farosOrStory, origin = null) {
+  return faroList(farosOrStory).filter(
+    (f) => f && (!origin || !same(f, origin)),
+  );
 }
 
 /** Acumula pulso en un Faro con el tiempo (0..100). Devuelve el nuevo valor. */
@@ -148,11 +171,13 @@ export function chooseRespawn({
   bed = null,
   rope = null,
   death = null,
-}) {
+} = {}) {
+  const origin = start ?? { x: 0, y: 0, z: 0 };
   const target = death ?? { x: 0, y: 0, z: 0 };
   let best = null,
     bestD = Infinity;
-  for (const f of faros) {
+  for (const f of faroList(faros)) {
+    if (!f) continue;
     const d = Math.hypot(f.x - target.x, f.y - target.y, f.z - target.z);
     if (d < bestD) {
       bestD = d;
@@ -177,5 +202,5 @@ export function chooseRespawn({
   }
   if (best) return best;
   if (bed) return { x: bed.x + 0.5, y: bed.y, z: bed.z + 0.5, kind: "cama" };
-  return { x: start.x, y: start.y, z: start.z, kind: "inicio" };
+  return { x: origin.x, y: origin.y, z: origin.z, kind: "inicio" };
 }

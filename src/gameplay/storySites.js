@@ -10,9 +10,9 @@ export const STORY_SITES = [
     ring: [180, 320],
     radius: 30,
     item: "farol_portatil",
-    reward: "Materiales para farol portátil / cuerda reforzada",
-    hint: "En los Altos, un cofre con musgo marca un sendero hacia una caverna iluminada.",
-    text: "Alguien dejó una luz encendida y no volvió. El camino, en cambio, sí sigue.",
+    reward: "Ruta segura y el oficio de llevar luz (hallarla o fabricarla)",
+    hint: "En los Altos, busca un sendero de piedra con un cofre junto a una antorcha aún encendida. Si no lo encuentras, Runa puede responder con sus manos: fabrica un farol portátil.",
+    text: "Alguien dejó una luz encendida y no volvió. Runa reconoce el gesto: cuidar el camino también es una forma de reparar.",
   },
   {
     id: "faro_caido",
@@ -22,8 +22,8 @@ export const STORY_SITES = [
     radius: 40,
     item: "faro",
     reward: "Una ruta segura y 25 Polvo de Veta al devolverle la luz",
-    hint: "En las Raíces hay un Faro roto; encender otro cerca despierta su recuerdo.",
-    text: "El metal frío guarda el calor de una vieja vigilia. No pide prisa: pide llama.",
+    hint: "En las Raíces, busca un Faro caído entre escombros. No hace falta moverlo: enciende otro Faro y devuélvele compañía a la ruta (el segundo Faro basta).",
+    text: "El metal frío guarda el calor de una vieja vigilia. Runa no responde con nostalgia: responde encendiendo otro fuego.",
   },
   {
     id: "cuaderno_mojado",
@@ -33,8 +33,8 @@ export const STORY_SITES = [
     radius: 36,
     item: "cuaderno_mojado",
     reward: "Notas legibles sobre paciencia, escucha y el eco",
-    hint: "En los Mares Huecos, las ruinas y los cofres guardan páginas hinchadas por el agua.",
-    text: "La tinta se corrió, pero no la idea: esperar, escuchar, no confundir el eco.",
+    hint: "En los Mares Huecos, busca un campamento hundido con cofre o lee la lámpada de esa capa. El agua borró la tinta, no el mensaje.",
+    text: "Las páginas se hincharon, pero la idea sigue clara: esperar, escuchar y no confundir el eco con la voz. Runa guarda la lección antes que el botín.",
   },
 ];
 

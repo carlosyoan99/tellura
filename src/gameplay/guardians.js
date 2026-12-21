@@ -35,33 +35,53 @@ export const GUARDIANS = {
   },
 };
 
+/** Definición del guardián por id, o null si no existe. */
 export function guardianDef(id) {
-  return GUARDIANS[id] ?? null;
+  return id ? (GUARDIANS[id] ?? null) : null;
 }
 
+/** Definición del guardián asociado a un bloque-altar, o null. */
 export function guardianByAltar(blockName) {
+  if (!blockName) return null;
   for (const d of Object.values(GUARDIANS)) if (d.altar === blockName) return d;
   return null;
 }
 
+/** Texto legible de la ofrenda requerida (para UX, sin marcadores). */
 export function guardianOfferText(def) {
-  return Object.entries(def.offers)
-    .map(([k, v]) => `${v} ${getItem(k)?.name ?? k}`)
+  const offers = def?.offers;
+  if (!offers || typeof offers !== "object") return "";
+  return Object.entries(offers)
+    .filter(([, n]) => Number(n) > 0)
+    .map(([id, n]) => `${n} ${getItem(id)?.name ?? id}`)
     .join(" + ");
 }
 
+/** Comprueba si el inventario contiene la ofrenda completa. */
 export function hasOffer(inventory, def) {
-  for (const [id, n] of Object.entries(def.offers)) {
+  const offers = def?.offers;
+  if (!offers || typeof offers !== "object") return false;
+  const slots = inventory?.slots ?? [];
+  for (const [id, n] of Object.entries(offers)) {
+    const need = Math.max(0, Number(n) || 0);
+    if (need <= 0) continue;
     let count = 0;
-    for (const s of inventory.slots) if (s && s.id === id) count += s.count;
-    if (count < n) return false;
+    for (const s of slots) if (s && s.id === id) count += s.count;
+    if (count < need) return false;
   }
   return true;
 }
 
+/**
+ * Consume la ofrenda del inventario. Atómica: solo descuenta si está completa.
+ * Devuelve true si se consumió.
+ */
 export function takeOffer(inventory, def) {
-  for (const [id, n] of Object.entries(def.offers)) {
-    let left = n;
+  if (!hasOffer(inventory, def)) return false;
+  const offers = def.offers;
+  for (const [id, n] of Object.entries(offers)) {
+    let left = Math.max(0, Number(n) || 0);
+    if (left <= 0) continue;
     for (let i = 0; i < inventory.slots.length && left > 0; i++) {
       const s = inventory.slots[i];
       if (!s || s.id !== id) continue;
@@ -69,7 +89,6 @@ export function takeOffer(inventory, def) {
       inventory.take(i, take);
       left -= take;
     }
-    if (left > 0) return false;
   }
   return true;
 }

@@ -25,7 +25,7 @@ test("settings: sanea valores corruptos y acota rangos", () => {
     hostiles: "nope",
     extra: "ignore",
   });
-  assert.equal(bad.renderDistance, 10);
+  assert.equal(bad.renderDistance, 12);
   assert.equal(bad.fov, 50);
   assert.equal(bad.sensitivity, 0.01);
   assert.equal(bad.volume, 1);

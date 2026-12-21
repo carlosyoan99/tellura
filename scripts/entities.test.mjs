@@ -74,11 +74,13 @@ const run = (m, ctx, seconds, dt = 0.05) => {
 test("criaturas: datos coherentes (botín existe, pacíficas con bioma, hostiles con capa)", () => {
   assert.deepEqual(MOB_IDS.sort(), [
     "cangrejo_lacustre",
+    "cangrejo_musgo",
     "caracol_musgo",
     "espectro_raiz",
     "espora",
     "fanal",
     "lanudo",
+    "luciernaga_cueva",
     "medusa_bruma",
     "pez_brillo",
     "pico",
@@ -720,7 +722,11 @@ test("neutrales: Fanal en cuevas, Cangrejo en agua subterránea y reacción a la
       assert.ok(Math.hypot(s.x - P.x, (s.y - P.y) * 1.5, s.z - P.z) >= 12);
     }
   }
-  assert.deepEqual([...seenCave].sort(), ["caracol_musgo", "fanal"]);
+  assert.deepEqual([...seenCave].sort(), [
+    "caracol_musgo",
+    "fanal",
+    "luciernaga_cueva",
+  ]);
 
   // Lago subterráneo en Mares Huecos
   const { w: lake } = flat({ range: 2 });

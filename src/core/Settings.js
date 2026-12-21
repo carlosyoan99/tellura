@@ -57,7 +57,7 @@ export function sanitizeSettings(raw) {
   const src = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
   const out = { ...DEFAULTS };
   out.renderDistance = Math.round(
-    clamp(num(src.renderDistance, DEFAULTS.renderDistance), 2, 10),
+    clamp(num(src.renderDistance, DEFAULTS.renderDistance), 2, 12),
   );
   out.fov = Math.round(clamp(num(src.fov, DEFAULTS.fov), 50, 100));
   out.sensitivity = clamp(
