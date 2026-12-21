@@ -68,7 +68,7 @@ de `docs/CRONICA.md`.
 - **Latido mayor:** cada 3 días de juego; rebrote de vetas y criaturas agitadas. En modo Prospector también castiga (ver `docs/DISENO.md`).
 - **Aceptación:** `pulsePhase(tiempo, capa)` es una función pura y determinista; el rebrote ocurre solo en el Latido mayor.
 
-### P3 · Vetas con salud y raíz — 0.4
+### P3 · Vetas con salud y raíz — 0.4 _(implementado para la lumita de Mares Huecos: `src/gameplay/veins.js`)_
 
 - Una **veta** es un grupo conexo de bloques con una **raíz**. Su **salud** es lo que queda respecto a su forma original y se ve en el HUD al apuntar.
 - Si queda **al menos un bloque conectado a la raíz**, rebrotará tras el Latido hasta el **80 %** de su forma. Si se arranca la raíz, la veta **muere**: no rebrota y la zona queda sin brillo.

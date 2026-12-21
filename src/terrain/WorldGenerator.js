@@ -12,6 +12,7 @@ import {
 } from "../core/MathUtils.js";
 import { BIOME, pickBiome } from "../world/biomes.js";
 import { blockByName } from "../blocks/BlockRegistry.js";
+import { veinShape, VEIN_CELL, VEIN_RADIUS } from "../gameplay/veins.js";
 
 const CS = CHUNK_SIZE;
 const idx = (x, y, z) => (y << 8) | (z << 4) | x;
@@ -176,6 +177,8 @@ export class WorldGenerator {
     this._carveCaves(blocks, baseX, baseZ, B);
     // 3. Minerales
     this._placeOres(blocks, baseX, baseZ, B, biomes, heights);
+    // 3a. Vetas de lumita con forma y raíz deterministas (Mares Huecos)
+    this._placeLumitaVeins(blocks, baseX, baseZ, B);
     // 3b. Rocas propias de las capas profundas (Raíces, Mares Huecos, Corazón)
     this._placeDeepRocks(blocks, baseX, baseZ, B);
     // 4. Árboles y cactus (con margen para hojas que cruzan el borde)
@@ -362,14 +365,7 @@ export class WorldGenerator {
               continue;
             }
           }
-          // Lumita: mineral característico de Mares Huecos (0.4)
-          if (mares && y >= mares.minY && y <= mares.maxY && gate > 0.2) {
-            const v = n.noise3(wx * 0.19, y * 0.19, wz * 0.19);
-            if (v > 0.24) {
-              blocks[idx(x, y, z)] = B.lumita;
-              continue;
-            }
-          }
+          // (La lumita se coloca como vetas con forma en _placeLumitaVeins)
           // Telurita: mineral característico del Corazón (0.4)
           if (
             corazon &&
@@ -425,6 +421,49 @@ export class WorldGenerator {
           ) {
             const v = n.noise3(wx * 0.24 + 17, y * 0.24, wz * 0.24 - 65);
             if (v > 0.33) blocks[idx(x, y, z)] = B.emerald;
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Vetas de lumita: cada celda global de 12³ puede contener una veta cuya
+   * forma sale de (semilla, celda). Se escribe la parte que cae en este chunk;
+   * las celdas no se alinean con los chunks, así que una veta puede cruzarlos
+   * y ambas mitades se regeneran igual.
+   */
+  _placeLumitaVeins(blocks, baseX, baseZ, B) {
+    const layers = getLayers();
+    const mares = layers.find((l) => l.id === "mares");
+    if (!mares) return;
+    const half = VEIN_CELL / 2;
+    const pad = half + VEIN_RADIUS;
+    const gx0 = Math.floor((baseX - pad) / VEIN_CELL);
+    const gx1 = Math.floor((baseX + CS - 1 + pad) / VEIN_CELL);
+    const gz0 = Math.floor((baseZ - pad) / VEIN_CELL);
+    const gz1 = Math.floor((baseZ + CS - 1 + pad) / VEIN_CELL);
+    const gy0 = Math.floor((mares.minY - pad) / VEIN_CELL);
+    const gy1 = Math.floor((mares.maxY + pad) / VEIN_CELL);
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gz = gz0; gz <= gz1; gz++) {
+        for (let gx = gx0; gx <= gx1; gx++) {
+          const shape = veinShape(this.seed, gx, gy, gz);
+          if (!shape) continue;
+          for (const c of shape.cells) {
+            if (
+              c.x < baseX ||
+              c.x >= baseX + CS ||
+              c.z < baseZ ||
+              c.z >= baseZ + CS ||
+              c.y < mares.minY ||
+              c.y > mares.maxY
+            )
+              continue;
+            const lx = c.x - baseX,
+              lz = c.z - baseZ;
+            const i = idx(lx, c.y, lz);
+            if (blocks[i] === B.stone) blocks[i] = B.lumita;
           }
         }
       }

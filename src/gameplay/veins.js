@@ -1,6 +1,175 @@
 // Vetas de mineral: posiciones compactas por chunk para Escuchar y la brújula.
 // Lógica pura (también la usa el generador en el worker).
 import { getBlock } from "../blocks/BlockRegistry.js";
+import { hash3, mulberry32 } from "../core/MathUtils.js";
+
+/** Rejilla global de vetas con forma (0.4): celda de 12³ con radio 4. */
+export const VEIN_CELL = 12;
+export const VEIN_RADIUS = 4;
+const VEIN_HALF = VEIN_CELL / 2;
+const VEIN_CHANCE = 0.55;
+const VEIN_STEPS = [
+  [1, 0, 0],
+  [-1, 0, 0],
+  [0, 1, 0],
+  [0, -1, 0],
+  [0, 0, 1],
+  [0, 0, -1],
+];
+
+export function veinIdAt(gx, gy, gz) {
+  return `${gx},${gy},${gz}`;
+}
+
+export function parseVeinId(id) {
+  if (typeof id !== "string") return null;
+  const m = /^(-?\d+),(-?\d+),(-?\d+)$/.exec(id);
+  if (!m) return null;
+  const gx = +m[1],
+    gy = +m[2],
+    gz = +m[3];
+  if (![gx, gy, gz].every(Number.isFinite)) return null;
+  return { gx, gy, gz };
+}
+
+/**
+ * Forma determinista de una veta a partir de (semilla, celda global). Devuelve
+ * null si esa celda no alberga veta. `cells` son coordenadas de mundo; `root`
+ * es el bloque más bajo (desempate por x, z).
+ */
+export function veinShape(seed, gx, gy, gz) {
+  const s = seed >>> 0;
+  if (hash3(gx, gy, gz, s ^ 0x51a7e) >= VEIN_CHANCE) return null;
+  const rng = mulberry32(
+    Math.floor(hash3(gx, gy, gz, s ^ 0x29f31) * 4294967296) >>> 0,
+  );
+  const length = 5 + Math.floor(rng() * 4);
+  const seen = new Set(["0,0,0"]);
+  const offsets = [[0, 0, 0]];
+  for (let step = 1; step < length; step++) {
+    const dirs = VEIN_STEPS.slice();
+    for (let i = dirs.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+    }
+    let moved = false;
+    for (const [dx, dy, dz] of dirs) {
+      const ax = offsets[offsets.length - 1][0] + dx;
+      const ay = offsets[offsets.length - 1][1] + dy;
+      const az = offsets[offsets.length - 1][2] + dz;
+      if (
+        Math.abs(ax) > VEIN_RADIUS ||
+        Math.abs(ay) > VEIN_RADIUS ||
+        Math.abs(az) > VEIN_RADIUS
+      )
+        continue;
+      const key = `${ax},${ay},${az}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      offsets.push([ax, ay, az]);
+      moved = true;
+      break;
+    }
+    if (!moved) break;
+  }
+  const cx = gx * VEIN_CELL + VEIN_HALF;
+  const cy = gy * VEIN_CELL + VEIN_HALF;
+  const cz = gz * VEIN_CELL + VEIN_HALF;
+  const cells = offsets.map(([dx, dy, dz]) => ({
+    x: cx + dx,
+    y: cy + dy,
+    z: cz + dz,
+  }));
+  const sorted = cells
+    .slice()
+    .sort((a, b) => a.y - b.y || a.x - b.x || a.z - b.z);
+  return {
+    id: veinIdAt(gx, gy, gz),
+    gx,
+    gy,
+    gz,
+    cells,
+    root: sorted[0],
+  };
+}
+
+/** Busca la veta con forma que contiene un bloque (o null si no es de veta). */
+export function veinForBlock(seed, x, y, z) {
+  const gx = Math.floor(x / VEIN_CELL);
+  const gy = Math.floor(y / VEIN_CELL);
+  const gz = Math.floor(z / VEIN_CELL);
+  const shape = veinShape(seed, gx, gy, gz);
+  if (!shape) return null;
+  const c = shape.cells.find((p) => p.x === x && p.y === y && p.z === z);
+  if (!c) return null;
+  return {
+    shape,
+    isRoot: shape.root.x === x && shape.root.y === y && shape.root.z === z,
+  };
+}
+
+/** Estado de salud/raíz de una veta en el mundo (para el HUD al apuntar). */
+export function veinStatusAt(world, seed, x, y, z, blockId, story) {
+  const info = veinForBlock(seed, x, y, z);
+  if (!info) return null;
+  const { shape } = info;
+  const state = story?.veins?.[shape.id];
+  let remaining = 0;
+  for (const c of shape.cells)
+    if (world.getBlock(c.x, c.y, c.z) === blockId) remaining++;
+  const total = shape.cells.length;
+  return {
+    id: shape.id,
+    isRoot: info.isRoot,
+    remaining,
+    total,
+    ratio: total ? remaining / total : 0,
+    dead: !!state?.raizRota || state?.viva === false,
+    state: state ?? null,
+  };
+}
+
+/**
+ * Bloques que faltan para que una veta rebrote hasta el 80 % de su forma.
+ * Nunca rellena la raíz rota (eso lo decide el llamador) ni sustituye bloques
+ * que no sean aire. `isLoaded` permite saltar chunks no cargados.
+ */
+export function planVeinRegrow(
+  world,
+  seed,
+  id,
+  blockId,
+  isLoaded = () => true,
+) {
+  const p = parseVeinId(id);
+  if (!p) return [];
+  const shape = veinShape(seed, p.gx, p.gy, p.gz);
+  if (!shape) return [];
+  const target = Math.max(1, Math.ceil(shape.cells.length * 0.8));
+  let remaining = 0;
+  const loaded = new Map();
+  for (const c of shape.cells) {
+    const ok = isLoaded(c);
+    loaded.set(`${c.x},${c.y},${c.z}`, ok);
+    if (ok && world.getBlock(c.x, c.y, c.z) === blockId) remaining++;
+  }
+  if (remaining >= target) return [];
+  const ordered = [
+    shape.root,
+    ...shape.cells.filter(
+      (c) =>
+        c.x !== shape.root.x || c.y !== shape.root.y || c.z !== shape.root.z,
+    ),
+  ];
+  const add = [];
+  for (const c of ordered) {
+    if (remaining + add.length >= target) break;
+    if (!loaded.get(`${c.x},${c.y},${c.z}`)) continue;
+    if (world.getBlock(c.x, c.y, c.z) !== 0) continue;
+    add.push({ x: c.x, y: c.y, z: c.z });
+  }
+  return add;
+}
 
 export function isVeinBlock(id) {
   return !!getBlock(id)?.vein;

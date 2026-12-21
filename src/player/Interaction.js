@@ -57,6 +57,7 @@ export class Interaction {
       this.target = null;
       this.attackCd = Math.max(0, this.attackCd - dt);
       r.highlight.visible = false;
+      g.hud.setVeinHealth?.("");
       this._stopBreaking();
       return;
     }
@@ -70,6 +71,7 @@ export class Interaction {
       // Una criatura está antes que cualquier bloque: se ataca en lugar de picar
       this.target = null;
       r.highlight.visible = false;
+      g.hud.setVeinHealth?.("");
       this._stopBreaking();
       if (inp.buttons.has(0) && this.attackCd <= 0) this._attack(eh.mob);
       return;
@@ -77,6 +79,7 @@ export class Interaction {
     this.target = hit;
     if (!hit) {
       r.highlight.visible = false;
+      g.hud.setVeinHealth?.("");
       this._stopBreaking();
       return;
     }
@@ -85,6 +88,9 @@ export class Interaction {
     const hitDef = getBlock(hit.id);
     if (hitDef.vein && !g.story?.flags.veta_vista)
       g.events.emit("veta_vista", { name: hitDef.name });
+    g.hud.setVeinHealth?.(
+      hitDef.name === "veta_lumita" ? (g.veinStatusText?.(hit) ?? "") : "",
+    );
 
     // Romper (mantener clic izquierdo)
     if (inp.buttons.has(0)) {
@@ -134,6 +140,7 @@ export class Interaction {
     const lightHere = g.world.getLight(hit.x, hit.y, hit.z);
     g.chunks.applyBlockChange(hit.x, hit.y, hit.z, 0);
     g.onBlockBroken(hit, def);
+    g.onVeinBroken?.(hit, def);
     g.renderer.particles?.blockBurst(hit, def, "break");
     g.events.emit("bloque_roto", {
       name: def.name,

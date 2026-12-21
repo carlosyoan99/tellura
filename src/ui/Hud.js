@@ -85,6 +85,8 @@ export class Hud {
     this._compassText = "";
     this.pulseEl = $("pulse");
     this._pulseText = "";
+    this.veinEl = $("vein-health");
+    this._veinText = "";
     this.listenEl = $("listen");
     this.listenVignette = $("listen-vignette");
     this.optListenToggle = $("opt-listen-toggle");
@@ -381,6 +383,16 @@ export class Hud {
       this.listenEl.hidden = false;
       this.listenEl.textContent = `Eco en reposo · ${cd} s`;
     } else this.listenEl.hidden = true;
+  }
+
+  /** Salud de la veta apuntada ("" la oculta). */
+  setVeinHealth(text) {
+    if (!this.veinEl) return;
+    const t = text ?? "";
+    if (t === this._veinText && this.veinEl.hidden === !t) return;
+    this._veinText = t;
+    this.veinEl.hidden = !t;
+    if (t) this.veinEl.textContent = t;
   }
 
   /** Etiqueta del Pulso de la capa ("" la oculta). */

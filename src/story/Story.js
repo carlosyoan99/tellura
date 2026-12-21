@@ -16,6 +16,7 @@ export function createStory(latido = DEFAULT_LATIDO) {
     ropes: [], // [{ x, y, z, uses, maxUses }] anclajes de cuerda
     bedSpawn: null, // { x, y, z } de la cama usada por última vez
     fertilizadas: [], // vetas fertilizadas por esporas [{x,y,z}]
+    veins: {}, // estado por veta global: { viva, raizRota, ultimoRebrote }
     journal: {
       dailySeed: 0,
       completed: [],
@@ -124,6 +125,20 @@ export function sanitizeStory(raw, fallbackLatido = DEFAULT_LATIDO) {
   });
   s.bedSpawn = point(raw.bedSpawn);
   s.fertilizadas = sanitizeList(raw.fertilizadas, 64, point);
+  if (raw.veins && typeof raw.veins === "object" && !Array.isArray(raw.veins)) {
+    let n = 0;
+    for (const [k, val] of Object.entries(raw.veins)) {
+      if (n++ >= 400) break;
+      if (typeof k !== "string" || k.length > 40) continue;
+      if (!/^-?\d+,-?\d+,-?\d+$/.test(k)) continue;
+      const o = val && typeof val === "object" ? val : {};
+      s.veins[k] = {
+        viva: o.viva === undefined ? true : !!o.viva,
+        raizRota: !!o.raizRota,
+        ultimoRebrote: Math.max(0, Math.floor(num(o.ultimoRebrote, 0))),
+      };
+    }
+  }
 
   const j = raw.journal ?? {};
   s.journal = {
@@ -223,6 +238,9 @@ export function serializeStory(story) {
     ropes: story.ropes.map((r) => ({ ...r })),
     bedSpawn: story.bedSpawn ? { ...story.bedSpawn } : null,
     fertilizadas: story.fertilizadas.map((f) => ({ ...f })),
+    veins: Object.fromEntries(
+      Object.entries(story.veins ?? {}).map(([k, v]) => [k, { ...v }]),
+    ),
     journal: {
       ...story.journal,
       completed: [...story.journal.completed],

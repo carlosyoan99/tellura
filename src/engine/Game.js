@@ -52,7 +52,12 @@ import {
   ROPE_DESCENT_STEP,
   ROPE_SAFE_FALL_SPEED,
 } from "../gameplay/ropes.js";
-import { nearVeins } from "../gameplay/veins.js";
+import {
+  nearVeins,
+  veinForBlock,
+  veinStatusAt,
+  planVeinRegrow,
+} from "../gameplay/veins.js";
 import {
   pulsePhase,
   PULSE_BONUS,
@@ -858,6 +863,76 @@ export class Game {
     });
   }
 
+  /** Registra la rotura de un bloque de veta: salud, raíz y muerte. */
+  onVeinBroken(hit, def) {
+    if (def?.name !== "veta_lumita") return;
+    const info = veinForBlock(this.seed, hit.x, hit.y, hit.z);
+    if (!info) return;
+    const id = info.shape.id;
+    const cur = this.story.veins[id] ?? {
+      viva: true,
+      raizRota: false,
+      ultimoRebrote: 0,
+    };
+    if (!cur.raizRota) cur.viva = true;
+    if (info.isRoot) {
+      cur.viva = false;
+      cur.raizRota = true;
+      this.hud.toast("Arrancaste la raíz: la veta no rebrotará.");
+      this.events.emit("veta_muerta", { vein: id });
+    }
+    this.story.veins[id] = cur;
+  }
+
+  /** Estado legible de una veta apuntada para el HUD ("" si no aplica). */
+  veinStatusText(hit) {
+    if (!hit) return "";
+    const status = veinStatusAt(
+      this.world,
+      this.seed,
+      hit.x,
+      hit.y,
+      hit.z,
+      hit.id,
+      this.story,
+    );
+    if (!status) return "";
+    if (status.dead) return "Veta de lumita · muerta (raíz rota)";
+    const pct = Math.round(status.ratio * 100);
+    return `Veta de lumita · salud ${pct} % (${status.remaining}/${status.total})${
+      status.isRoot ? " · raíz" : ""
+    }`;
+  }
+
+  /** Rebrote de vetas vivas hasta el 80 % en cada Latido mayor. */
+  _regrowVeins(day) {
+    const lumitaId = blockByName("veta_lumita")?.id;
+    if (lumitaId == null) return 0;
+    let addedTotal = 0;
+    for (const [id, state] of Object.entries(this.story.veins)) {
+      if (!state || state.raizRota || state.viva === false) continue;
+      if (state.ultimoRebrote >= day) continue;
+      const add = planVeinRegrow(this.world, this.seed, id, lumitaId, (c) =>
+        this.world.isLoadedAt(c.x, c.z),
+      );
+      let n = 0;
+      for (const c of add)
+        if (this.chunks.applyBlockChange(c.x, c.y, c.z, lumitaId)) n++;
+      state.ultimoRebrote = day;
+      state.viva = true;
+      addedTotal += n;
+      if (n > 0) {
+        const p = add[0];
+        this.renderer.particles?.blockBurst(p, getBlock(lumitaId), "place");
+      }
+    }
+    if (addedTotal > 0) {
+      this.hud.toast("El Latido hace rebrotar las vetas heridas.");
+      this.events.emit("veta_rebrota", { count: addedTotal });
+    }
+    return addedTotal;
+  }
+
   /** Dispara el Latido mayor del día: vetas, criaturas y encargos dobles. */
   _triggerLatido() {
     const day = this.story.days;
@@ -868,6 +943,7 @@ export class Game {
     this.story.latidoUntil = this.time + duration;
     this.story.flags.latido_mayor = true;
     this._latidoOn = true;
+    this._regrowVeins(day);
     this.events.emit("latido_mayor", { day, mode, duration });
     this.hud.toast(
       mode === "prospector"
