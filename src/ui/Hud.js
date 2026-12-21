@@ -94,6 +94,9 @@ export class Hud {
     this.optVolume = $("opt-volume");
     this.optVolumeVal = $("opt-volume-val");
     this.optMusic = $("opt-music");
+    this.btnExportWorld = $("btn-export-world");
+    this.btnImportWorld = $("btn-import-world");
+    this.importWorldFile = $("import-world-file");
     if (this.optVolume) {
       const raw = Number(this.game.settings.get("volume"));
       const pct = Math.round(
@@ -129,6 +132,17 @@ export class Hud {
             ? "Escuchar: pulsar Q para alternar"
             : "Escuchar: mantener Q",
         );
+      });
+    }
+    if (this.btnExportWorld) {
+      this.btnExportWorld.addEventListener("click", () => this.game.exportCurrentWorld?.());
+    }
+    if (this.btnImportWorld && this.importWorldFile) {
+      this.btnImportWorld.addEventListener("click", () => this.importWorldFile.click());
+      this.importWorldFile.addEventListener("change", async () => {
+        const file = this.importWorldFile.files?.[0];
+        if (file) await this.game.importWorldFile?.(file);
+        this.importWorldFile.value = "";
       });
     }
     this.hurtEl = $("hurt");

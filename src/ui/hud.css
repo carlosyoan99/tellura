@@ -972,3 +972,12 @@ label.check input {
   display: grid;
   gap: 10px;
 }
+
+/* Modo foto (F2) */
+body.photo-mode #hud,
+body.photo-mode #crosshair,
+body.photo-mode #pulse,
+body.photo-mode #compass,
+body.photo-mode #listen {
+  display: none !important;
+}

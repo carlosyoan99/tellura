@@ -621,14 +621,24 @@ export class EntityRenderer {
     const wx = Math.floor(m.pos.x),
       wy = Math.floor(m.pos.y + m.height / 2),
       wz = Math.floor(m.pos.z);
-    const light = effectiveLight(env.world, wx, wy, wz, env.daylight);
-    let lit = light / 15;
-    let blockLum = 0;
-    try {
-      blockLum = clamp01((env.world.getLight(wx, wy, wz) & 15) / 15);
-    } catch {
-      blockLum = 0;
+    const lkey = `${wx},${wy},${wz},${env.daylight.toFixed(2)}`;
+    let light;
+    let blockLum;
+    if (rig._lkey === lkey && rig._light != null) {
+      light = rig._light;
+      blockLum = rig._blockLum;
+    } else {
+      light = effectiveLight(env.world, wx, wy, wz, env.daylight);
+      try {
+        blockLum = clamp01((env.world.getLight(wx, wy, wz) & 15) / 15);
+      } catch {
+        blockLum = 0;
+      }
+      rig._lkey = lkey;
+      rig._light = light;
+      rig._blockLum = blockLum;
     }
+    let lit = light / 15;
     let warm = clamp01(blockLum * 1.1 - Math.max(0, lit - blockLum) * 0.6);
     const held = clamp01(env.heldLight);
     if (held > 0) {

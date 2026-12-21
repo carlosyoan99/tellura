@@ -480,6 +480,67 @@ export class Game {
   }
 
   /** Guarda el mundo y solo los chunks modificados desde el último guardado, en una transacción. */
+  async exportCurrentWorld() {
+    if (!this.storage || !this.worldId) {
+      this.hud.toast("No hay mundo cargado para exportar.");
+      return;
+    }
+    try {
+      await this.saveWorld(false);
+      const record = await this.storage.getWorld(this.worldId);
+      if (!record) {
+        this.hud.toast("No se pudo leer el mundo.");
+        return;
+      }
+      const chunks = await this.storage.getChunks(this.worldId);
+      const payload = {
+        format: "tellura-world",
+        version: 1,
+        exportedAt: Date.now(),
+        record,
+        chunks: [...chunks.values()],
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(record.name || "mundo").replace(/[^a-z0-9-_]+/gi, "_")}.tellura.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      this.hud.toast("Mundo exportado.");
+    } catch (e) {
+      console.error("Exportar mundo:", e);
+      this.hud.toast("No se pudo exportar el mundo.");
+    }
+  }
+
+  async importWorldFile(file) {
+    if (!this.storage) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const record = data?.record ?? data;
+      if (!record || typeof record !== "object" || !record.id) {
+        this.hud.toast("Archivo de mundo inválido.");
+        return;
+      }
+      const now = Date.now();
+      const imported = {
+        ...record,
+        id: `w_${now}_${Math.random().toString(36).slice(2, 8)}`,
+        name: `${String(record.name || "Mundo importado").slice(0, 32)} (importado)`,
+        updatedAt: now,
+        createdAt: record.createdAt ?? now,
+      };
+      const chunks = Array.isArray(data?.chunks) ? data.chunks : [];
+      await this.storage.save(imported, chunks);
+      await this._refreshWorlds();
+      this.hud.toast("Mundo importado.");
+    } catch (e) {
+      console.error("Importar mundo:", e);
+      this.hud.toast("No se pudo importar el mundo.");
+    }
+  }
+
   async saveWorld(manual = false) {
     if (!this.storage || !this.worldMeta || this._saving) return false;
     if (this.state === "loading" || this.state === "create") return false;
@@ -1743,6 +1804,13 @@ export class Game {
       if (code === "F11") {
         e.preventDefault();
         this.toggleFullscreen();
+        return;
+      }
+      if (code === "F2") {
+        e.preventDefault();
+        this.photoMode = !this.photoMode;
+        document.body.classList.toggle("photo-mode", !!this.photoMode);
+        this.hud.toast(this.photoMode ? "Modo foto" : "");
         return;
       }
       if (this.state === "inventory") {
