@@ -706,14 +706,23 @@ export class Game {
     const first = !g.seedGiven;
     g.state = "rendido";
     if (first) {
-      g.seedGiven = true;
-      this.inventory.add(def.seed, 1);
-      this.hud.toast(def.first);
-      this.events.emit("guardian_rendido", {
-        id: def.id,
-        seed: def.seed,
-        seedGiven: true,
-      });
+      if (this.inventory.canFit(def.seed, 1)) {
+        this.inventory.add(def.seed, 1);
+        g.seedGiven = true;
+        this.hud.toast(def.first);
+        this.events.emit("guardian_rendido", {
+          id: def.id,
+          seed: def.seed,
+          seedGiven: true,
+        });
+      } else {
+        // No se marca como entregada: el jugador debe liberar espacio y volver.
+        this.hud.toast(
+          `${def.name}: "Lleva esto... pero no tienes espacio."`,
+        );
+        this.audio?.play("discover");
+        return;
+      }
     } else {
       this.hud.toast(def.again);
       this.events.emit("guardian_rendido", {
@@ -728,8 +737,29 @@ export class Game {
   onGuardianTalk(mob) {
     const def = guardianDef(mob.typeId);
     if (!def) return;
-    const g = this.story.guardians[def.id];
-    const inv = Math.max(0, Number(g?.invocations) || 0);
+    const g = (this.story.guardians[def.id] =
+      this.story.guardians[def.id] &&
+      typeof this.story.guardians[def.id] === "object"
+        ? this.story.guardians[def.id]
+        : { state: "rendido", invocations: 1, seedGiven: false });
+    // Si se rindió pero no pudo entregar la semilla (inventario lleno), reintenta.
+    if (!g.seedGiven) {
+      if (this.inventory.canFit(def.seed, 1)) {
+        this.inventory.add(def.seed, 1);
+        g.seedGiven = true;
+        this.hud.toast(def.first);
+        this.events.emit("guardian_rendido", {
+          id: def.id,
+          seed: def.seed,
+          seedGiven: true,
+        });
+        this.audio?.play("discover");
+      } else {
+        this.hud.toast("Haz espacio para recibir la Semilla.");
+      }
+      return;
+    }
+    const inv = Math.max(0, Number(g.invocations) || 0);
     this.hud.toast(inv > 1 ? def.again : def.first);
   }
 
