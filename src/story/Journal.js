@@ -412,6 +412,8 @@ export const BESTIARY_NOTES = {
     "Neutral de agua subterránea en Mares Huecos. Huye al ser herido.",
   pez_brillo: "Pez pasivo de aguas y pantanos. Nada en cardúmenes pequeños.",
   caracol_musgo: "Criatura lenta de cuevas húmedas. Deja restos de musgo.",
+  medusa_bruma: "Medusa acuática de Mares Huecos. Brilla suave y deja luz de fanal.",
+  salamandra_luma: "Lagarto cálido de zonas secas. Rápido y tímido.",
 };
 
 function ensureJournal(story) {

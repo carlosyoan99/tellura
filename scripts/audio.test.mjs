@@ -77,7 +77,7 @@ test("audio: recetas procedurales válidas para bloques, SFX, criaturas y ambien
   assert.equal(cooldownFor("pickup"), 0.045);
   assert.equal(cooldownFor("desconocido"), 0.02);
 
-  assert.equal(MOB_IDS.length, 11);
+  assert.equal(MOB_IDS.length, 13);
   for (const id of MOB_IDS) {
     const pitch = voicePitch(id);
     assert.ok(pitch >= 0.82 && pitch <= 1.28);

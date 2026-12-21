@@ -14,6 +14,12 @@ function shade(hex, f) {
   let r = (n >> 16) & 255,
     g = (n >> 8) & 255,
     b = n & 255;
+  // Ligero empuje de saturación/contraste (estética más pintada).
+  const avg = (r + g + b) / 3;
+  const sat = 1.08;
+  r = avg + (r - avg) * sat;
+  g = avg + (g - avg) * sat;
+  b = avg + (b - avg) * sat;
   r = Math.max(0, Math.min(255, Math.round(r * f)));
   g = Math.max(0, Math.min(255, Math.round(g * f)));
   b = Math.max(0, Math.min(255, Math.round(b * f)));

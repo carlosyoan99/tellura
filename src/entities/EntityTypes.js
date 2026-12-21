@@ -255,6 +255,33 @@ export const MOB_TYPES = {
     },
     drops: [drop("polvo_espora", 1, 2, 0.5)],
   },
+  medusa_bruma: {
+    id: "medusa_bruma",
+    name: "Medusa de bruma",
+    kind: "neutral",
+    aquatic: true,
+    glow: true,
+    health: 5,
+    width: 0.55,
+    height: 0.55,
+    speed: 0.9,
+    fleeSpeed: 1.6,
+    spawn: { layers: ["mares"], maxLight: 15, weight: 2, water: true },
+    drops: [drop("luz_fanal", 1, 1, 0.35)],
+  },
+  salamandra_luma: {
+    id: "salamandra_luma",
+    name: "Salamandra de luma",
+    kind: "passive",
+    cave: true,
+    health: 5,
+    width: 0.7,
+    height: 0.35,
+    speed: 1.1,
+    fleeSpeed: 2.4,
+    weights: { [BIOME.SAVANNA]: 1, [BIOME.JUNGLE]: 1, [BIOME.SWAMP]: 1 },
+    drops: [drop("polvo_espora", 1, 1, 0.4)],
+  },
 };
 
 export const ALL_MOB_IDS = Object.keys(MOB_TYPES);
