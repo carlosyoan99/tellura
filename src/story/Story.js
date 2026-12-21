@@ -41,6 +41,7 @@ export function createStory(latido = DEFAULT_LATIDO) {
     decisions: {
       listen: { altos: 0, raices: 0, mares: 0, corazon: 0 },
       ruinsRead: 0,
+      codice: 0,
       faros: { built: 0, lit: 0, comforts: 0 },
       hogar: 0,
       vinculo: [],
@@ -203,7 +204,14 @@ export function sanitizeStory(raw, fallbackLatido = DEFAULT_LATIDO) {
     listen[id] = Math.max(0, num(li[id], s.stats.escuchaSegundos ? 0 : 0));
   s.decisions = {
     listen,
-    ruinsRead: Math.min(5, Math.max(0, Math.floor(num(d.ruinsRead)))),
+    ruinsRead: Math.min(
+      5,
+      Math.max(0, Math.floor(num(d.ruinsRead)), s.ruinsRead.length),
+    ),
+    codice: Math.min(
+      5,
+      Math.max(0, Math.floor(num(d.codice)), s.ruinsRead.length),
+    ),
     faros: {
       built: Math.max(0, Math.floor(num(faros.built))),
       lit: Math.max(0, Math.floor(num(faros.lit))),
@@ -333,6 +341,12 @@ export function applyStoryEvent(story, evt) {
       s.decisions.vinculo.push(evt.id);
   } else if (t === "noche_uno") {
     s.flags.noche_uno = true;
+  } else if (t === "ruina_leida") {
+    const id = Math.floor(Number(evt.id) || 0);
+    if (id >= 1 && id <= 5 && !s.ruinsRead.includes(id)) s.ruinsRead.push(id);
+    s.decisions.ruinsRead = Math.max(s.decisions.ruinsRead, s.ruinsRead.length);
+    s.decisions.codice = s.decisions.ruinsRead;
+    if (s.ruinsRead.length >= 5) s.flags.codice_completo = true;
   }
 }
 

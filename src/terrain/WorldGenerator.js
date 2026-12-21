@@ -13,6 +13,7 @@ import {
 import { BIOME, pickBiome } from "../world/biomes.js";
 import { blockByName } from "../blocks/BlockRegistry.js";
 import { veinShape, VEIN_CELL, VEIN_RADIUS } from "../gameplay/veins.js";
+import { ruinsForChunk, ruinBlocks } from "../gameplay/ruins.js";
 
 const CS = CHUNK_SIZE;
 const idx = (x, y, z) => (y << 8) | (z << 4) | x;
@@ -220,7 +221,10 @@ export class WorldGenerator {
       }
     }
 
-    // 6. Vetas: posiciones compactas (x, y, z locales) para Escuchar y la brújula
+    // 6. Ruinas del Códice (deterministas por semilla, pequeñas)
+    this._placeRuins(blocks, heights, baseX, baseZ, B);
+
+    // 7. Vetas: posiciones compactas (x, y, z locales) para Escuchar y la brújula
     const veinIds = new Set([
       B.coal,
       B.iron,
@@ -242,6 +246,43 @@ export class WorldGenerator {
       biomes,
       veins: new Uint16Array(veinList),
     };
+  }
+
+  _placeRuins(blocks, heights, baseX, baseZ, B) {
+    const H = WORLD_HEIGHT;
+    const ruins = ruinsForChunk(
+      this.seed,
+      Math.floor(baseX / CS),
+      Math.floor(baseZ / CS),
+      CS,
+      4,
+    );
+    for (const ruin of ruins) {
+      // Altura de superficie en el ancla (puede estar en otro chunk: aproximar por altura local).
+      const ax = ruin.x - baseX;
+      const az = ruin.z - baseZ;
+      const surface =
+        ax >= 0 && ax < CS && az >= 0 && az < CS
+          ? heights[az * CS + ax]
+          : this.heightAt(ruin.x, ruin.z);
+      if (surface <= SEA_LEVEL + 1) continue;
+      const parts = ruinBlocks(ruin);
+      for (const p of parts) {
+        const wx = ruin.x + p.dx;
+        const wz = ruin.z + p.dz;
+        const lx = wx - baseX;
+        const lz = wz - baseZ;
+        if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+        const wy = surface + p.dy;
+        if (wy < 1 || wy >= H - 2) continue;
+        const id = blockByName(p.block)?.id;
+        if (id == null) continue;
+        const i = idx(lx, wy, lz);
+        const cur = blocks[i];
+        if (cur === B.bedrock || cur === B.water || cur === B.lava) continue;
+        blocks[i] = id;
+      }
+    }
   }
 
   _biomeInfo(biomeId, B) {

@@ -82,6 +82,12 @@ import {
   LISTEN_MAX_SECONDS,
 } from "../gameplay/Listen.js";
 import { ListenRenderer } from "../rendering/ListenRenderer.js";
+import {
+  nearestRuin,
+  ruinsNear,
+  RUIN_READ_RADIUS,
+  codexEntries,
+} from "../gameplay/ruins.js";
 import { EventBus } from "../story/EventBus.js";
 import {
   DaysClock,
@@ -184,6 +190,7 @@ export class Game {
     this._comfortTick = 0;
     this._comfortMax = 0;
     this._compassTick = 0;
+    this._ruinTick = 0;
     this._deathPos = null;
     this._deathRope = null;
     this._ropeRef = null;
@@ -343,6 +350,7 @@ export class Game {
     this._comfortTick = 0;
     this._comfortMax = this.story.decisions.hogar;
     this._compassTick = 0;
+    this._ruinTick = 0;
     this._deathPos = null;
     this._deathRope = null;
     this._ropeRef = null;
@@ -830,9 +838,19 @@ export class Game {
       this.hud.setCompass?.(null);
       return;
     }
+    // Ruina no leída cercana: la brújula vibra (eco).
+    const ruin = nearestRuin(this.seed, p.pos, 160);
+    const unreadRuin =
+      ruin && !this.story.ruinsRead.includes(ruin.id) ? ruin : null;
+
     const near = nearVeins(this.world, p.pos.x, p.pos.y, p.pos.z, 24, 1)[0];
     if (!near) {
-      this.hud.setCompass?.("Brújula de veta · sin vetas a 24 m");
+      if (unreadRuin) {
+        const d = Math.round(unreadRuin.distance);
+        this.hud.setCompass?.(`Brújula de veta · vibra (eco a ${d} m)`);
+      } else {
+        this.hud.setCompass?.("Brújula de veta · sin vetas a 24 m");
+      }
       return;
     }
     const dx = near.x + 0.5 - p.pos.x,
@@ -846,7 +864,8 @@ export class Game {
     const arrows = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
     const idx = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
     const dist = Math.round(Math.hypot(dx, dy, dz));
-    this.hud.setCompass?.(`Brújula de veta ${arrows[idx]} ${dist} m`);
+    const vib = unreadRuin && unreadRuin.distance < 80 ? " · vibra" : "";
+    this.hud.setCompass?.(`Brújula de veta ${arrows[idx]} ${dist} m${vib}`);
   }
 
   // ---------------------------------------------------------------- muerte
@@ -1247,6 +1266,27 @@ export class Game {
           this.events.emit("faro_comodidades", { count: info.count });
         if (info.all) this.story.flags.faro_completo = true;
       }
+    }
+
+    this._ruinTick += dt;
+    if (this._ruinTick >= 0.8) {
+      this._ruinTick = 0;
+      this._updateRuins(p);
+    }
+  }
+
+  /** Lectura de ruinas: al acercarse vibra la brújula y se añade al Códice. */
+  _updateRuins(p) {
+    const near = ruinsNear(this.seed, p.pos, RUIN_READ_RADIUS);
+    for (const r of near) {
+      if (this.story.ruinsRead.includes(r.id)) continue;
+      this.events.emit("ruina_leida", {
+        id: r.id,
+        name: r.name,
+        layer: r.layer,
+      });
+      this.hud.toast(`Ruina: ${r.name}`);
+      this.audio?.play("discover");
     }
   }
 

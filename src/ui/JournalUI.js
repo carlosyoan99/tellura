@@ -7,6 +7,7 @@ import {
   taskProgress,
   taskReward,
 } from "../story/Journal.js";
+import { codexEntries } from "../gameplay/ruins.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -38,6 +39,7 @@ export class JournalUI {
     this.weekly = $("journal-weekly");
     this.milestonesEl = $("journal-milestones");
     this.bestiary = $("journal-bestiary");
+    this.codex = $("journal-codex");
     this.closeBtn = $("journal-close");
     if (this.root)
       this.root.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -124,6 +126,34 @@ export class JournalUI {
     if (j.unlocks?.length) {
       const list = j.unlocks.map((u) => UNLOCK_LABEL[u] ?? u).join(" · ");
       this.bestiary.append(el("p", "j-sub", `Desbloqueos: ${list}.`));
+    }
+
+    if (this.codex) {
+      const entries = codexEntries(story.ruinsRead);
+      const read = entries.filter((e) => e.read).length;
+      this.codex.replaceChildren(
+        el("p", "j-sub", `Fragmentos: ${read}/${entries.length}.`),
+        ...entries.map((e) => {
+          const card = el("div", `j-card${e.read ? " done" : ""}`);
+          if (e.read) {
+            card.append(
+              el("strong", null, `${e.id}. ${e.name}`),
+              el("span", "j-tag", e.layer),
+              el("p", "j-desc", e.text),
+            );
+          } else {
+            card.append(
+              el("strong", null, `${e.id}. Fragmento perdido`),
+              el(
+                "p",
+                "j-desc",
+                "La brújula vibra cerca de las ruinas antiguas.",
+              ),
+            );
+          }
+          return card;
+        }),
+      );
     }
   }
 
