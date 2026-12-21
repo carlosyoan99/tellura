@@ -96,8 +96,8 @@ Estado: ✅ hecho · 🟡 parcial · ⬜ pendiente. «Hecho» significa que comp
 - **Mundo vivo:** sin partículas, sin cría/reproducción, sin clima/luna, sin fluidos dinámicos completos.
 - **Accesibilidad:** falta paletas daltonismo, subtítulos de audio, opciones de movimiento/fotosensibilidad y escala UI.
 - **Guardado/plataforma:** exportar/importar mundo JSON (`.tellura.json`) implementado (base); faltan flujos CI de release por bump de versión; Android no configurado.
-- **Accesibilidad (0.6):** base hecha (escala UI, subtítulos, paletas en canvas+HUD, movimiento reducido/fotosensible, remapeo configurable de Q/J/E con UI). Falta: remapeo completo, revisión lector de pantalla y pruebas manuales.
-- **Clima (0.6):** lluvia/nieve/niebla deterministas con partículas, niebla y audio. Falta: acumulación en suelo y efectos avanzados (relámpagos solo si pasan criterio fotosensible).
+- **Accesibilidad (0.6):** escala UI, subtítulos (toasts + eventos de audio), paletas en canvas+HUD, movimiento reducido/fotosensible, remapeo visual para acciones principales (Q/J/E/F2/F3/F11/G/F/H/B/R/T). Falta: revisión con lector de pantalla y prueba manual real.
+- **Clima (0.6):** lluvia/nieve/niebla deterministas con partículas, niebla y audio; acumulación de nieve en superficie (local, limitada) y relámpago suave desactivado en modo fotosensible/reduced-motion.
 - **Persistencia de entidades (decisión):** se guardan mobs/ítems cercanos al jugador (radio ~16 chunks) para rendimiento; entidades lejanas no persisten. Re-evaluar si se amplía radio o se añade persistencia por chunk.
 - **Calidad:** faltan pruebas de rendimiento/humos manuales guiados y verificación real en navegador/Tauri por el autor (incluye 0.4/0.5).
 
