@@ -65,8 +65,8 @@ const FRAG = /* glsl */ `
     float blk = clamp(vLight.y, 0.0, 1.0);
     float shade = vLight.z;
 
-    float skyCurve = pow(sky, 1.45) * uDay;
-    float blkCurve = pow(blk, 1.15);
+    float skyCurve = pow(sky, 1.4) * uDay;
+    float blkCurve = pow(blk, 0.95);
 
     // La luz de bloque (antorcha, farol, lava) parpadea muy sutilmente.
     float flick =
