@@ -2,6 +2,10 @@
 
 ## Capítulo I. Tellura, el cuerpo dormido
 
+> **Objetivo del capítulo:** Comprender la naturaleza viva de Tellura y la ley del Latido que rige toda la historia.  
+> **Términos clave:** Tellura; Latido; vetas; capas; escucha.
+
+
 ### I.1. Naturaleza de Tellura
 
 Antes de cualquier prospector, antes de cualquier Faro y antes de cualquier ruina, estaba Tellura.

@@ -2,6 +2,10 @@
 
 ## Capítulo VI. La fractura de las Semillas
 
+> **Objetivo del capítulo:** Explicar cómo y por qué el Corazón se partió en tres Semillas de Vena.  
+> **Términos clave:** fractura; Semillas de Vena; ritmo roto; consecuencias.
+
+
 ### VI.1. El momento de la ruptura (Era de la Ruptura, ciclo central)
 
 La fractura no fue una explosión visible desde la superficie. Fue algo peor: un cambio en el ritmo del mundo.

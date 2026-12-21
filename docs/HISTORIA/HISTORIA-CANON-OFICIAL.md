@@ -37,9 +37,50 @@ Las fechas de Tellura se registran por **eras** y **ciclos de veta**. Un ciclo d
 
 ---
 
+---
+
+## Sobre esta obra
+
+### Naturaleza del libro
+Este libro es la **crónica canónica** de Tellura: una historia oficial redactada para fijar con claridad el origen del mundo, los hechos que lo marcaron, la vida y descenso de Runa, y las consecuencias que sus decisiones dejaron abiertas. No es un resumen promocional ni una ficha técnica; es un libro de historia de mundo.
+
+### Método y fuentes
+La obra se construye a partir del canon establecido en los documentos base del proyecto (`HISTORIA.md` y `CRONICA.md`) y se armoniza con las decisiones de diseño cerradas. Cuando un hecho pertenece al diseño pero no debe revelarse dentro del juego base, se marca explícitamente como **canon reservado**.
+
+### Criterio de lectura
+- La narración sigue un **orden cronológico**.
+- Cada capítulo distingue causas, hechos y consecuencias.
+- Las fechas se expresan en **eras** y **ciclos de veta**, la medida histórica tradicional de Tellura.
+- Las citas entre comillas angulares (« ») conservan textos canónicos de ruinas, guardianes o del final.
+
+### Glosario de términos clave
+| Término | Significado |
+|---|---|
+| **Tellura** | Cuerpo antiguo y dormido cuyo interior late con energía cristalina. |
+| **Latido** | Pulso vital de Tellura; se percibe como vibración, luz y sonido. |
+| **Veta** | Raíz de energía cristalina que recorre la piedra. |
+| **Faro** | Estructura de luz, refugio y escucha construida por los prospectores. |
+| **Antiguos Prospectores** | Pueblos de oficio que aprendieron a escuchar Tellura y levantaron los Faros. |
+| **Corazón** | Fuente profunda del Latido, en el fondo del mundo. |
+| **Semilla de Vena** | Fragmento del ritmo del Corazón, partido en tres tras la fractura. |
+| **Guardián** | Antiguo transformado en custodia de una Semilla; combate, se rinde y permanece. |
+| **Runa** | Prospectora protagonista; nombre de oficio, no de nacimiento. |
+| **Brújula de veta** | Herramienta heredada que responde a vetas y resonancias profundas. |
+| **Códice** | Memoria reunida por Runa al leer las ruinas. |
+| **Altar del Latido** | Lugar donde las tres Semillas pueden volver a reunirse. |
+| **Recuerdo** | Evento final: el Corazón no despierta, recuerda cómo latir. |
+| **Era / Ciclo de veta** | Sistema de datación histórica de Tellura. |
+| **Tellus Primigenia** | Cuerpo apagado de origen de los Antiguos. **Canon reservado**. |
+
+
+
 # Primera parte — El mundo antes de Runa
 
 ## Capítulo I. Tellura, el cuerpo dormido
+
+> **Objetivo del capítulo:** Comprender la naturaleza viva de Tellura y la ley del Latido que rige toda la historia.  
+> **Términos clave:** Tellura; Latido; vetas; capas; escucha.
+
 
 ### I.1. Naturaleza de Tellura
 
@@ -80,6 +121,10 @@ La naturaleza viva de Tellura define el límite moral de toda su historia. El mu
 
 ## Capítulo II. La diáspora de Tellus Primigenia
 
+> **Objetivo del capítulo:** Explicar el origen reservado de los Antiguos y la razón de su vínculo con mundos vivos.  
+> **Términos clave:** Tellus Primigenia; diáspora; refugio; canon reservado.
+
+
 > **SOLO DISEÑO / NO REVELAR EN EL JUEGO BASE**  
 > Todo este capítulo pertenece al canon reservado. Ningún personaje, ruina, interfaz ni texto del juego base debe revelar su contenido.
 
@@ -114,6 +159,10 @@ Esa mezcla de cuidado y miedo fue la semilla de todo lo que ocurrió en la Era d
 ---
 
 ## Capítulo III. La Era de los Faros
+
+> **Objetivo del capítulo:** Narrar el nacimiento del oficio prospectivo y la construcción de los primeros Faros.  
+> **Términos clave:** Antiguos Prospectores; Faro; brújula; ritmo; lámpara.
+
 
 ### III.1. Los Antiguos Prospectores
 
@@ -174,6 +223,10 @@ La Era de los Faros dejó tres herencias:
 Sin Faros, nadie habría bajado tan lejos. Sin la pregunta del Corazón, nadie habría encontrado aquello que no debía ser forzado.
 
 ## Capítulo IV. La Era del Descenso
+
+> **Objetivo del capítulo:** Mostrar por qué el seguimiento del Latido condujo al descenso y al hallazgo del Corazón.  
+> **Términos clave:** descenso; Raíces; Mares Huecos; umbral; riesgo.
+
 
 ### IV.1. El llamado de la profundidad (EF tardío / tránsito a la Era del Descenso)
 
@@ -236,6 +289,10 @@ La pregunta era qué debía hacerse frente a ese latido.
 ---
 
 ## Capítulo V. Los tres que tocaron el Corazón
+
+> **Objetivo del capítulo:** Detallar las tres decisiones frente al Corazón y su transformación en custodias.  
+> **Términos clave:** Gólem de musgo; Tejedora madre; Coloso de cuarzo; umbral; sueño; fuerza.
+
 
 ### V.1. El Corazón
 
@@ -367,6 +424,10 @@ Solo la tercera rompió el Corazón. Pero las tres dejaron huella.
 
 ## Capítulo VI. La fractura de las Semillas
 
+> **Objetivo del capítulo:** Explicar cómo y por qué el Corazón se partió en tres Semillas de Vena.  
+> **Términos clave:** fractura; Semillas de Vena; ritmo roto; consecuencias.
+
+
 ### VI.1. El momento de la ruptura (Era de la Ruptura, ciclo central)
 
 La fractura no fue una explosión visible desde la superficie. Fue algo peor: un cambio en el ritmo del mundo.
@@ -408,6 +469,10 @@ La historia posterior de Tellura nace de esta consecuencia: el mundo no necesita
 
 ## Capítulo VII. El Sueño de los Antiguos
 
+> **Objetivo del capítulo:** Describir el destino de los Antiguos y la nueva condición del mundo.  
+> **Términos clave:** Sueño de los Antiguos; vetas; memoria; soledad habitada.
+
+
 ### VII.1. El agotamiento (Era de la Ruptura, ciclos tardíos)
 
 La ruptura dejó a los Antiguos sin fuerza. No solo por el desastre físico del Corazón, sino por el peso de haber presenciado —o causado— la fractura de un mundo vivo.
@@ -443,6 +508,10 @@ No hay ciudades esperando a Runa. No hay maestros que le expliquen qué hacer. P
 ---
 
 ## Capítulo VIII. La Era de los Ecos
+
+> **Objetivo del capítulo:** Registrar el largo periodo en que la historia sobrevivió solo como eco y ruina.  
+> **Términos clave:** Era de los Ecos; ruinas; brújula; prospectores anónimos.
+
 
 ### VIII.1. El largo silencio
 
@@ -480,6 +549,10 @@ La Era de los Ecos convirtió la historia en arqueología. Cuando Runa llega, no
 ---
 
 ## Capítulo IX. La última lámpara
+
+> **Objetivo del capítulo:** Relatar la decisión del prospector anónimo que dejó la brújula y la advertencia final.  
+> **Términos clave:** última lámpara; brújula de veta; advertencia; decisión.
+
 
 ### IX.1. El prospector anónimo (Era de los Ecos, ciclos finales)
 
@@ -531,6 +604,10 @@ La Era de los Ecos no terminó con una respuesta. Terminó con una herencia.
 
 ## Capítulo X. Runa hereda la brújula
 
+> **Objetivo del capítulo:** Presentar a Runa, su oficio, su herencia y la creencia inicial que mueve su viaje.  
+> **Términos clave:** Runa; oficio; origen abierto; brújula; Despertar el Corazón.
+
+
 ### X.1. La llegada
 
 La Era de Runa comienza cuando una prospectora llega a los Altos de Tellura llevando —o encontrando muy pronto— la brújula de veta del prospector de la última lámpara.
@@ -578,6 +655,10 @@ Esta frase contiene toda su diferencia respecto a la violencia extractiva: baja,
 ---
 
 ## Capítulo XI. La primera noche en los Altos
+
+> **Objetivo del capítulo:** Contar la llegada de Runa a los Altos y la formación de su primer vínculo con Tellura.  
+> **Términos clave:** Altos; Faro; primera noche; escucha; ruinas.
+
 
 ### XI.1. Supervivencia y orientación (Era de Runa, primer ciclo)
 
@@ -632,6 +713,10 @@ Los Altos convirtieron a Runa en heredera. Aún no conocía la fractura ni el Co
 ---
 
 ## Capítulo XII. Las Raíces y la vigilia del musgo
+
+> **Objetivo del capítulo:** Narrar el primer descenso profundo, el encuentro con el Gólem y la primera Semilla.  
+> **Términos clave:** Raíces; grieta del musgo; ofrenda; rendición; Semilla I.
+
 
 ### XII.1. El umbral subterráneo
 
@@ -695,6 +780,10 @@ Las Raíces dieron a Runa la primera Semilla y la primera lección grave: la tie
 
 ## Capítulo XIII. Los Mares Huecos y el sueño que responde
 
+> **Objetivo del capítulo:** Narrar el paso por los Mares Huecos, el encuentro con la Tejedora y la segunda Semilla.  
+> **Términos clave:** Mares Huecos; embarcadero; paciencia; rendición; Semilla II.
+
+
 ### XIII.1. El cambio de ritmo
 
 Después de las Raíces, Runa descendió a los Mares Huecos.
@@ -750,6 +839,10 @@ Los Mares Huecos dieron a Runa la segunda Semilla y una certeza más: el Corazó
 ---
 
 ## Capítulo XIV. El Corazón y la culpa del fuego
+
+> **Objetivo del capítulo:** Narrar el descenso al Corazón, la última lámpara y el encuentro con el Coloso.  
+> **Términos clave:** Corazón; última lámpara; culpa; rendición; Semilla III.
+
 
 ### XIV.1. El descenso final
 
@@ -815,6 +908,10 @@ El Corazón dejó de ser un destino abstracto. Runa tenía las tres Semillas y l
 
 ## Capítulo XV. El Altar del Latido
 
+> **Objetivo del capítulo:** Relatar el acto final en el Altar y la corrección de la creencia inicial de Runa.  
+> **Términos clave:** Altar del Latido; silencio; recuerdo; verdad final.
+
+
 ### XV.1. La última cámara
 
 El Altar del Latido se encontraba en lo más profundo del mundo.
@@ -869,6 +966,10 @@ Tellura recordó.
 
 ## Capítulo XVI. El mundo que recuerda
 
+> **Objetivo del capítulo:** Describir las consecuencias inmediatas del recuerdo y el estado del mundo abierto.  
+> **Términos clave:** modo abierto; soledad habitada; continuidad; oficio.
+
+
 ### XVI.1. El modo abierto
 
 Después del recuerdo del Corazón, la historia no se cerró. Se abrió.
@@ -901,6 +1002,10 @@ El mundo ya no necesitaba un despertar forzado. Necesitaba presencia, cuidado y 
 
 ## Capítulo XVII. Los futuros de Runa
 
+> **Objetivo del capítulo:** Exponer cómo las huellas de Runa condicionan sus posibles futuros.  
+> **Términos clave:** huellas; epílogos; Farera; Escucha; Sembradora; Última Prospectora; Durmiente.
+
+
 ### XVII.1. La historia después de la historia
 
 El recuerdo del Corazón no fijó un único destino para Runa. Fijó, en cambio, un punto de partida nuevo.
@@ -912,31 +1017,37 @@ No hay futuros buenos ni malos. No hay castigo por haber elegido un camino disti
 ### XVII.2. Las huellas
 
 #### La Escucha
+
 Runa pudo detenerse muchas veces a escuchar la piedra, volver a las ruinas y dejar que los ecos le enseñaran. Esa huella hizo más clara la memoria del mundo. Donde otros oían solo vibración, ella empezó a distinguir restos de sentido.
 
 **Consecuencia:** el mundo se volvió más legible. Las memorias antiguas encontraron en ella una oyente capaz.
 
 #### La Red de Faros
+
 Runa pudo construir y encender Faros, no como marcas egoístas, sino como una red de regreso. Cada Faro encendido fue una promesa para quien viniera después.
 
 **Consecuencia:** la profundidad dejó de ser solo abismo. Se convirtió en territorio recorrido.
 
 #### El Vínculo
+
 Runa pudo tratar a las criaturas no como obstáculos, sino como parte de la vida de Tellura. Cuidar, observar, seguir, alimentar y dejar pasar también fueron formas de avanzar.
 
 **Consecuencia:** el mundo respondió con compañía. La vida dejó de sentirse enemiga.
 
 #### El Códice
+
 Runa pudo leer las cinco ruinas y conservar su memoria. Al hacerlo, no solo entendió mejor su viaje: preservó la voz de los Antiguos.
 
 **Consecuencia:** la historia no volvió a perderse del todo. La memoria se convirtió en herramienta.
 
 #### El Hogar
+
 Runa pudo convertir un Faro en refugio completo. No para encerrarse, sino para demostrar que en un mundo profundo también cabe la ternura práctica del descanso.
 
 **Consecuencia:** otros viajeros, algún día, tendrían un lugar donde no empezar desde cero.
 
 #### El modo del Latido
+
 Runa también eligió cómo vivir el pulso del mundo: con cautela o con riesgo. Esa elección no definió su valor moral. Definió el tono de su viaje.
 
 **Consecuencia:** el mismo mundo pudo ser vivido como expedición serena o como desafío intenso.
@@ -944,6 +1055,7 @@ Runa también eligió cómo vivir el pulso del mundo: con cautela o con riesgo. 
 ### XVII.3. Los epílogos
 
 #### La Farera
+
 Si la huella más fuerte de Runa fue el hogar y la red de Faros, su futuro fue quedarse.
 
 Runa se convirtió en guardiana de luces. Mantuvo encendidos los Faros, reparó caminos y dejó señales para quienes despertaran después. Su grandeza no estuvo en ir más lejos, sino en hacer posible el regreso.
@@ -951,6 +1063,7 @@ Runa se convirtió en guardiana de luces. Mantuvo encendidos los Faros, reparó 
 La consecuencia de este futuro es clara: Tellura se volvió navegable. Nadie tendría que bajar completamente a ciegas.
 
 #### La que Escucha
+
 Si la huella más fuerte fue la escucha y la memoria, Runa permaneció cerca del Corazón.
 
 No como dueña del lugar, sino como intérprete de ecos. Aprendió a distinguir las capas del pulso, a reconocer la diferencia entre un temblor y un recuerdo. Su vida se volvió una larga conversación con la piedra.
@@ -958,6 +1071,7 @@ No como dueña del lugar, sino como intérprete de ecos. Aprendió a distinguir 
 La consecuencia de este futuro es sutil: el mundo ganó una conciencia atenta. Lo que antes era ruido empezó a tener sentido.
 
 #### La Sembradora
+
 Si la huella más fuerte fue el vínculo con la vida, Runa volvió a la superficie.
 
 No regresó vacía. Llevó consigo semillas, hábitos de cuidado y la certeza de que el mundo podía florecer sin ser forzado. Donde antes había solo descenso, empezó a haber jardines, pasos amables y refugios vivos.
@@ -965,6 +1079,7 @@ No regresó vacía. Llevó consigo semillas, hábitos de cuidado y la certeza de
 La consecuencia de este futuro es generosa: la superficie dejó de ser solo el comienzo del viaje y se convirtió en parte de la sanación.
 
 #### La Última Prospectora
+
 Si ninguna huella dominó a las demás, Runa tomó el camino más simple y más antiguo.
 
 Dejó la brújula en el punto de inicio. No como abandono, sino como continuidad. Se marchó como llegó, sin ceremonia, dejando atrás la posibilidad de que otro repitiera el viaje.
@@ -972,6 +1087,7 @@ Dejó la brújula en el punto de inicio. No como abandono, sino como continuidad
 La consecuencia de este futuro es silenciosa pero poderosa: la historia no se cerró. Se dejó lista.
 
 #### La Durmiente
+
 Existe un último futuro, reservado a una era posterior.
 
 En él, Runa puede pedir permiso al Corazón Semilla y dormirse dentro de Tellura. No sería una muerte ni una desaparición. Sería la aceptación final del oficio: pasar de leer las marcas a formar parte de ellas.
@@ -981,6 +1097,10 @@ La consecuencia de este futuro es profunda: el Latido ganaría un nuevo pulso y 
 ---
 
 ## Capítulo XVIII. Los misterios que permanecen
+
+> **Objetivo del capítulo:** Cerrar la crónica con los misterios pendientes y los límites del canon reservado.  
+> **Términos clave:** misterios; grieta de memoria; expansión reservada; canon.
+
 
 ### XVIII.1. Lo que el recuerdo no explicó
 
@@ -1009,18 +1129,22 @@ La grieta no es una puerta común. No responde a la fuerza ni a la prisa. Es una
 El futuro de Tellura se abre en cuatro grandes preguntas.
 
 #### El Sueño
+
 ¿Qué pasó aquí de verdad?  
 Una historia futura puede adentrarse en las memorias antiguas y permitir recorrer lo que quedó grabado en la piedra.
 
 #### Otras Telluras
+
 ¿Estamos solos?  
 La red de Faros y la brújula pueden convertirse en instrumentos de sintonía con otros cuerpos lejanos.
 
 #### El Vacío
+
 ¿Qué hay fuera?  
 Entre Tellura y otros posibles cuerpos puede existir un espacio de fragmentos, silencio y deriva.
 
 #### El Origen
+
 ¿De dónde vinieron los Antiguos?  
 La respuesta conduce a Tellus Primigenia y a la elección final reservada: volver, encender una Tellura muerta o pedir permiso para dormirse dentro.
 
@@ -1034,63 +1158,66 @@ Las historias futuras deben nacer de lo que Runa hizo. No pueden contradecir el 
 
 ## Anexo A. Libro de revelaciones
 
-| # | Verdad | Cómo se descubre | Estado |
-|---|---|---|---|
-| 1 | Hubo prospectores antes que Runa. | Ruinas de los Altos. | Explícita |
-| 2 | La piedra tiene un ritmo que se puede escuchar. | Segunda ruina y la práctica de escuchar la piedra. | Explícita |
-| 3 | Alguien halló el Corazón y se quedó en el umbral. | Ruina de las Raíces y el Gólem de musgo. | Sugerida |
-| 4 | El Corazón se forzó y su ritmo se partió en tres. | Ruina del Corazón y el Coloso de cuarzo. | Explícita |
-| 5 | Los guardianes fueron Antiguos. | Frases de los guardianes y restos de las ruinas. | Sugerida (se confirma en la expansión) |
-| 6 | Las vetas podrían guardar memoria. | Ecos al escuchar cerca de ruinas. | Ambigua: nunca se confirma en el juego base |
-| 7 | El Latido es el esfuerzo de los dormidos. | Línea final del Altar. | Sugerida |
-| 8 | La brújula perteneció a otro prospector. | Ruina de la última lámpara. | Explícita |
-| 9 | De dónde vinieron los Antiguos. | — | Reservada para la expansión |
-| 10 | Quién es Runa realmente. | — | Deliberadamente abierta |
+| #   | Verdad                                            | Cómo se descubre                                   | Estado                                      |
+| --- | ------------------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
+| 1   | Hubo prospectores antes que Runa.                 | Ruinas de los Altos.                               | Explícita                                   |
+| 2   | La piedra tiene un ritmo que se puede escuchar.   | Segunda ruina y la práctica de escuchar la piedra. | Explícita                                   |
+| 3   | Alguien halló el Corazón y se quedó en el umbral. | Ruina de las Raíces y el Gólem de musgo.           | Sugerida                                    |
+| 4   | El Corazón se forzó y su ritmo se partió en tres. | Ruina del Corazón y el Coloso de cuarzo.           | Explícita                                   |
+| 5   | Los guardianes fueron Antiguos.                   | Frases de los guardianes y restos de las ruinas.   | Sugerida (se confirma en la expansión)      |
+| 6   | Las vetas podrían guardar memoria.                | Ecos al escuchar cerca de ruinas.                  | Ambigua: nunca se confirma en el juego base |
+| 7   | El Latido es el esfuerzo de los dormidos.         | Línea final del Altar.                             | Sugerida                                    |
+| 8   | La brújula perteneció a otro prospector.          | Ruina de la última lámpara.                        | Explícita                                   |
+| 9   | De dónde vinieron los Antiguos.                   | —                                                  | Reservada para la expansión                 |
+| 10  | Quién es Runa realmente.                          | —                                                  | Deliberadamente abierta                     |
 
 ## Anexo B. Las cinco ruinas
 
-| Ruina | Capa | Texto |
-|---|---|---|
-| El primer Faro | Altos | «Encendimos este Faro para oír hasta dónde llegaba la tierra. Llegaba más hondo que cualquier cuerda. Dejamos la lámpara lista: quien baje, que no baje con prisa». |
-| Cuaderno de escucha | Altos | «Pegué la oreja a la piedra tres noches seguidas. No es un temblor: es un ritmo. Cada vez que lo cuento, mis compañeros bajan la voz». |
-| La grieta del musgo | Raíces | «El primero que encontró el Corazón no volvió a hablarnos: volvió a escuchar. Se quedó en el umbral para que nadie bajara a la carrera». |
-| El embarcadero | Mares Huecos | «El agua repite el pulso con retraso. Hay quien jura que contesta. Aprendimos a callar para que terminara la frase». |
-| La última lámpara | Corazón | «No lo despertamos: lo forzamos, y se partió en tres ritmos. Si estás leyendo esto, la brújula te trajo a mí. No te pido que me despiertes. Te pido que decidas». |
+| Ruina               | Capa         | Texto                                                                                                                                                               |
+| ------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| El primer Faro      | Altos        | «Encendimos este Faro para oír hasta dónde llegaba la tierra. Llegaba más hondo que cualquier cuerda. Dejamos la lámpara lista: quien baje, que no baje con prisa». |
+| Cuaderno de escucha | Altos        | «Pegué la oreja a la piedra tres noches seguidas. No es un temblor: es un ritmo. Cada vez que lo cuento, mis compañeros bajan la voz».                              |
+| La grieta del musgo | Raíces       | «El primero que encontró el Corazón no volvió a hablarnos: volvió a escuchar. Se quedó en el umbral para que nadie bajara a la carrera».                            |
+| El embarcadero      | Mares Huecos | «El agua repite el pulso con retraso. Hay quien jura que contesta. Aprendimos a callar para que terminara la frase».                                                |
+| La última lámpara   | Corazón      | «No lo despertamos: lo forzamos, y se partió en tres ritmos. Si estás leyendo esto, la brújula te trajo a mí. No te pido que me despiertes. Te pido que decidas».   |
 
 ## Anexo C. Los tres guardianes
 
-| Guardián | Capa | Quién fue | Ofrenda | Semilla |
-|---|---|---|---|---|
-| Gólem de musgo | Raíces | El que halló el Corazón | 1 farol de cristal + 6 polvo de espora | Primera Semilla de Vena |
-| Tejedora madre | Mares Huecos | La que escuchó dormir al Corazón | 8 hilo + 1 lumita | Segunda Semilla de Vena |
-| Coloso de cuarzo | Corazón | El que quiso forzar el Corazón | 4 fragmento de cuarzo + 3 esencia de raíz + 1 telurita | Tercera Semilla de Vena |
+| Guardián         | Capa         | Quién fue                        | Ofrenda                                                | Semilla                 |
+| ---------------- | ------------ | -------------------------------- | ------------------------------------------------------ | ----------------------- |
+| Gólem de musgo   | Raíces       | El que halló el Corazón          | 1 farol de cristal + 6 polvo de espora                 | Primera Semilla de Vena |
+| Tejedora madre   | Mares Huecos | La que escuchó dormir al Corazón | 8 hilo + 1 lumita                                      | Segunda Semilla de Vena |
+| Coloso de cuarzo | Corazón      | El que quiso forzar el Corazón   | 4 fragmento de cuarzo + 3 esencia de raíz + 1 telurita | Tercera Semilla de Vena |
 
 ## Anexo D. Las frases de los guardianes
 
 ### Gólem de musgo
+
 - **Primera vez:** «Recuerdo la tierra antes del primer paso. Tómala con cuidado: es lo único que no se repone».
 - **Si Runa vuelve:** «Vuelves. La tierra también».
 
 ### Tejedora madre
+
 - **Primera vez:** «Escuché al sueño y el sueño me escuchó. Llévate su ritmo; que no se te enrede».
 - **Si Runa vuelve:** «Aún guardo el eco de tu pisada».
 
 ### Coloso de cuarzo
+
 - **Primera vez:** «Quise que latiera a mi paso. Aprende de mi error: el fuego no se manda».
 - **Si Runa vuelve:** «No me pidas perdón. Pídeselo a él, cuando lata».
 
 ## Anexo E. Línea temporal canónica
 
-| Era | Hecho canónico | Resultado |
-|---|---|---|
-| Era anterior a la memoria | Los Antiguos parten de Tellus Primigenia. *(reservado)* | Tellura se convierte en refugio. |
-| Era de los Faros | Los Antiguos aprenden a escuchar el Latido y levantan Faros. | Nace el oficio prospectivo. |
-| Era del Descenso | Siguen el Latido hasta el Corazón. | Se descubre el origen del pulso. |
-| Era de la Ruptura | El tercero fuerza el Corazón y el ritmo se parte en tres. | Nacen las tres Semillas de Vena. |
-| Era del Sueño | Los Antiguos se duermen dentro de las vetas. | El Latido pasa a ser el esfuerzo de los dormidos. |
-| Era de los Ecos | Ruinas y brújulas pasan entre prospectores anónimos. | La historia sobrevive en fragmentos. |
-| Era de Runa | Runa hereda la brújula y reúne las Semillas. | El Corazón recuerda cómo latir. |
-| Era del Recuerdo | El mundo queda abierto y habitado por memoria. | El futuro depende de las huellas de Runa. |
+| Era                       | Hecho canónico                                               | Resultado                                         |
+| ------------------------- | ------------------------------------------------------------ | ------------------------------------------------- |
+| Era anterior a la memoria | Los Antiguos parten de Tellus Primigenia. _(reservado)_      | Tellura se convierte en refugio.                  |
+| Era de los Faros          | Los Antiguos aprenden a escuchar el Latido y levantan Faros. | Nace el oficio prospectivo.                       |
+| Era del Descenso          | Siguen el Latido hasta el Corazón.                           | Se descubre el origen del pulso.                  |
+| Era de la Ruptura         | El tercero fuerza el Corazón y el ritmo se parte en tres.    | Nacen las tres Semillas de Vena.                  |
+| Era del Sueño             | Los Antiguos se duermen dentro de las vetas.                 | El Latido pasa a ser el esfuerzo de los dormidos. |
+| Era de los Ecos           | Ruinas y brújulas pasan entre prospectores anónimos.         | La historia sobrevive en fragmentos.              |
+| Era de Runa               | Runa hereda la brújula y reúne las Semillas.                 | El Corazón recuerda cómo latir.                   |
+| Era del Recuerdo          | El mundo queda abierto y habitado por memoria.               | El futuro depende de las huellas de Runa.         |
 
 ## Anexo F. Reglas de canon inmutables
 
@@ -1106,6 +1233,43 @@ Las historias futuras deben nacer de lo que Runa hizo. No pueden contradecir el 
 10. **Los guardianes se rinden, no mueren.** Después de rendirse, pueden ser consultados.
 11. **El origen de Runa permanece abierto.** Su nombre no revela de dónde vino.
 12. **Tellus Primigenia no se revela en el juego base.** Es canon reservado de diseño.
+
+
+## Anexo H. Índice de figuras, lugares y artefactos
+
+### Figuras
+- **Runa** — Prospectora protagonista; heredera de la brújula de veta.
+- **Los Antiguos Prospectores** — Pueblo de oficio que escuchó Tellura y levantó los Faros.
+- **El que halló el Corazón** — Antiguo que se quedó en el umbral; luego Gólem de musgo.
+- **La que escuchó dormir al Corazón** — Antigua de los Mares Huecos; luego Tejedora madre.
+- **El que quiso forzarlo** — Antiguo que partió el ritmo; luego Coloso de cuarzo.
+- **El prospector de la última lámpara** — Figura anónima que dejó la brújula y la advertencia.
+
+### Lugares
+- **Tellura** — Cuerpo vivo dormido.
+- **Altos** — Superficie; puerta del mundo.
+- **Raíces** — Primer estrato profundo; umbral de la vigilia.
+- **Mares Huecos** — Cavernas inundadas; dominio del sueño y el eco.
+- **Corazón** — Fondo del mundo; fuente del Latido.
+- **Altar del Latido** — Cámara final donde se reúnen las Semillas.
+
+### Artefactos y símbolos
+- **Brújula de veta** — Herencia de oficio; señala vetas y resonancias.
+- **Faro** — Luz, refugio, escucha y orientación.
+- **Semillas de Vena** — Tres fragmentos del ritmo roto.
+- **Ruinas** — Memoria escrita de los Antiguos.
+- **Códice** — Registro reunido por Runa.
+- **Yunque de vetas** — Obra revelada por la memoria completa de las ruinas.
+- **Grieta de memoria** — Señal reservada que aparece tras el recuerdo.
+
+## Anexo I. Nota sobre datación
+
+La cronología de Tellura no usa años solares humanos. El libro emplea **eras** (grandes periodos históricos) y **ciclos de veta** (intervalos entre pulsos mayores percibidos por los prospectores).
+
+- **Era:** marco histórico amplio definido por un cambio estructural del mundo.
+- **Ciclo de veta:** unidad narrativa de tiempo; útil para secuencias próximas, aproximada en periodos antiguos.
+- **Datación aproximada:** se usa cuando la memoria se perdió durante el Sueño o la Era de los Ecos.
+- **Causa de incertidumbre:** los Antiguos no dejaron calendario unificado y la Era de los Ecos borró nombres y fechas.
 
 ## Anexo G. Frase final canónica
 

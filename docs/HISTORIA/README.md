@@ -7,7 +7,7 @@
 ## Índice
 
 ### Prefacio
-- [Nota de canon y cronología general](00-indice-y-nota-canon.md)
+- [Nota de canon, cronología y glosario](00-indice-y-nota-canon.md)
 
 ### Primera parte — El mundo antes de Runa
 - [Capítulo I. Tellura, el cuerpo dormido](01-capitulo-i-tellura-el-cuerpo-dormido.md)
@@ -31,8 +31,8 @@
 - [Capítulo XVII. Los futuros de Runa](17-capitulo-xvii-los-futuros-de-runa.md)
 - [Capítulo XVIII. Los misterios que permanecen](18-capitulo-xviii-los-misterios-que-permanecen.md)
 
-### Anexos
-- [Anexos canónicos (completo)](90-anexos.md)
+### Tercera parte — Anexos canónicos
+- [Anexos (compilado)](90-anexos.md)
 - [Anexo A. Libro de revelaciones](90-anexo-a-libro-de-revelaciones.md)
 - [Anexo B. Las cinco ruinas](90-anexo-b-las-cinco-ruinas.md)
 - [Anexo C. Los tres guardianes](90-anexo-c-los-tres-guardianes.md)
@@ -40,3 +40,9 @@
 - [Anexo E. Línea temporal canónica](90-anexo-e-linea-temporal-canonica.md)
 - [Anexo F. Reglas de canon inmutables](90-anexo-f-reglas-de-canon-inmutables.md)
 - [Anexo G. Frase final canónica](90-anexo-g-frase-final-canonica.md)
+- [Anexo H. Índice de figuras, lugares y artefactos](90-anexo-h-indice-de-figuras-lugares-y-artefactos.md)
+- [Anexo I. Nota sobre datación](90-anexo-i-nota-sobre-datacion.md)
+
+### Edición completa
+- [Libro completo (Markdown)](HISTORIA-CANON-OFICIAL.md)
+- [Libro completo (PDF)](HISTORIA-CANON-OFICIAL.pdf)

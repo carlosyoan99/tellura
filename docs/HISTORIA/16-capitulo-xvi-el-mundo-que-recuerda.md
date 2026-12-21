@@ -2,6 +2,10 @@
 
 ## Capítulo XVI. El mundo que recuerda
 
+> **Objetivo del capítulo:** Describir las consecuencias inmediatas del recuerdo y el estado del mundo abierto.  
+> **Términos clave:** modo abierto; soledad habitada; continuidad; oficio.
+
+
 ### XVI.1. El modo abierto
 
 Después del recuerdo del Corazón, la historia no se cerró. Se abrió.

@@ -2,6 +2,10 @@
 
 ## Capítulo XIII. Los Mares Huecos y el sueño que responde
 
+> **Objetivo del capítulo:** Narrar el paso por los Mares Huecos, el encuentro con la Tejedora y la segunda Semilla.  
+> **Términos clave:** Mares Huecos; embarcadero; paciencia; rendición; Semilla II.
+
+
 ### XIII.1. El cambio de ritmo
 
 Después de las Raíces, Runa descendió a los Mares Huecos.

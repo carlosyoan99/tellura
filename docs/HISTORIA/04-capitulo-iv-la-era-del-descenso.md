@@ -2,6 +2,10 @@
 
 ## Capítulo IV. La Era del Descenso
 
+> **Objetivo del capítulo:** Mostrar por qué el seguimiento del Latido condujo al descenso y al hallazgo del Corazón.  
+> **Términos clave:** descenso; Raíces; Mares Huecos; umbral; riesgo.
+
+
 ### IV.1. El llamado de la profundidad (EF tardío / tránsito a la Era del Descenso)
 
 No hubo decreto que iniciara el descenso. Hubo, en cambio, una acumulación de señales.

@@ -2,6 +2,10 @@
 
 ## Capítulo IX. La última lámpara
 
+> **Objetivo del capítulo:** Relatar la decisión del prospector anónimo que dejó la brújula y la advertencia final.  
+> **Términos clave:** última lámpara; brújula de veta; advertencia; decisión.
+
+
 ### IX.1. El prospector anónimo (Era de los Ecos, ciclos finales)
 
 En los últimos ciclos de la Era de los Ecos llegó un prospector distinto.

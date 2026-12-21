@@ -2,6 +2,10 @@
 
 ## Capítulo III. La Era de los Faros
 
+> **Objetivo del capítulo:** Narrar el nacimiento del oficio prospectivo y la construcción de los primeros Faros.  
+> **Términos clave:** Antiguos Prospectores; Faro; brújula; ritmo; lámpara.
+
+
 ### III.1. Los Antiguos Prospectores
 
 La Era de los Faros comenzó cuando los supervivientes de la diáspora dejaron de ser solo refugiados y se convirtieron en **Antiguos Prospectores**.

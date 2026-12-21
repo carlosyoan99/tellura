@@ -2,6 +2,10 @@
 
 ## Capítulo V. Los tres que tocaron el Corazón
 
+> **Objetivo del capítulo:** Detallar las tres decisiones frente al Corazón y su transformación en custodias.  
+> **Términos clave:** Gólem de musgo; Tejedora madre; Coloso de cuarzo; umbral; sueño; fuerza.
+
+
 ### V.1. El Corazón
 
 El Corazón de Tellura no era una máquina ni un objeto separado del mundo. Era la concentración más profunda del Latido: el lugar donde todas las vetas parecían converger.

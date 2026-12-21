@@ -2,6 +2,10 @@
 
 ## Capítulo XV. El Altar del Latido
 
+> **Objetivo del capítulo:** Relatar el acto final en el Altar y la corrección de la creencia inicial de Runa.  
+> **Términos clave:** Altar del Latido; silencio; recuerdo; verdad final.
+
+
 ### XV.1. La última cámara
 
 El Altar del Latido se encontraba en lo más profundo del mundo.

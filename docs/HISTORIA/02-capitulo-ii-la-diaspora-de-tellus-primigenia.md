@@ -2,6 +2,10 @@
 
 ## Capítulo II. La diáspora de Tellus Primigenia
 
+> **Objetivo del capítulo:** Explicar el origen reservado de los Antiguos y la razón de su vínculo con mundos vivos.  
+> **Términos clave:** Tellus Primigenia; diáspora; refugio; canon reservado.
+
+
 > **SOLO DISEÑO / NO REVELAR EN EL JUEGO BASE**  
 > Todo este capítulo pertenece al canon reservado. Ningún personaje, ruina, interfaz ni texto del juego base debe revelar su contenido.
 

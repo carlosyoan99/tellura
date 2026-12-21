@@ -2,6 +2,10 @@
 
 ## Capítulo VIII. La Era de los Ecos
 
+> **Objetivo del capítulo:** Registrar el largo periodo en que la historia sobrevivió solo como eco y ruina.  
+> **Términos clave:** Era de los Ecos; ruinas; brújula; prospectores anónimos.
+
+
 ### VIII.1. El largo silencio
 
 Entre el Sueño de los Antiguos y la llegada de Runa pasó mucho tiempo. No hay una cifra exacta. La historia de Tellura entra aquí en una era de duración incierta, medida no por reinos sino por capas de polvo, por Faros apagados y por ruinas hundidas.

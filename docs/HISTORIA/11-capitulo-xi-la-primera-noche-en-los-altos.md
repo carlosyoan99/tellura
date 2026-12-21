@@ -2,6 +2,10 @@
 
 ## Capítulo XI. La primera noche en los Altos
 
+> **Objetivo del capítulo:** Contar la llegada de Runa a los Altos y la formación de su primer vínculo con Tellura.  
+> **Términos clave:** Altos; Faro; primera noche; escucha; ruinas.
+
+
 ### XI.1. Supervivencia y orientación (Era de Runa, primer ciclo)
 
 Los primeros días de Runa en Tellura fueron de supervivencia.

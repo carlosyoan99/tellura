@@ -2,6 +2,10 @@
 
 ## Capítulo XIV. El Corazón y la culpa del fuego
 
+> **Objetivo del capítulo:** Narrar el descenso al Corazón, la última lámpara y el encuentro con el Coloso.  
+> **Términos clave:** Corazón; última lámpara; culpa; rendición; Semilla III.
+
+
 ### XIV.1. El descenso final
 
 El camino hacia el Corazón fue el más peligroso de todos.

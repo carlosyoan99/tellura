@@ -36,3 +36,38 @@ Ninguna parte de esta historia autoriza cinemáticas explicativas, pueblos con e
 Las fechas de Tellura se registran por **eras** y **ciclos de veta**. Un ciclo de veta es la medida tradicional usada por los prospectores: el intervalo entre dos grandes pulsos perceptibles del mundo. Los primeros ciclos no se conservaron con precisión; por eso los capítulos más antiguos usan datación aproximada.
 
 ---
+
+---
+
+## Sobre esta obra
+
+### Naturaleza del libro
+Este libro es la **crónica canónica** de Tellura: una historia oficial redactada para fijar con claridad el origen del mundo, los hechos que lo marcaron, la vida y descenso de Runa, y las consecuencias que sus decisiones dejaron abiertas. No es un resumen promocional ni una ficha técnica; es un libro de historia de mundo.
+
+### Método y fuentes
+La obra se construye a partir del canon establecido en los documentos base del proyecto (`HISTORIA.md` y `CRONICA.md`) y se armoniza con las decisiones de diseño cerradas. Cuando un hecho pertenece al diseño pero no debe revelarse dentro del juego base, se marca explícitamente como **canon reservado**.
+
+### Criterio de lectura
+- La narración sigue un **orden cronológico**.
+- Cada capítulo distingue causas, hechos y consecuencias.
+- Las fechas se expresan en **eras** y **ciclos de veta**, la medida histórica tradicional de Tellura.
+- Las citas entre comillas angulares (« ») conservan textos canónicos de ruinas, guardianes o del final.
+
+### Glosario de términos clave
+| Término | Significado |
+|---|---|
+| **Tellura** | Cuerpo antiguo y dormido cuyo interior late con energía cristalina. |
+| **Latido** | Pulso vital de Tellura; se percibe como vibración, luz y sonido. |
+| **Veta** | Raíz de energía cristalina que recorre la piedra. |
+| **Faro** | Estructura de luz, refugio y escucha construida por los prospectores. |
+| **Antiguos Prospectores** | Pueblos de oficio que aprendieron a escuchar Tellura y levantaron los Faros. |
+| **Corazón** | Fuente profunda del Latido, en el fondo del mundo. |
+| **Semilla de Vena** | Fragmento del ritmo del Corazón, partido en tres tras la fractura. |
+| **Guardián** | Antiguo transformado en custodia de una Semilla; combate, se rinde y permanece. |
+| **Runa** | Prospectora protagonista; nombre de oficio, no de nacimiento. |
+| **Brújula de veta** | Herramienta heredada que responde a vetas y resonancias profundas. |
+| **Códice** | Memoria reunida por Runa al leer las ruinas. |
+| **Altar del Latido** | Lugar donde las tres Semillas pueden volver a reunirse. |
+| **Recuerdo** | Evento final: el Corazón no despierta, recuerda cómo latir. |
+| **Era / Ciclo de veta** | Sistema de datación histórica de Tellura. |
+| **Tellus Primigenia** | Cuerpo apagado de origen de los Antiguos. **Canon reservado**. |

@@ -2,6 +2,10 @@
 
 ## Capítulo X. Runa hereda la brújula
 
+> **Objetivo del capítulo:** Presentar a Runa, su oficio, su herencia y la creencia inicial que mueve su viaje.  
+> **Términos clave:** Runa; oficio; origen abierto; brújula; Despertar el Corazón.
+
+
 ### X.1. La llegada
 
 La Era de Runa comienza cuando una prospectora llega a los Altos de Tellura llevando —o encontrando muy pronto— la brújula de veta del prospector de la última lámpara.

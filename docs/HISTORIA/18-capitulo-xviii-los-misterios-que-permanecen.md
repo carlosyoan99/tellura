@@ -2,6 +2,10 @@
 
 ## Capítulo XVIII. Los misterios que permanecen
 
+> **Objetivo del capítulo:** Cerrar la crónica con los misterios pendientes y los límites del canon reservado.  
+> **Términos clave:** misterios; grieta de memoria; expansión reservada; canon.
+
+
 ### XVIII.1. Lo que el recuerdo no explicó
 
 El recuerdo del Corazón resolvió la herida central, pero no agotó el misterio de Tellura.
@@ -29,18 +33,22 @@ La grieta no es una puerta común. No responde a la fuerza ni a la prisa. Es una
 El futuro de Tellura se abre en cuatro grandes preguntas.
 
 #### El Sueño
+
 ¿Qué pasó aquí de verdad?  
 Una historia futura puede adentrarse en las memorias antiguas y permitir recorrer lo que quedó grabado en la piedra.
 
 #### Otras Telluras
+
 ¿Estamos solos?  
 La red de Faros y la brújula pueden convertirse en instrumentos de sintonía con otros cuerpos lejanos.
 
 #### El Vacío
+
 ¿Qué hay fuera?  
 Entre Tellura y otros posibles cuerpos puede existir un espacio de fragmentos, silencio y deriva.
 
 #### El Origen
+
 ¿De dónde vinieron los Antiguos?  
 La respuesta conduce a Tellus Primigenia y a la elección final reservada: volver, encender una Tellura muerta o pedir permiso para dormirse dentro.
 

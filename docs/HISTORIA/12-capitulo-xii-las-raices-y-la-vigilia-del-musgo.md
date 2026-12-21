@@ -2,6 +2,10 @@
 
 ## Capítulo XII. Las Raíces y la vigilia del musgo
 
+> **Objetivo del capítulo:** Narrar el primer descenso profundo, el encuentro con el Gólem y la primera Semilla.  
+> **Términos clave:** Raíces; grieta del musgo; ofrenda; rendición; Semilla I.
+
+
 ### XII.1. El umbral subterráneo
 
 El descenso a las Raíces marcó el primer cambio verdadero de mundo.

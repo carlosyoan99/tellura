@@ -2,6 +2,10 @@
 
 ## Capítulo VII. El Sueño de los Antiguos
 
+> **Objetivo del capítulo:** Describir el destino de los Antiguos y la nueva condición del mundo.  
+> **Términos clave:** Sueño de los Antiguos; vetas; memoria; soledad habitada.
+
+
 ### VII.1. El agotamiento (Era de la Ruptura, ciclos tardíos)
 
 La ruptura dejó a los Antiguos sin fuerza. No solo por el desastre físico del Corazón, sino por el peso de haber presenciado —o causado— la fractura de un mundo vivo.
