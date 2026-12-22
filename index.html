@@ -175,46 +175,29 @@
 
         <section class="tab-panel" data-tab-panel="settings" hidden>
           <div class="settings-grid">
-            <label class="check"
-              ><input type="checkbox" id="opt-listen-toggle" /> Escuchar (Q):
-              mantener pulsado / alternar</label
-            >
+            <h3 class="settings-title">Vídeo</h3>
+            <label for="opt-render-distance">Distancia de render</label>
+            <div class="audio-opts">
+              <input type="range" id="opt-render-distance" min="2" max="12" step="1" value="6" />
+              <span id="opt-render-distance-val">6 chunks</span>
+            </div>
+            <label class="check"><input type="checkbox" id="opt-fps" /> Mostrar FPS</label>
+
+            <h3 class="settings-title">Audio</h3>
             <div class="audio-opts">
               <label for="opt-volume">Volumen</label>
-              <input
-                type="range"
-                id="opt-volume"
-                min="0"
-                max="100"
-                step="5"
-                value="70"
-              />
+              <input type="range" id="opt-volume" min="0" max="100" step="5" value="70" />
               <span id="opt-volume-val">70 %</span>
-              <label class="check"
-                ><input type="checkbox" id="opt-music" /> Música reactiva</label
-              >
             </div>
-            <label class="check"
-              ><input type="checkbox" id="opt-reduced-motion" /> Movimiento
-              reducido</label
-            >
-            <label class="check"
-              ><input type="checkbox" id="opt-photosensitive" /> Modo
-              fotosensible (menos destellos)</label
-            >
-            <label class="check"
-              ><input type="checkbox" id="opt-subtitles" /> Subtítulos/mensajes
-              de audio</label
-            >
+            <label class="check"><input type="checkbox" id="opt-music" /> Música reactiva</label>
+
+            <h3 class="settings-title">Accesibilidad y controles</h3>
+            <label class="check"><input type="checkbox" id="opt-listen-toggle" /> Escuchar (Q): alternar (en vez de mantener)</label>
+            <label class="check"><input type="checkbox" id="opt-reduced-motion" /> Movimiento reducido</label>
+            <label class="check"><input type="checkbox" id="opt-photosensitive" /> Modo fotosensible (menos destellos)</label>
+            <label class="check"><input type="checkbox" id="opt-subtitles" /> Subtítulos/mensajes de audio</label>
             <label for="opt-ui-scale">Escala UI</label>
-            <input
-              type="range"
-              id="opt-ui-scale"
-              min="85"
-              max="130"
-              step="5"
-              value="100"
-            />
+            <input type="range" id="opt-ui-scale" min="85" max="130" step="5" value="100" />
             <label for="opt-colorblind">Paleta</label>
             <select id="opt-colorblind">
               <option value="none">Normal</option>

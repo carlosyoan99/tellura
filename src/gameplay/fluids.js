@@ -262,15 +262,19 @@ export class FluidSimulator {
           supply = Math.max(supply, outgoing(ni));
         }
         if (supply <= 0) {
-          // Sin suministro confirmado: si hay borde descargado, conservamos el
-          // bloque (queda dormido) y seedChunkBorder lo reactivará al cargar.
-          if (unknownEdge) return;
-          this._set(world, x, y, z, 0, changes);
-          return;
+          if (unknownEdge) {
+            // Borde descargado: no borrar (puede estar alimentado fuera), pero
+            // seguir con caída/extensión para no congelar el flujo.
+            desired = null;
+          } else {
+            this._set(world, x, y, z, 0, changes);
+            return;
+          }
+        } else {
+          desired = liquidBlockId(kind, supply);
         }
-        desired = liquidBlockId(kind, supply);
       }
-      if (desired !== id) {
+      if (desired && desired !== id) {
         this._set(world, x, y, z, desired, changes);
         info = liquidInfo(desired);
       }

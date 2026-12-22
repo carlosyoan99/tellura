@@ -2271,7 +2271,23 @@ export class Game {
 
   _placeAtSurface(x, z) {
     const s = this.findSurface(x, z);
-    this.player.setPosition(s.x + 0.5, s.y + 0.01, s.z + 0.5);
+    // Asegura apoyo real: baja hasta encontrar suelo sólido.
+    let y = Math.floor(s.y);
+    for (let i = 0; i < 24 && y > 1; i++) {
+      const below = this.world.getBlock(Math.floor(s.x), y - 1, Math.floor(s.z));
+      const here = this.world.getBlock(Math.floor(s.x), y, Math.floor(s.z));
+      const belowDef = getBlock(below);
+      const hereDef = getBlock(here);
+      const belowSolid = below !== 0 && !belowDef.liquid && belowDef.collision !== false;
+      const belowWater = below !== 0 && !!belowDef.liquid;
+      const hereFree = here === 0 || hereDef.liquid || hereDef.collision === false || /^(leaves|log_)/.test(hereDef.name);
+      if ((belowSolid || belowWater) && hereFree) break;
+      y--;
+    }
+    this.player.setPosition(s.x + 0.5, y + 0.01, s.z + 0.5);
+    this.player.vel.x = 0;
+    this.player.vel.y = 0;
+    this.player.vel.z = 0;
   }
 
   _spawnReady(x, z) {

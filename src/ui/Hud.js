@@ -99,6 +99,9 @@ export class Hud {
     this.optVolume = $("opt-volume");
     this.optVolumeVal = $("opt-volume-val");
     this.optMusic = $("opt-music");
+    this.optRenderDistance = $("opt-render-distance");
+    this.optRenderDistanceVal = $("opt-render-distance-val");
+    this.optFps = $("opt-fps");
     this.btnExportWorld = $("btn-export-world");
     this.btnImportWorld = $("btn-import-world");
     this.importWorldFile = $("import-world-file");
@@ -155,6 +158,22 @@ export class Hud {
             ? "Escuchar: pulsar Q para alternar"
             : "Escuchar: mantener Q",
         );
+      });
+    }
+    if (this.optRenderDistance) {
+      const rd = Math.max(2, Math.min(12, Number(this.game.settings.get("renderDistance")) || 6));
+      this.optRenderDistance.value = String(rd);
+      if (this.optRenderDistanceVal) this.optRenderDistanceVal.textContent = `${rd} chunks`;
+      this.optRenderDistance.addEventListener("input", () => {
+        const v = Math.max(2, Math.min(12, Number(this.optRenderDistance.value) || 6));
+        this.game.settings.set("renderDistance", v);
+        if (this.optRenderDistanceVal) this.optRenderDistanceVal.textContent = `${v} chunks`;
+      });
+    }
+    if (this.optFps) {
+      this.optFps.checked = !!this.game.settings.get("showFps");
+      this.optFps.addEventListener("change", () => {
+        this.game.settings.set("showFps", this.optFps.checked);
       });
     }
     if (this.btnExportWorld) {

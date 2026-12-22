@@ -1790,3 +1790,7 @@ body.subtitles-on #subtitle.show {
 .objective[hidden] {
   display: none !important;
 }
+
+/* Settings sections */
+.settings-title{margin:10px 0 4px;font-size:0.95rem;color:#f3d9a6;letter-spacing:.04em}
+.settings-title:first-child{margin-top:0}
