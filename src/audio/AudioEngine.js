@@ -37,6 +37,39 @@ const FARO_BELL_URL = (() => {
   }
 })();
 
+const SFX_URL = (name) => {
+  try {
+    return new URL(`../assets/audio/sfx/${name}.ogg`, import.meta.url);
+  } catch {
+    return null;
+  }
+};
+const SFX_MANIFEST = {
+  ui_click: SFX_URL("ui-click"),
+  ui_toggle: SFX_URL("ui-toggle"),
+  ui_confirm: SFX_URL("ui-confirm"),
+  ui_error: SFX_URL("ui-error"),
+  ui_open: SFX_URL("ui-open"),
+  ui_close: SFX_URL("ui-close"),
+  ui_select: SFX_URL("ui-select"),
+  pickup: SFX_URL("pickup"),
+  pickup_soft: SFX_URL("pickup-soft"),
+  chest_open: SFX_URL("chest-open"),
+  chest_close: SFX_URL("chest-close"),
+  book_open: SFX_URL("book-open"),
+  book_close: SFX_URL("book-close"),
+  step_grass: SFX_URL("step-grass"),
+  step_stone: SFX_URL("step-stone"),
+  mine_hit: SFX_URL("mine-hit"),
+  mine_hit2: SFX_URL("mine-hit2"),
+  hit_soft: SFX_URL("hit-soft"),
+  powerup: SFX_URL("powerup"),
+  discover: SFX_URL("jingle-discover"),
+  milestone: SFX_URL("jingle-milestone"),
+  equip: SFX_URL("equip"),
+  ui_scratch: SFX_URL("ui-scratch"),
+};
+
 const FARO_BELL_FALLBACK = {
   gain: 0.32,
   layers: [
@@ -99,6 +132,10 @@ export class AudioEngine {
     this._faroBellBuffer = null;
     this._faroBellPromise = null;
     this._faroBellFailed = false;
+    // SFX CC0 (Kenney): carga diferida y fallback procedural.
+    this._sfxBuffers = new Map();
+    this._sfxPromises = new Map();
+    this._sfxFailed = new Set();
     this._attachUnlock();
   }
 
@@ -196,6 +233,7 @@ export class AudioEngine {
     if (this.ready) {
       this.applySettings();
       this._loadFaroBell();
+      this.preloadSfxAssets();
     }
   }
 
@@ -451,6 +489,16 @@ export class AudioEngine {
         const p = this.ctx.resume?.();
         if (p && typeof p.catch === "function") p.catch(() => {});
       }
+      // SFX CC0 opcional (mejora real) con fallback procedural.
+      const sfxName = this._sfxFor(name, opts);
+      if (sfxName) {
+        const buf = this._sfxBuffers.get(sfxName);
+        if (buf) {
+          this._playBuffer(buf, bus, gain, pan, { rate: Number.isFinite(Number(opts?.rate)) ? Number(opts.rate) : 1 });
+          return true;
+        }
+        this.preloadSfx(sfxName);
+      }
       this._render(recipe, bus, gain, pan);
       return true;
     } catch (err) {
@@ -529,6 +577,112 @@ export class AudioEngine {
   /** Alias público compat. */
   loadFaroBell(opts) {
     return this.preloadFaroBell(opts);
+  }
+
+  preloadSfx(name) {
+    if (!this.ctx || !this.ready) return Promise.resolve(null);
+    if (this._sfxBuffers.has(name)) return Promise.resolve(this._sfxBuffers.get(name));
+    if (this._sfxFailed.has(name)) return Promise.resolve(null);
+    if (this._sfxPromises.has(name)) return this._sfxPromises.get(name);
+    const url = SFX_MANIFEST[name];
+    if (!url) return Promise.resolve(null);
+    const ctx = this.ctx;
+    const p = (async () => {
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const arr = await res.arrayBuffer();
+        if (!this.ctx || this.ctx !== ctx || this.ctx.state === "closed") throw new Error("ctx closed");
+        const buf = await ctx.decodeAudioData(arr.slice(0));
+        if (!buf) throw new Error("empty");
+        this._sfxBuffers.set(name, buf);
+        return buf;
+      } catch {
+        this._sfxFailed.add(name);
+        return null;
+      } finally {
+        this._sfxPromises.delete(name);
+      }
+    })();
+    this._sfxPromises.set(name, p);
+    return p;
+  }
+
+  preloadSfxAssets() {
+    for (const name of Object.keys(SFX_MANIFEST)) this.preloadSfx(name);
+  }
+
+  _sfxFor(name, opts = {}) {
+    const mat = String(opts?.material || "");
+    switch (name) {
+      case "ui_open":
+        return "ui_open";
+      case "ui_close":
+        return "ui_close";
+      case "ui_click":
+        return "ui_click";
+      case "pickup":
+        return "pickup_soft";
+      case "craft":
+      case "equip":
+        return "equip";
+      case "discover":
+        return "discover";
+      case "milestone":
+      case "achievement":
+        return "milestone";
+      case "mine":
+      case "break":
+        return mat.includes("stone") || mat.includes("ore") ? "mine_hit" : "hit_soft";
+      case "place":
+        return "ui_toggle";
+      case "chest_open":
+        return "chest_open";
+      case "chest_close":
+        return "chest_close";
+      case "step":
+        if (mat.includes("grass") || mat.includes("dirt") || mat.includes("leaves")) return "step_grass";
+        if (mat.includes("stone") || mat.includes("ore") || mat.includes("cobble")) return "step_stone";
+        return null;
+      case "powerup":
+        return "powerup";
+      case "error":
+        return "ui_error";
+      case "confirm":
+        return "ui_confirm";
+      default:
+        return null;
+    }
+  }
+
+  playSfx(name, opts = {}) {
+    if (!this.ctx || !this.ready) return false;
+    const options = typeof opts === "object" && opts ? opts : {};
+    if (this._volume() <= 0 && options.bus !== "music") return false;
+    let gain = Number.isFinite(Number(options.gain)) ? Math.max(0, Number(options.gain)) : 0.8;
+    let pan = 0;
+    const pos = options.pos ?? options.position ?? null;
+    if (pos) {
+      try {
+        const mix = spatialMix({ listener: this.listener, source: pos, yaw: this.listener.yaw });
+        gain *= Number.isFinite(Number(mix?.gain)) ? mix.gain : 1;
+        pan = Number.isFinite(Number(mix?.pan)) ? mix.pan : 0;
+      } catch { /* no spatial */ }
+    }
+    if (!Number.isFinite(gain) || gain <= 0.0005) return false;
+    const bus = options.bus === "music" ? this.musicBus : options.bus === "ambient" ? this.ambBus : this.sfxBus;
+    if (!bus) return false;
+    const buf = this._sfxBuffers.get(name);
+    const rate = Number.isFinite(Number(options.rate)) ? Number(options.rate) : 1;
+    if (buf) {
+      try {
+        if (this.ctx.state === "suspended") { const p = this.ctx.resume?.(); if (p?.catch) p.catch(()=>{}); }
+        this._playBuffer(buf, bus, gain, pan, { rate });
+        return true;
+      } catch { /* fallback */ }
+    }
+    if (!this._sfxPromises.has(name) && !this._sfxFailed.has(name)) this.preloadSfx(name);
+    return false;
   }
 
   /**
