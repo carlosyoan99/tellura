@@ -28,7 +28,9 @@ juegos).
   `src/assets/audio/sfx/ui-error.ogg` (error_005),
   `src/assets/audio/sfx/ui-open.ogg` (open_002),
   `src/assets/audio/sfx/ui-close.ogg` (close_002),
-  `src/assets/audio/sfx/ui-select.ogg` (select_001). Uso: feedback UI.
+  `src/assets/audio/sfx/ui-select.ogg` (select_001),
+  `src/assets/audio/sfx/ui-scratch.ogg` (scratch_001),
+  `src/assets/audio/sfx/glass.ogg` (glass_002). Uso: feedback UI.
 
 - **Kenney UI Audio** (selección) — Kenney (kenney.nl). Licencia: **CC0 1.0**.
   Fuente: https://kenney.nl/assets/ui-audio (mirror:
@@ -45,7 +47,10 @@ juegos).
   `src/assets/audio/sfx/chest-close.ogg` (doorClose_1),
   `src/assets/audio/sfx/book-open.ogg` (bookOpen),
   `src/assets/audio/sfx/book-close.ogg` (bookClose),
-  `src/assets/audio/sfx/equip.ogg` (metalClick). Uso: inventario/cofre/libro/recogida.
+  `src/assets/audio/sfx/equip.ogg` (metalClick),
+  `src/assets/audio/sfx/slice.ogg` (knifeSlice),
+  `src/assets/audio/sfx/latch.ogg` (metalLatch),
+  `src/assets/audio/sfx/creak.ogg` (creak1). Uso: inventario/cofre/libro/recogida/ambiente.
 
 - **Kenney Impact Sounds** (selección) — Kenney (kenney.nl). Licencia:
   **CC0 1.0**. Fuente: https://kenney.nl/assets/impact-sounds (mirror:
